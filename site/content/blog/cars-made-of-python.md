@@ -21,12 +21,12 @@ What helped was forcing the process to look at reality. Several photos per car, 
 
 Another check renders each car against a magenta background and looks for magenta showing through the windows. Holes are very obvious that way.
 
-## The Sciabola
+## The Fido Cupola
 
-The Sciabola is the flagship, and its front is the one thing I will not let anyone touch: the big lamp covers on the bonnet and one wide slim slot. There was a rounder redraw. I rejected it. The project guide now literally says not to redraw it.
+The Fido Cupola is the flagship, and its front is the one thing I will not let anyone touch: the big lamp covers on the bonnet and one wide slim slot. There was a rounder redraw. I rejected it. The project guide now literally says not to redraw it.
 
 ## Small things
 
 Every number plate says FEBBRE or FARINA in the logo lettering on dark grey, picked at random. The black lines around the glass are matte and all the same width. At one point they were shiny, and the reason was lovely: the code that finds rim materials searched for "rim", and the material for the frames is called "trim".
 
-These are stylised cars with few polygons, drawn with ink outlines. From the right angle they are clearly the car. From a bad angle, some are a generous interpretation. The Aliante and the pop up lamp lids of the Brigante are the ones I would look at first.
+These are stylised cars with few polygons, drawn with ink outlines. From the right angle they are clearly the car. From a bad angle, some are a generous interpretation. The Rino Ginevra and the pop up lamp lids of the Mascherati Merat are the ones I would look at first.

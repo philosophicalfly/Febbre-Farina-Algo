@@ -278,17 +278,17 @@ Eleven Italian cars, one list (`Game.CARS`), no classes.
 
 | id | car | engine | factory colour |
 |---|---|---|---|
-| fiat_coupe | Fiat Coupé 20V | 5 cyl | blue |
-| alfa_gtv | Alfa GTV (916) | V6 | red |
-| fiat_bravo | Fiat Bravo HGT | 5 cyl | silver |
-| lancia_kappa | Lancia Kappa Coupé | 5 cyl | blue |
-| fiat_marea | Fiat Marea Weekend Turbo (wagon) | 5 cyl | dark red |
-| alfa_156 | Alfa 156 2.4 JTD | 5 cyl | red |
-| fiat_dino | Dino Ginevra (Pininfarina 1968) | V6 | orange red |
-| maserati_merak | Maserati Merak SS | V6 | red |
-| alfa_gtv6 | Alfa GTV6 | V6 | silver |
-| maserati_racing | Maserati Racing | V6 | red |
-| alfa_sz | Alfa SZ | V6 | red |
+| fido_cupola | Fido Cupola | 5 cyl | blue |
+| elfa_gvt | Elfa GVT | V6 | red |
+| fido_bravata | Fido Bravata HT | 5 cyl | silver |
+| lanza_cappa | Lanza Cappa Coupé | 5 cyl | blue |
+| fido_maretta | Fido Maretta Weekend Turbo (wagon) | 5 cyl | dark red |
+| elfa_561 | Elfa 561 | 5 cyl | red |
+| rino_ginevra | Rino Ginevra | V6 | orange red |
+| mascherati_merat | Mascherati Merat S | V6 | red |
+| elfa_gvt6 | Elfa GVT6 | V6 | silver |
+| mascherati_racer | Mascherati Racer | V6 | red |
+| elfa_zs | Elfa ZS | V6 | red |
 
 Each `Game.CARS` entry has: `engine`, `paints` (its own six colours, launch colours first), `top`, `accel` (multipliers,
 about ±5 %), `exhaust`, `scene`, `stats` (garage bars only). Colour 0 is the
@@ -300,9 +300,9 @@ are slanted tabs over the car row (`widgets/paint_tabs.gd`). Materials named `Pa
   on dark grey: the models carry a blank black-rimmed `Plate` face at each end and
   `scripts/fx/car_plates.gd` lays `assets/textures/plates/*.png` (from `tools/febbre/build_plates.py`)
   over it. Blender renders (garage cards, box art) use `tools/febbre/plate_render.py`.
-- Every car is modelled from photos of the real one, seen from all sides. The Fiat Coupé's front is
+- Every car is modelled from photos of the real one, seen from all sides. The Fido Cupola's front is
   measured on the factory drawing: clear lamp covers on the bonnet, one slim slot with a lamp and an
-  indicator at each end, a row of nine vents under the plate. The Alfa GTV's front is measured too.
+  indicator at each end, a row of nine vents under the plate. The Elfa GVT's front is measured too.
 - Interiors come from `tools/febbre/italian_interior.py`: `hollow` opens the body under the cabin,
   `cut_windows` cuts the side windows, `fittings` adds seats, dashboard and wheel in a style of the
   car's own. The seats' colour (`Seat`) is picked at random per car in `car_look.gd`. No wipers.
@@ -319,7 +319,7 @@ are slanted tabs over the car row (`widgets/paint_tabs.gd`). Materials named `Pa
   `(points, material, depth, mirrored)` in head-on metres.
 - `round` gives a car one smooth front: bonnet, nose and flanks are three surfaces joined by true arcs
   (`Shape.outside`), and the front of the mesh is moved onto them (`Shape.mould`). Without it a fold runs over the
-  lamps. Used by the Coupé, GTV, Bravo, Marea and 156. Round off lamp outlines with `soft()`. Renders named
+  lamps. Used by the Cupola, GVT, Bravata, Maretta and 561. Round off lamp outlines with `soft()`. Renders named
   `*_clay.png` show the bare metal: check them for dents.
 - `cut_front` / `cut_rear` cut real openings (grilles, intakes). A part that lies wholly inside one is
   measured from the opening's floor, any other part from the body.
@@ -327,7 +327,7 @@ are slanted tabs over the car row (`widgets/paint_tabs.gd`). Materials named `Pa
   centre line, so they keep their shape on the flank.
 - A part drawn over a frame needs a larger `depth` than the frame, or it is hidden.
 - The build **stops** with `[placement]` if a front or rear part lands on the bonnet or boot.
-  Badges and vents that belong there go in `top_parts`; lamps there need `bonnet_lamps=True` (Coupé).
+  Badges and vents that belong there go in `top_parts`; lamps there need `bonnet_lamps=True` (Cupola).
   `--draft` only reports such parts and skips the `_hi` models.
 - When a tailpipe moves, copy the `EXHAUST` lines of the build into `exhaust` in `game.gd`.
 - Side lines, shut lines and bumper strips (`lines`, `seams`, `bands`) are solids that follow the
@@ -340,7 +340,7 @@ are slanted tabs over the car row (`widgets/paint_tabs.gd`). Materials named `Pa
   `TYRE_W` 0.19 with a low sidewall; the face is scaled by `RIM_GROW`/`RIM_NARROW` in `car_kit.py`.
 - Each car has its **factory wheel design** (`wheel=` in `italian_specs.py`, drawn by `spokes()` in
   `italian_wheels.py`): swirl, teledial, petal, vpairs, curved, rings, twins, campag, slots, seven,
-  sz. The cap and bolts are part of each design.
+  zs. The cap and bolts are part of each design.
 - The body is raised over the wheel arches where the bonnet line is lower (`section()`, `arch_z`);
   side lines stop at the arches.
 - Windows and glass must show no holes: `scripts/gaps.py` (Blender, magenta background) then
@@ -447,7 +447,7 @@ on the second visit (this happened to the track cards).
 - Speed lines show in every preset, Low included, one player and two.
 
 ## 9. Flow and modes
-- Boot: title with a Press Start prompt; the camera rides behind the Coupé's right side, looking
+- Boot: title with a Press Start prompt; the camera rides behind the Cupola's right side, looking
   diagonally down the road, car mid-height (`cine_camera.gd`, `_diagonal`).
 - **Split screen for 2 to 4** (picker on the Multiplayer page). Two players choose one of three layouts;
   three or four take quarters, and with three the fourth quarter has the standings and map. Controls come

@@ -6,7 +6,7 @@ import { FILES, OUT, PAGES } from "./pages";
 const read = (page: string) => readFileSync(path.join(OUT, page, "index.html"), "utf8");
 const all = (html: string, pattern: RegExp) => [...html.matchAll(pattern)].map((m) => m[1]);
 
-// Cars go under nicknames only: no maker, no model, in a text, a file name or a 3D model.
+// Cars go under made-up names only: no maker, no model, in a text, a file name or a 3D model.
 const NAMES =
   /\b(fiat|alfa|lancia|maserati|ferrari|lamborghini|pininfarina|bertone|zagato|italdesign|giugiaro|gtv6?|busso|kappa|marea|merak|bravo)\b/i;
 
@@ -96,7 +96,7 @@ test("the text is in the page without JavaScript", () => {
   expect(read("/")).toContain("You start sixteenth");
   expect(read("/world-tour/")).toContain("Matera");
   expect(read("/how-to-play/")).toContain("Is there online multiplayer?");
-  expect(read("/garage/")).toContain("Brigante");
+  expect(read("/garage/")).toContain("Mascherati Merat S");
 });
 
 test("both hosts send the same security headers", () => {

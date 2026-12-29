@@ -5,7 +5,7 @@ const SHOT := 1.7 ## s
 
 
 func _init() -> void:
-	super([["fiat_coupe", 1]])
+	super([["fido_cupola", 1]])
 
 
 func _ready() -> void:

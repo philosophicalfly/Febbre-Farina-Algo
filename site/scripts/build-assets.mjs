@@ -16,27 +16,18 @@ const REPO = path.join(SITE, "..");
 const GAME = path.join(REPO, "game/assets");
 const PUBLIC = path.join(SITE, "public");
 
-// The game's file for each car, and the name the site gives it. The makes never leave this file.
-const CARS = {
-  fiat_coupe: "sciabola",
-  alfa_gtv: "cuneo",
-  fiat_bravo: "monello",
-  lancia_kappa: "notturno",
-  fiat_marea: "magazzino",
-  alfa_156: "gasolio",
-  fiat_dino: "aliante",
-  maserati_merak: "brigante",
-  alfa_gtv6: "tamburo",
-  maserati_racing: "furia",
-  alfa_sz: "macigno",
-};
+// The cars, by the game's ids.
+const CARS = [
+  "fido_cupola", "elfa_gvt", "fido_bravata", "lanza_cappa", "fido_maretta", "elfa_561",
+  "rino_ginevra", "mascherati_merat", "elfa_gvt6", "mascherati_racer", "elfa_zs",
+];
 
 /** Where a maker's sign sits on a nose: its lowest and highest point in metres. The site leaves it off. */
-const SIGNS = { brigante: [0.37, 0.5], furia: [0.59, 0.72] };
+const SIGNS = { mascherati_merat: [0.37, 0.5], mascherati_racer: [0.59, 0.72] };
 /** The same for the small pictures: bumper and grille painted over it. */
 const PATCHES = {
-  brigante: '<path d="M43 131.5L69 140V150.5L43 142Z" fill="#a0a6af"/><path d="M42 131L69 139.5" stroke="#17130a" stroke-width="2"/>',
-  furia: '<path d="M60 120L72 123V127L60 124.5Z" fill="#8f1114"/><path d="M58 103L80 105V126L58 121Z" fill="#1c1f22"/>',
+  mascherati_merat: '<path d="M43 131.5L69 140V150.5L43 142Z" fill="#a0a6af"/><path d="M42 131L69 139.5" stroke="#17130a" stroke-width="2"/>',
+  mascherati_racer: '<path d="M60 120L72 123V127L60 124.5Z" fill="#8f1114"/><path d="M58 103L80 105V126L58 121Z" fill="#1c1f22"/>',
 };
 
 const io = new NodeIO()
@@ -57,8 +48,8 @@ function removeSign(doc, [low, high]) {
 }
 
 async function cars() {
-  for (const [source, slug] of Object.entries(CARS)) {
-    const doc = await io.read(path.join(GAME, "models/car", `${source}.glb`));
+  for (const slug of CARS) {
+    const doc = await io.read(path.join(GAME, "models/car", `${slug}.glb`));
     await doc.transform(dedup(), weld());
     if (SIGNS[slug]) removeSign(doc, SIGNS[slug]);
     await doc.transform(
@@ -67,7 +58,7 @@ async function cars() {
       meshopt({ encoder: MeshoptEncoder, level: "high" }),
     );
     await io.write(path.join(PUBLIC, "models", `${slug}.glb`), doc);
-    const { data: picture, info } = await sharp(path.join(GAME, "ui/cars", `${source}.png`)).trim().toBuffer({ resolveWithObject: true });
+    const { data: picture, info } = await sharp(path.join(GAME, "ui/cars", `${slug}.png`)).trim().toBuffer({ resolveWithObject: true });
     const patch = `<svg xmlns="http://www.w3.org/2000/svg" width="${info.width}" height="${info.height}">${PATCHES[slug] ?? ""}</svg>`;
     await sharp(picture)
       .composite([{ input: Buffer.from(patch) }])

@@ -2,7 +2,7 @@ extends SceneTree
 ## Drives tracks of the real game with the autopilot and saves pictures, and frames for the film.
 ##
 ##   HOME=/tmp/febbre godot --path game --disable-vsync --fixed-fps 60 \
-##       -s "$PWD/site/scripts/capture.gd" -- OUT wt_it_3:fiat_marea:race:1:film wt_br_1:fiat_coupe:split2:2
+##       -s "$PWD/site/scripts/capture.gd" -- OUT wt_it_3:fido_maretta:race:1:film wt_br_1:fido_cupola:split2:2
 ##
 ## After --: the output folder, then track:car:mode[:paint[:film]]. Mode: race, time_trial, split2 to split4.
 ## Then run build-media.mjs on the folder. A separate HOME keeps the player's save out of it.

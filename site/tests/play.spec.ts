@@ -4,8 +4,8 @@ test("the garage changes car and paint, and revs", async ({ page }) => {
   await page.goto("/garage/");
   await expect(page.locator(".garage-view .stage-ready")).toBeVisible();
   await page.getByRole("button", { name: "Next car" }).click();
-  await expect(page.getByRole("heading", { name: "Cuneo" })).toBeVisible();
-  await page.getByRole("button", { name: "Brigante" }).click();
+  await expect(page.getByRole("heading", { name: "Elfa GVT", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Mascherati Merat S" }).click();
   await page.locator(".paints label").nth(3).click();
   await expect(page.getByText("Paint: Silver")).toBeVisible();
   const sound = page.waitForResponse(/v6-rev\.mp3/);
@@ -144,6 +144,6 @@ test("on a phone, what a press changes is in sight", async ({ page }) => {
   await expect(page.locator(".picker-title h3")).toHaveText("Japan");
   await expect(page.locator(".picker-title h3")).toBeInViewport({ ratio: 1 });
   await page.goto("/garage/");
-  await page.getByRole("button", { name: "Cuneo" }).click();
+  await page.getByRole("button", { name: "Elfa GVT", exact: true }).click();
   await expect(page.locator(".garage-view")).toBeInViewport({ ratio: 0.8 });
 });

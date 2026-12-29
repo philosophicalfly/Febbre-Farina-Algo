@@ -1,9 +1,9 @@
 import sys
 from PIL import Image, ImageDraw
 T = "/userdata/system/febbre-farina-tools"
-cars = [("fiat_coupe","coupe/5"),("alfa_gtv","gtv916/0"),("fiat_bravo","bravo/3"),("lancia_kappa","kappa/4"),
-        ("fiat_marea","marea/0"),("alfa_156","a156/7"),("fiat_dino","dinor/18"),("maserati_merak","merak/2"),
-        ("alfa_gtv6","gtv6/6"),("maserati_racing","racing/1"),("alfa_sz","sz/2")]
+cars = [("fido_cupola","coupe/5"),("elfa_gvt","gtv916/0"),("fido_bravata","bravo/3"),("lanza_cappa","kappa/4"),
+        ("fido_maretta","marea/0"),("elfa_561","a156/7"),("rino_ginevra","dinor/18"),("mascherati_merat","merak/2"),
+        ("elfa_gvt6","gtv6/6"),("mascherati_racer","racing/1"),("elfa_zs","sz/2")]
 o = Image.new("RGB", (1600, 6 * 300), "white")
 for k, (cid, ref) in enumerate(cars):
     x, y = k % 2 * 800, k // 2 * 300

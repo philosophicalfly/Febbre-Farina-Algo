@@ -322,7 +322,7 @@ function Scene() {
       <Shafts travelled={travelled} count={portrait ? SHAFTS.phone : SHAFTS.wide} />
       <group ref={car}>
         <Shadow />
-        <Car slug="sciabola" paint="#cf1420" air={AIR} spin={spin} />
+        <Car slug="fido_cupola" paint="#cf1420" air={AIR} spin={spin} />
       </group>
     </>
   );

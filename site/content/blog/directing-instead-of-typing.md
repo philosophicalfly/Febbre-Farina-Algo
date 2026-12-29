@@ -25,7 +25,7 @@ I also ran several sessions at once on the same machine, which was my own brilli
 
 ## What I would tell you
 
-Write your rules in a file and keep it current. Ours includes things like "never yellow" and "do not redraw the Sciabola front". Ask for checks a script can run. Keep backups, because "go back to yesterday at five" has to be possible. Play it yourself, a lot.
+Write your rules in a file and keep it current. Ours includes things like "never yellow" and "do not redraw the Fido Cupola front". Ask for checks a script can run. Keep backups, because "go back to yesterday at five" has to be possible. Play it yourself, a lot.
 
 And be specific. I was rude to the thing more than once and it never helped. "The bar line is one beat late" would have. "Trash" did not.
 

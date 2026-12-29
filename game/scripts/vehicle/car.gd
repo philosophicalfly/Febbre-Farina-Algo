@@ -16,9 +16,9 @@ signal bumped(strength: float, point: Vector3, other: Car)
 const WHEEL_RADIUS := 0.33
 ## The fastest each car's wheels are shown turning (rad/s), by scene: at 60 frames a second a third of
 ## the wheel design's repeat per frame, 2 PI x 60 / (3 x repeats). Repeats: 4, 5, 6, 7, 14 and 28.
-const SHOWN_SPIN := {"car_fiat_coupe": 31.0, "car_alfa_gtv": 25.0, "car_fiat_bravo": 25.0, "car_lancia_kappa": 25.0,
-		"car_fiat_marea": 25.0, "car_alfa_156": 25.0, "car_fiat_dino": 25.0, "car_alfa_sz": 21.0,
-		"car_maserati_racing": 18.0, "car_maserati_merak": 9.0, "car_alfa_gtv6": 21.0}
+const SHOWN_SPIN := {"car_fido_cupola": 31.0, "car_elfa_gvt": 25.0, "car_fido_bravata": 25.0, "car_lanza_cappa": 25.0,
+		"car_fido_maretta": 25.0, "car_elfa_561": 25.0, "car_rino_ginevra": 25.0, "car_elfa_zs": 21.0,
+		"car_mascherati_racer": 18.0, "car_mascherati_merat": 9.0, "car_elfa_gvt6": 21.0}
 const WHEEL_WIDTH := 0.24
 const WHEELBASE := 2.55
 const TRACK_HALF := 0.78

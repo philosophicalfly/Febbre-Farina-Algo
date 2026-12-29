@@ -29,7 +29,7 @@ const UIApi := preload("res://scripts/ui/ui_api.gd")
 const SPIN_STICK := 3.2
 
 ## The title screen's car.
-const SHOWCASE := "fiat_coupe"
+const SHOWCASE := "fido_cupola"
 
 var main: Node
 

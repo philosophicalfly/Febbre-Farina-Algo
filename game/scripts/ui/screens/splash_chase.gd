@@ -12,8 +12,8 @@ const FOV := 40.0
 const HORIZON := 0.52 ## of the picture's height, from the top
 const WIDEST := 2560.0 / 1080.0 ## the title picture; what is wider sees less of its height
 ## [car id, paint, metres right, metres ahead, turned (degrees)] in the title picture. The first is the hero.
-const CARS := [["fiat_coupe", 2, 0.75, 5.9, -24.0], ["alfa_gtv", 4, -3.0, 9.4, 17.0],
-		["alfa_156", 2, 4.9, 13.2, -14.0], ["lancia_kappa", 2, -1.7, 15.0, 6.0]]
+const CARS := [["fido_cupola", 2, 0.75, 5.9, -24.0], ["elfa_gvt", 4, -3.0, 9.4, 17.0],
+		["elfa_561", 2, 4.9, 13.2, -14.0], ["lanza_cappa", 2, -1.7, 15.0, 6.0]]
 const SMOKE := 56 ## puffs
 const SMOKE_LIFE := 0.55 ## s
 

@@ -61,157 +61,157 @@ const TRIM := Color("1a1a1e")
 ## which its garage picture and the rivals wear.
 const CARS: Array[Dictionary] = [
 	{
-		"id": "fiat_coupe",
+		"id": "fido_cupola",
 		"drive": "FWD",
 		"exhaust": [Vector3(-0.45, 0.29, 1.96)], # tailpipe ends on the model
-		"name": "Fiat Coupé 20V",
+		"name": "Fido Cupola",
 		"engine": "i5",
 		"paints": [Color("1b3fa6"), Color("f4c20d"), Color("cf1420"), Color("14593f"), Color("5b636d"), Color("17171b")], # Blitz Blue, Broom Yellow, Speed Red, Chamonix Green, Crono Grey, black
 		"top": 1.013,
 		"accel": 1.025,
 		"tagline": "Slashed arches, twin round tail lamps. The flagship.",
 		"spec": "2.0 turbo five · 220 hp",
-		"scene": "res://scenes/car/car_fiat_coupe.tscn",
+		"scene": "res://scenes/car/car_fido_cupola.tscn",
 		"stats": {"speed": 0.83, "acceleration": 0.78, "grip": 0.86, "drift": 0.84},
 	},
 	{
-		"id": "alfa_gtv",
+		"id": "elfa_gvt",
 		"drive": "FWD",
 		"exhaust": [Vector3(-0.5, 0.28, 1.93), Vector3(-0.41, 0.28, 1.95)], # tailpipe ends on the model
-		"name": "Alfa GTV",
+		"name": "Elfa GVT",
 		"engine": "v6",
-		"paints": [Color("bd101c"), Color("74101f"), Color("3d7fc0"), Color("1b5a45"), Color("f3bf17"), Color("17171b")], # Alfa Red, Rosso Proteo, Azzurro Nuvola, Verde Sargassi, Giallo Ginestra, black
+		"paints": [Color("bd101c"), Color("74101f"), Color("3d7fc0"), Color("1b5a45"), Color("f3bf17"), Color("17171b")], # Elfa Red, Rosso Proteo, Azzurro Nuvola, Verde Sargassi, Giallo Ginestra, black
 		"top": 1.013,
 		"accel": 1.017,
 		"tagline": "Wedge nose, four round lamps, sharpest handling.",
 		"spec": "3.0 Busso V6 · 220 hp",
-		"scene": "res://scenes/car/car_alfa_gtv.tscn",
+		"scene": "res://scenes/car/car_elfa_gvt.tscn",
 		"stats": {"speed": 0.83, "acceleration": 0.76, "grip": 0.84, "drift": 0.86},
 	},
 	{
-		"id": "fiat_bravo",
+		"id": "fido_bravata",
 		"drive": "FWD",
 		"exhaust": [Vector3(-0.45, 0.27, 1.84)], # tailpipe ends on the model
-		"name": "Fiat Bravo HGT",
+		"name": "Fido Bravata HT",
 		"engine": "i5",
 		"paints": [Color("ee7a10"), Color("f5c60a"), Color("1d4da3"), Color("c8141b"), Color("2c6e4b"), Color("868f98")], # Margarita Orange, Superga Yellow, Sinfonia Blue, Enamel Red, Lichen Green, Steel Grey
 		"top": 0.971,
 		"accel": 0.976,
 		"tagline": "Light three-door with a five-cylinder howl.",
 		"spec": "2.0 20V five · 154 hp",
-		"scene": "res://scenes/car/car_fiat_bravo.tscn",
+		"scene": "res://scenes/car/car_fido_bravata.tscn",
 		"stats": {"speed": 0.69, "acceleration": 0.64, "grip": 0.92, "drift": 0.78},
 	},
 	{
-		"id": "lancia_kappa",
+		"id": "lanza_cappa",
 		"drive": "FWD",
 		"exhaust": [Vector3(-0.5, 0.29, 2.15), Vector3(-0.4, 0.29, 2.17)], # tailpipe ends on the model
-		"name": "Lancia Kappa Coupé",
+		"name": "Lanza Cappa Coupé",
 		"engine": "i5",
-		"paints": [Color("1a3580"), Color("8c1226"), Color("16513f"), Color("2566c6"), Color("79828b"), Color("19191e")], # Lancia Blue, Rosso Power, Verde Plutone, Energy Blue, Grigio Mercurio, Black Storm
+		"paints": [Color("1a3580"), Color("8c1226"), Color("16513f"), Color("2566c6"), Color("79828b"), Color("19191e")], # Lanza Blue, Rosso Power, Verde Plutone, Energy Blue, Grigio Mercurio, Black Storm
 		"top": 1.013,
 		"accel": 1.006,
 		"tagline": "A quiet-looking GT with real punch.",
 		"spec": "2.0 turbo five · 220 hp",
-		"scene": "res://scenes/car/car_lancia_kappa.tscn",
+		"scene": "res://scenes/car/car_lanza_cappa.tscn",
 		"stats": {"speed": 0.83, "acceleration": 0.73, "grip": 0.8, "drift": 0.9},
 	},
 	{
-		"id": "fiat_marea",
+		"id": "fido_maretta",
 		"drive": "FWD",
 		"exhaust": [Vector3(-0.45, 0.28, 2.17)], # tailpipe ends on the model
-		"name": "Fiat Marea Weekend Turbo",
+		"name": "Fido Maretta Weekend Turbo",
 		"engine": "i5",
 		"paints": [Color("66121e"), Color("1b3270"), Color("1c5641"), Color("c4161c"), Color("737c85"), Color("18181c")], # Rosso Barocco, Blu Lord, Verde Tivoli, Rosso Smalto, Grigio Steel, Nero Seta
 		"top": 0.989,
 		"accel": 0.982,
 		"tagline": "The sleeper wagon.",
 		"spec": "2.0 turbo five · 182 hp",
-		"scene": "res://scenes/car/car_fiat_marea.tscn",
+		"scene": "res://scenes/car/car_fido_maretta.tscn",
 		"stats": {"speed": 0.75, "acceleration": 0.66, "grip": 0.84, "drift": 0.86},
 	},
 	{
-		"id": "alfa_156",
+		"id": "elfa_561",
 		"drive": "FWD",
 		"exhaust": [Vector3(-0.5, 0.28, 2.03)], # tailpipe ends on the model
-		"name": "Alfa 156 2.4",
+		"name": "Elfa 561",
 		"engine": "i5",
-		"paints": [Color("3f86c9"), Color("bd101c"), Color("7c1023"), Color("1a2c63"), Color("1f5f4b"), Color("17171b")], # Azzurro Nuvola, Alfa Red, Rosso Proteo, Blu Cosmo, Verde Argo, black
+		"paints": [Color("3f86c9"), Color("bd101c"), Color("7c1023"), Color("1a2c63"), Color("1f5f4b"), Color("17171b")], # Azzurro Nuvola, Elfa Red, Rosso Proteo, Blu Cosmo, Verde Argo, black
 		"top": 0.96,
 		"accel": 0.941,
 		"tagline": "Sculpted sport sedan, heavy on torque.",
 		"spec": "2.4 JTD five · 136 hp",
-		"scene": "res://scenes/car/car_alfa_156.tscn",
+		"scene": "res://scenes/car/car_elfa_561.tscn",
 		"stats": {"speed": 0.65, "acceleration": 0.53, "grip": 0.85, "drift": 0.85},
 	},
 	{
-		"id": "fiat_dino",
+		"id": "rino_ginevra",
 		"drive": "RWD",
 		"exhaust": [Vector3(-0.45, 0.32, 1.86), Vector3(0.45, 0.32, 1.86)], # tailpipe ends on the model
-		"name": "Dino Ginevra",
+		"name": "Rino Ginevra",
 		"engine": "v6",
-		"paints": [Color("e8431c"), Color("f7c80e"), Color("b80f18"), Color("2b7bbd"), Color("3b8a3c"), Color("98a1aa")], # Dino Red (nearly orange, as shown in Geneva), Fly Yellow, deep red; blue, green and silver are ours
+		"paints": [Color("e8431c"), Color("f7c80e"), Color("b80f18"), Color("2b7bbd"), Color("3b8a3c"), Color("98a1aa")], # Rino Red (nearly orange, as shown in Geneva), Fly Yellow, deep red; blue, green and silver are ours
 		"top": 0.988,
 		"accel": 0.984,
-		"tagline": "Pininfarina's 1968 Geneva show car.",
+		"tagline": "A sixties show car, let out on the road.",
 		"spec": "2.0 V6 · 160 hp",
-		"scene": "res://scenes/car/car_fiat_dino.tscn",
+		"scene": "res://scenes/car/car_rino_ginevra.tscn",
 		"stats": {"speed": 0.75, "acceleration": 0.66, "grip": 0.85, "drift": 0.85},
 	},
 	{
-		"id": "maserati_merak",
+		"id": "mascherati_merat",
 		"drive": "RWD",
 		"exhaust": [Vector3(-0.6, 0.29, 1.96), Vector3(-0.49, 0.29, 1.98), Vector3(0.49, 0.29, 1.98), Vector3(0.6, 0.29, 1.96)], # tailpipe ends on the model
-		"name": "Maserati Merak SS",
+		"name": "Mascherati Merat S",
 		"engine": "v6",
 		"paints": [Color("f4c312"), Color("ea6812"), Color("c4121a"), Color("9aa2aa"), Color("1d7446"), Color("1c4ea0")], # Fly Yellow, orange, red, Argento silver, green, blue
 		"top": 1.011,
 		"accel": 1.013,
 		"tagline": "Low wedge with flying buttresses.",
 		"spec": "3.0 V6 mid-engine · 217 hp",
-		"scene": "res://scenes/car/car_maserati_merak.tscn",
+		"scene": "res://scenes/car/car_mascherati_merat.tscn",
 		"stats": {"speed": 0.82, "acceleration": 0.75, "grip": 0.83, "drift": 0.87},
 	},
 	{
-		"id": "alfa_gtv6",
+		"id": "elfa_gvt6",
 		"drive": "RWD",
 		"exhaust": [Vector3(0.42, 0.31, 2.06), Vector3(0.52, 0.31, 2.05)], # tailpipe ends on the model
-		"name": "Alfa GTV6",
+		"name": "Elfa GVT6",
 		"engine": "v6",
-		"paints": [Color("8b949d"), Color("c4141c"), Color("17171b"), Color("19316f"), Color("693c25"), Color("f1ebda")], # Grigio Nube, Alfa Red, Jet Black, dark blue, Sable Brown, Shell White
+		"paints": [Color("8b949d"), Color("c4141c"), Color("17171b"), Color("19316f"), Color("693c25"), Color("f1ebda")], # Grigio Nube, Elfa Red, Jet Black, dark blue, Sable Brown, Shell White
 		"top": 0.974,
 		"accel": 0.979,
 		"tagline": "The sound of the eighties.",
 		"spec": "2.5 Busso V6 · 158 hp",
-		"scene": "res://scenes/car/car_alfa_gtv6.tscn",
+		"scene": "res://scenes/car/car_elfa_gvt6.tscn",
 		"stats": {"speed": 0.7, "acceleration": 0.65, "grip": 0.92, "drift": 0.78},
 	},
 	{
-		"id": "maserati_racing",
+		"id": "mascherati_racer",
 		"drive": "RWD",
 		"exhaust": [Vector3(-0.62, 0.29, 1.99), Vector3(-0.52, 0.29, 2.01), Vector3(0.52, 0.29, 2.01), Vector3(0.62, 0.29, 1.99)], # tailpipe ends on the model
-		"name": "Maserati Racing",
+		"name": "Mascherati Racer",
 		"engine": "v6",
 		"paints": [Color("c01419"), Color("17171b"), Color("1b3b84"), Color("7f8891"), Color("17503a"), Color("f1ba10")], # red and black as sold; blue, grey, green and yellow are ours
 		"top": 1.05,
 		"accel": 1.08,
 		"tagline": "Boxy, boosted and very fast.",
 		"spec": "2.0 twin-turbo V6 · 279 hp",
-		"scene": "res://scenes/car/car_maserati_racing.tscn",
+		"scene": "res://scenes/car/car_mascherati_racer.tscn",
 		"stats": {"speed": 0.95, "acceleration": 0.95, "grip": 0.86, "drift": 0.84},
 	},
 	{
-		"id": "alfa_sz",
+		"id": "elfa_zs",
 		"drive": "RWD",
 		"exhaust": [Vector3(-0.52, 0.31, 1.88)], # tailpipe ends on the model
-		"name": "Alfa SZ",
+		"name": "Elfa ZS",
 		"engine": "v6",
 		"paints": [Color("b8101a"), Color("17171b"), Color("f5c40c"), Color("98a0a8"), Color("efeadd"), Color("1d4cab")], # SZ red and the one black car; the RZ's yellow, silver and pearl white; the blue is ours
 		"top": 1.005,
 		"accel": 1.022,
-		"tagline": "Il Mostro. Six square eyes.",
+		"tagline": "Brutal, with six square eyes.",
 		"spec": "3.0 Busso V6 · 210 PS",
-		"scene": "res://scenes/car/car_alfa_sz.tscn",
+		"scene": "res://scenes/car/car_elfa_zs.tscn",
 		"stats": {"speed": 0.8, "acceleration": 0.78, "grip": 0.89, "drift": 0.81},
 	},
 ]
@@ -259,13 +259,13 @@ const DEFAULT_SETTINGS := {
 	"car2_color": 0, ## player 2's colour
 	"car3_color": 0,
 	"car4_color": 0,
-	"car_id": "fiat_coupe",
-	"car2_id": "alfa_gtv", ## player 2's car in split screen
+	"car_id": "fido_cupola",
+	"car2_id": "elfa_gvt", ## player 2's car in split screen
 	"online_name": "DRIVER",
 	"online_max": 8,
 	"online_bots": true,
-	"car3_id": "lancia_kappa",
-	"car4_id": "fiat_bravo",
+	"car3_id": "lanza_cappa",
+	"car4_id": "fido_bravata",
 	"split_layout": "horizontal", ## "horizontal" | "vertical" | "optimized"
 	"engine": "auto", ## "auto" | "i4" | "i5" | "v6" | "i6" | "v8" | "v10"
 	"fullscreen": true,

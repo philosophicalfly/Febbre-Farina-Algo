@@ -3,10 +3,10 @@ extends RefCounted
 ## server has no Game autoload, and online messages name a car by its index here.
 
 const CARS: Array = [
-	["fiat_coupe", 1.013, 1.025], ["alfa_gtv", 1.013, 1.017], ["fiat_bravo", 0.971, 0.976],
-	["lancia_kappa", 1.013, 1.006], ["fiat_marea", 0.989, 0.982], ["alfa_156", 0.96, 0.941],
-	["fiat_dino", 0.988, 0.984], ["maserati_merak", 1.011, 1.013], ["alfa_gtv6", 0.974, 0.979],
-	["maserati_racing", 1.05, 1.08], ["alfa_sz", 1.005, 1.022],
+	["fido_cupola", 1.013, 1.025], ["elfa_gvt", 1.013, 1.017], ["fido_bravata", 0.971, 0.976],
+	["lanza_cappa", 1.013, 1.006], ["fido_maretta", 0.989, 0.982], ["elfa_561", 0.96, 0.941],
+	["rino_ginevra", 0.988, 0.984], ["mascherati_merat", 1.011, 1.013], ["elfa_gvt6", 0.974, 0.979],
+	["mascherati_racer", 1.05, 1.08], ["elfa_zs", 1.005, 1.022],
 ]
 
 

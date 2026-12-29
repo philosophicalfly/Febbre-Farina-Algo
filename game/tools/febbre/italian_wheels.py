@@ -54,29 +54,29 @@ def spokes(style):
     lugs = {"swirl": 4, "petal": 4, "curved": 4, "slots": 4}.get(style, 5)
 
     def make(bm):
-        if style == "swirl":  # Fiat Coupe: a full face with four comma-shaped openings
+        if style == "swirl":  # Fido Cupola: a full face with four comma-shaped openings
             face(bm)
             for i in range(4):
                 a = five(i, 4)
                 blade(bm, [(0.072 + 0.095 * t, a + 1.15 * t, 0.010 + 0.034 * math.sin(math.pi * min(t * 0.72, 1.0)))
                            for t in (k / 6 for k in range(7))], "Trim", 0.090, 0.094)
-        elif style == "petal":  # Fiat Bravo: five wide rounded openings, narrow at the hub
+        elif style == "petal":  # Fido Bravata: five wide rounded openings, narrow at the hub
             face(bm)
             for i in range(5):
                 a = five(i) + math.pi / 5
                 blade(bm, [(r, a, w) for r, w in ((0.068, 0.005), (0.095, 0.017), (0.130, 0.031), (0.156, 0.035), (0.170, 0.020))],
                       "Trim", 0.090, 0.094)
-        elif style == "vpairs":  # Lancia Kappa: five spokes that split in two
+        elif style == "vpairs":  # Lanza Cappa: five spokes that split in two
             for i in range(5):
                 a = five(i)
                 for side in (-1, 1):
                     blade(bm, [(0.045, a + side * 0.10, 0.012), (0.11, a + side * 0.13, 0.010), (0.19, a + side * 0.24, 0.013)])
-        elif style == "curved":  # Fiat Marea: five thick curved spokes, a riveted lip
+        elif style == "curved":  # Fido Maretta: five thick curved spokes, a riveted lip
             for i in range(5):
                 a = five(i)
                 blade(bm, [(0.045, a, 0.027), (0.095, a + 0.10, 0.022), (0.140, a + 0.30, 0.022), (0.188, a + 0.52, 0.030)])
             dots(bm, 20, 0.180, 0.006, 0.101, "Rim", segs=8)
-        elif style == "twins":  # Fiat Dino: five twin spokes, yellow cap
+        elif style == "twins":  # Rino Ginevra: five twin spokes, yellow cap
             for i in range(5):
                 a = five(i)
                 for side in (-1, 1):
@@ -84,7 +84,7 @@ def spokes(style):
         elif style == "seven":
             for i in range(7):
                 spoke(bm, five(i, 7), 0.05, 0.19, 0.018, 0.028)
-        elif style == "campag":  # Maserati Merak: slotted disc, two rings of openings
+        elif style == "campag":  # Mascherati Merat: slotted disc, two rings of openings
             face(bm)
             for i in range(14):
                 a = five(i, 14)
@@ -92,18 +92,18 @@ def spokes(style):
             for i in range(10):
                 a = five(i, 10)
                 blade(bm, [(0.078, a, 0.008), (0.100, a, 0.011)], "Trim", 0.090, 0.094)
-        elif style == "slots":  # Alfa GTV6: a smooth disc with a ring of fine slots
+        elif style == "slots":  # Elfa GVT6: a smooth disc with a ring of fine slots
             face(bm)
             for i in range(28):
                 blade(bm, [(0.112, five(i, 28), 0.0050), (0.168, five(i, 28) + 0.10, 0.0085)], "Trim", 0.090, 0.093)
-        elif style == "teledial":  # Alfa GTV: five big round holes
+        elif style == "teledial":  # Elfa GVT: five big round holes
             face(bm)
             dots(bm, 5, 0.118, 0.047, 0.093, "Trim", math.pi / 5, 20)
-        elif style == "rings":  # Alfa 156: five big holes, each with a raised ring
+        elif style == "rings":  # Elfa 561: five big holes, each with a raised ring
             face(bm)
             dots(bm, 5, 0.120, 0.058, 0.092, "Rim", math.pi / 5, 24)
             dots(bm, 5, 0.120, 0.043, 0.096, "Trim", math.pi / 5, 24)
-        elif style == "sz":  # Alfa SZ: two rings of round holes, a bolted lip
+        elif style == "zs":  # Elfa ZS: two rings of round holes, a bolted lip
             face(bm)
             dots(bm, 12, 0.139, 0.025, 0.093, "Trim", 0.0, 14)
             dots(bm, 6, 0.090, 0.017, 0.093, "Trim", math.pi / 6, 12)

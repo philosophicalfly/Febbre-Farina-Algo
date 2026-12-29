@@ -80,7 +80,7 @@ Last: clean-up of the diff, code review, all tests again, and the guide and `doc
 - Buying the VPS and the domain, and pointing one DNS record at the VPS.
 - The first deploy to the real machine. Real routes and shared processors cannot be simulated; `deploy.sh` runs a check race there.
 - Trying the Windows build on Windows. Unsigned Windows and macOS builds show a warning.
-- The real car makes (Fiat, Alfa Romeo, Lancia, Maserati) need a licence decision before a public release; see [10-steam-path.md](../multiplayer/10-steam-path.md).
+- The made-up car names and the shapes modelled on real cars need a legal check before a public release; see [10-steam-path.md](../multiplayer/10-steam-path.md).
 - A large flood attack can still fill a cheap VPS's line. The runbook will say what to look for in a provider.
 
 ## Effects to know

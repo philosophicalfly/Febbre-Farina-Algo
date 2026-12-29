@@ -21,17 +21,17 @@ Every car arrives in a "factory" colour chosen for that model, and you can switc
 
 | Car | Hex |
 |---|---|
-| Sciabola | `#1b3fa6` |
-| Notturno | `#1a3580` |
-| Monello | `#ee7a10` |
-| Tamburo | `#8b949d` |
-| Magazzino | `#66121e` |
-| Aliante | `#e8431c` |
-| Cuneo | `#bd101c` |
-| Gasolio | `#3f86c9` |
-| Macigno | `#b8101a` |
-| Furia | `#c01419` |
-| Brigante | `#f4c312` |
+| Fido Cupola | `#1b3fa6` |
+| Lanza Cappa Coupé | `#1a3580` |
+| Fido Bravata HT | `#ee7a10` |
+| Elfa GVT6 | `#8b949d` |
+| Fido Maretta Weekend Turbo | `#66121e` |
+| Rino Ginevra | `#e8431c` |
+| Elfa GVT | `#bd101c` |
+| Elfa 561 | `#3f86c9` |
+| Elfa ZS | `#b8101a` |
+| Mascherati Racer | `#c01419` |
+| Mascherati Merat S | `#f4c312` |
 
 Yes, that is a lot of reds that differ by very little. Italian cars.
 

@@ -19,7 +19,7 @@
 
 | Blocker | Why | Who decides |
 |---|---|---|
-| Real car names and shapes (Fiat, Alfa Romeo, Lancia, Maserati) | trademarks and design rights normally need a licence | owner: licence, or invent makes and reshape |
+| Car names and shapes | the makes and models are made up, but close to real ones, and the shapes follow real cars: trademark and design rights may still apply | owner: a lawyer's check, reshape if needed |
 | Algo Tracks in single player need system Python and numpy | a Windows build has neither | bundle a runtime, port the generator, or ship a pool |
 | The game is built and tuned for Batocera | other hardware, resolutions, keyboard | porting pass |
 | Base project is MIT (Summer Engine) | allowed commercially; keep the notice | none |

@@ -16,7 +16,7 @@ const CALIPER_NAMES: Array[StringName] = [&"Caliper_FL", &"Caliper_FR", &"Calipe
 const POPUP_NAMES: Array[StringName] = [&"PopUp_L", &"PopUp_R"]
 
 ## The car's GLB (set by each car scene).
-@export_file("*.glb") var model_path: String = "res://assets/models/car/fiat_coupe.glb"
+@export_file("*.glb") var model_path: String = "res://assets/models/car/fido_cupola.glb"
 ## Visual-only body lean per g of acceleration (degrees) and its limit.
 @export var lean_per_g_deg: float = 1.1
 @export var max_lean_deg: float = 1.6

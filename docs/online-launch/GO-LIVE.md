@@ -73,8 +73,8 @@ Upload them and share the download link. **Do this after step 3**: a game built 
 Before you share it widely:
 
 - **Try the Windows one on a Windows PC.** It could not be run on this Mac.
-- **Decide about the car names.** The game uses real makes (Fiat, Alfa Romeo, Lancia, Maserati). That needs their
-  permission for a public release. See [10-steam-path.md](../multiplayer/10-steam-path.md).
+- **Have the cars checked.** Their names are made up but close to real ones, and their shapes follow real cars.
+  Ask a lawyer before a public release. See [10-steam-path.md](../multiplayer/10-steam-path.md).
 
 ## Step 6. Race together, and tell your players this
 
