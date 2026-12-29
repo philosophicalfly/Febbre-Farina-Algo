@@ -112,13 +112,6 @@ test("the phone menu opens, closes with Escape and leads on", async ({ page }) =
   await expect(page.locator(".menu")).toBeHidden();
 });
 
-test("the first Tab leads past the menu", async ({ page }) => {
-  await page.goto("/");
-  await page.keyboard.press("Tab");
-  await expect(page.locator(".skip")).toBeFocused();
-  await expect(page.locator(".skip")).toBeInViewport();
-});
-
 test("with reduced motion the road is a picture and the film waits", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");

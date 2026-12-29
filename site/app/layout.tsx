@@ -25,7 +25,6 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
   applicationName: SITE_NAME,
-  alternates: { types: { "application/rss+xml": "/feed.xml" } },
 };
 export const viewport: Viewport = { themeColor: "#0c0e12", colorScheme: "dark" };
 
@@ -34,7 +33,7 @@ export default function Layout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${text.variable} ${title.variable}`}>
       <body>
         <Header action={<MainAction />} />
-        <main id="main">{children}</main>
+        <main>{children}</main>
         <Footer />
         <Wipe />
       </body>

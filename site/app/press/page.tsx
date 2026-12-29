@@ -61,7 +61,7 @@ export default function Press() {
           </div>
         </div>
       </section>
-      <PageEnd href="/blog/" title="Read how it was made">Fourteen honest posts from the first days.</PageEnd>
+      <PageEnd href="/garage/" title="Meet the cars">Eleven to walk around, paint and rev.</PageEnd>
     </>
   );
 }

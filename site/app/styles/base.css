@@ -64,8 +64,6 @@ a:hover { text-decoration-color: var(--red); }
 .lead { font-size: clamp(19px, 1.7vw, 22px); line-height: 1.5; max-width: 60ch; }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.skip { position: absolute; left: var(--side); top: -80px; z-index: 3; background: var(--red); color: #fff; padding: 10px 20px; }
-.skip:focus { top: 14px; }
 
 /* Bands: each takes the light of a place in the game. */
 .band { padding-block: var(--band); position: relative; }

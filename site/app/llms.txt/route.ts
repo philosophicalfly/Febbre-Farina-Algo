@@ -1,6 +1,5 @@
 import { CARS, ENGINE_NAME } from "@/content/cars";
 import { CONTROLS, FAQ } from "@/content/game";
-import { POSTS } from "@/lib/blog";
 import { absolute } from "@/lib/seo";
 import { DOWNLOAD_URL, RELEASED, SITE_NAME, TAGLINE } from "@/lib/site";
 import { OPEN } from "@/lib/world";
@@ -29,10 +28,6 @@ ${link("Press kit", "/press/", "facts, logo, screenshots and film")}
 Three races in each country. Win two, or finish all three in the top three, and the nearest country opens. The site shows one track in each of four countries; the game reveals the rest.
 
 ${OPEN.map((c) => `- ${c.name}, ${c.track} (${c.distance}): ${c.about}`).join("\n")}
-
-## Blog
-
-${POSTS.map((p) => link(p.title, `/blog/${p.slug}/`, p.description)).join("\n")}
 
 ## Cars
 

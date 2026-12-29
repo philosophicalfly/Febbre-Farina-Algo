@@ -119,7 +119,7 @@ details[open] > summary::after { transform: translateY(3px) rotate(-135deg); }
 /* Footer */
 .footer { background: #0e0e0e; padding-block: 48px; font-size: 16px; }
 .footer-row { display: grid; grid-template-columns: 180px 1fr; gap: 32px 80px; align-items: start; }
-.footer nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+.footer nav { display: grid; grid-template-columns: repeat(2, minmax(0, 240px)); gap: 32px; }
 .footer h2 { font: 700 16px/1.4 var(--text); letter-spacing: 0; color: var(--ink-soft); margin-bottom: 8px; }
 .footer nav a { display: inline-block; padding-block: 5px; font-weight: 700; text-decoration: none; }
 .footer nav a:hover { text-decoration: underline; text-decoration-color: var(--red); }

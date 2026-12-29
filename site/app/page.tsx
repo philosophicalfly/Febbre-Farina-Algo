@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Film } from "@/components/film";
 import { Garage } from "@/components/garage";
 import { HeroPicture } from "@/components/hero";
@@ -96,12 +95,12 @@ export default function Home() {
           <div>
             <Radio />
             <h2>A radio worth turning up</h2>
-            <p>Songs made for the game. <Link href="/blog/kick-drum-only/">How the soundtrack was made</Link></p>
+            <p>Songs made for the game.</p>
           </div>
           <div>
-            <Shot id="italy-drift" sizes="(max-width: 900px) 92vw, 400px" />
-            <h2>Never raced it before?</h2>
-            <p>Seven things worth knowing at the lights. <Link href="/blog/your-first-race/">Read the first race guide</Link></p>
+            <Shot id="redwoods" sizes="(max-width: 900px) 92vw, 400px" />
+            <h2>Tracks drawn as you play</h2>
+            <p>Outside the World Tour, the game makes its own circuits, from redwood roads to neon beaches.</p>
           </div>
         </div>
       </section>

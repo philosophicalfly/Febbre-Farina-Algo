@@ -2,7 +2,6 @@ import Link from "next/link";
 
 const GROUPS = [
   { title: "The game", links: [["/world-tour/", "World Tour"], ["/garage/", "Garage"], ["/how-to-play/", "How to play"], ["/download/", "Download"]] },
-  { title: "Read", links: [["/blog/your-first-race/", "Your first race"], ["/blog/", "Blog"], ["/feed.xml", "RSS feed"]] },
   { title: "About", links: [["/press/", "Press kit"], ["/privacy/", "Privacy"]] },
 ];
 
@@ -16,9 +15,7 @@ export function Footer() {
             <div key={title}>
               <h2>{title}</h2>
               <ul>
-                {links.map(([href, label]) => (
-                  <li key={href}>{href.endsWith("/") ? <Link href={href}>{label}</Link> : <a href={href}>{label}</a>}</li>
-                ))}
+                {links.map(([href, label]) => <li key={href}><Link href={href}>{label}</Link></li>)}
               </ul>
             </div>
           ))}

@@ -28,7 +28,7 @@ Environment variables, read when the site is built. Build again after a change.
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | The site's address, `https://...`. Used for canonical links, share cards, sitemap and feed. | The address the host gives |
 | `NEXT_PUBLIC_DOWNLOAD_URL` | Where the game is downloaded. **Set this on release day:** every button changes from "Coming soon" to "Download the game". | "Coming soon" |
-| `NEXT_PUBLIC_NOTIFY_URL` | Address of a form service that takes a POST with the field `email`. Shows the email form on the download page and a note on the privacy page. | No form; the page offers the RSS feed |
+| `NEXT_PUBLIC_NOTIFY_URL` | Address of a form service that takes a POST with the field `email`. Shows the email form on the download page and a note on the privacy page. | No form |
 
 ## Where things are
 
@@ -36,7 +36,7 @@ Environment variables, read when the site is built. Build again after a change.
 |---|---|
 | `content/cars.ts` | The eleven cars. The site uses nicknames only; to change one, change `name` (and `slug` with the files in `public/models/`). A test fails if a maker's name appears anywhere in the finished site. |
 | `content/game.ts` | Controls, driving tips and questions |
-| `content/blog/*.md` | Posts. A new file is a new post. `cover` is the name of a picture in `public/media/shots/`. |
+| `content/blog/*.md` | Posts, hidden for now: Next.js leaves out folders that start with an underscore. To publish them, rename `app/_blog` to `app/blog` and `app/_feed.xml` to `app/feed.xml`, move `content/blog/pictures` to `public/blog`, and add them to the menu, footer and sitemap. |
 | `content/world.json` | The four World Tour countries the site shows and the bare positions of the locked ones, written by `build-assets.mjs`. `OPEN` in that script names the four. The site keeps every other country and track a secret; a test searches the finished site for their names. |
 | `components/three/` | The 3D scenes: road, globe, garage |
 | `app/styles/` | Colours and shapes, taken from `game/scripts/ui/ui_theme.gd` |

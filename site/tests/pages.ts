@@ -12,6 +12,6 @@ export const PAGES = FILES.filter((f) => f.endsWith("index.html") && !f.startsWi
 
 /** One page of each kind. */
 export const KINDS = [
-  "/", "/world-tour/", "/garage/", "/how-to-play/", "/blog/", "/blog/driving/", "/blog/kick-drum-only/",
+  "/", "/world-tour/", "/garage/", "/how-to-play/",
   "/download/", "/press/", "/privacy/", "/nowhere/",
 ];

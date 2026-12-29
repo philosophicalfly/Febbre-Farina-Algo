@@ -32,7 +32,6 @@ export function Header({ action }: { action: ReactNode }) {
 
   return (
     <header className={open ? "header header-open" : "header"}>
-      <a className="skip" href="#main">Skip to content</a>
       <div className="wrap header-row">
         <Link className="header-logo" href="/" onClick={() => setOpen(false)}>
           <img src="/logo.webp" alt="Febbre Farina, home" width={1022} height={425} />

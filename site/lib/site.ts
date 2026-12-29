@@ -23,5 +23,4 @@ export const NAV = [
   { href: "/world-tour/", label: "World Tour", note: "The globe and its first tracks" },
   { href: "/garage/", label: "Garage", note: "Eleven cars in 3D" },
   { href: "/how-to-play/", label: "How to play", note: "Controls, the start, questions" },
-  { href: "/blog/", label: "Blog", note: "Guides and the making of" },
 ];

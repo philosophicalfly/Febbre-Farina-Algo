@@ -39,6 +39,11 @@ test("the World Tour's locked countries and tracks stay a secret", () => {
   expect(hits).toEqual([]);
 });
 
+test("the hidden blog leaves no trace on the site", () => {
+  expect(FILES.filter((f) => /blog|feed\.xml/.test(f))).toEqual([]);
+  expect(FILES.filter((f) => /\.(html|js|txt|xml)$/.test(f) && /\/blog\/|feed\.xml/.test(readFileSync(path.join(OUT, f), "utf8")))).toEqual([]);
+});
+
 test("each page has its own title, description and one h1", () => {
   const seen = new Map<string, string>();
   for (const page of PAGES) {

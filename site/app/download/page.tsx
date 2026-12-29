@@ -8,20 +8,12 @@ export const metadata: Metadata = pageMeta({
   title: RELEASED ? "Download" : "Coming soon",
   description: RELEASED
     ? "Download Febbre Farina for Windows, macOS and Linux, and start your first race."
-    : "Febbre Farina is coming to Windows, macOS and Linux. See what it needs and how to hear about the release.",
+    : "Febbre Farina is coming to Windows, macOS and Linux. See what your computer needs to run it.",
   path: "/download/",
   image: "/share/riviera.jpg",
 });
 
 function Notify() {
-  if (!NOTIFY_URL) {
-    return (
-      <>
-        <p>The release will be announced on the blog. Follow it with any feed reader and you will not miss it.</p>
-        <div className="buttons"><Button href="/blog/" tone="red">Read the blog</Button><a className="btn btn-dark" href="/feed.xml"><span>RSS feed</span></a></div>
-      </>
-    );
-  }
   return (
     <form className="notify" action={NOTIFY_URL} method="post">
       <label htmlFor="email">Your email</label>
@@ -57,7 +49,7 @@ export default function Download() {
               <p>The builds are not signed with a paid certificate, so your computer will ask once whether you trust them.</p>
               <div className="columns">{START.map(([system, text]) => <div key={system}><h3>{system}</h3><p>{text}</p></div>)}</div>
             </>
-          ) : (
+          ) : NOTIFY_URL && (
             <>
               <h2>Hear about the release</h2>
               <Notify />

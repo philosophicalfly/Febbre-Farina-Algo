@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { JumpBar } from "@/components/jump-bar";
 import { StartTrainer } from "@/components/start-trainer";
 import { TipCard } from "@/components/tip-card";
@@ -60,7 +59,6 @@ export default function HowToPlay() {
         <div className="wrap">
           <div className="heading">
             <h2>Driving</h2>
-            <p className="lead">The long version: <Link href="/blog/drift-or-brake/">drift or brake</Link>, and <Link href="/blog/your-first-race/">your first race</Link>.</p>
           </div>
           <ul className="tips">{DRIVING.map((tip) => <TipCard key={tip.title} tip={tip} />)}</ul>
         </div>
