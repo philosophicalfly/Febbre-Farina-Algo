@@ -1,7 +1,8 @@
 // Car windows: dark tinted glass one can see the interior through, with a painted reflection of
-// the sky. The reflection grows towards grazing angles, as on real glass.
+// the sky. The reflection grows towards grazing angles, as on real glass. It writes its depth, so that the rain,
+// drawn after it, does not show inside the car.
 shader_type spatial;
-render_mode unshaded, blend_mix, cull_back, depth_draw_never, shadows_disabled;
+render_mode unshaded, blend_mix, cull_back, depth_draw_always, shadows_disabled;
 
 global uniform float sr_glow; // 0 by day, up to 1 at night: the sky to reflect goes dark
 

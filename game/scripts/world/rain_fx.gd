@@ -63,24 +63,35 @@ static func _cloud(count: int, skin: ShaderMaterial) -> MultiMeshInstance3D:
 	return out
 
 
-## Drops bursting on the roof and bonnet of a car.
-func wet_car(car: Node3D) -> void:
-	var tops := PackedVector3Array()
+## Where drops land on a car, in its own metres: what faces up and has nothing of the car above it, so neither
+## seats nor dashboard.
+static func tops(car: Node3D) -> PackedVector3Array:
+	var faces := PackedVector3Array()
 	for part: MeshInstance3D in car.find_children("*", "MeshInstance3D", true, false):
 		if part.mesh is ArrayMesh:
-			var place := car.global_transform.affine_inverse() * part.global_transform
-			var faces := part.mesh.get_faces()
-			for k in range(0, faces.size(), 3):
-				var a := place * faces[k]
-				var up := (place * faces[k + 2] - a).cross(place * faces[k + 1] - a)
-				if up.length() > 0.02 and up.normalized().y > 0.8 and a.y > 0.6:
-					tops.append((a + place * faces[k + 1] + place * faces[k + 2]) / 3.0)
-	if tops.is_empty():
+			faces.append_array(car.global_transform.affine_inverse() * part.global_transform * part.mesh.get_faces())
+	var whole := TriangleMesh.new()
+	whole.create_from_faces(faces)
+	var out := PackedVector3Array()
+	for k in range(0, faces.size(), 3):
+		var a := faces[k]
+		var up := (faces[k + 2] - a).cross(faces[k + 1] - a)
+		if up.length() > 0.02 and up.normalized().y > 0.8 and a.y > 0.6:
+			var middle := (a + faces[k + 1] + faces[k + 2]) / 3.0
+			if whole.intersect_ray(middle + Vector3.UP * 0.03, Vector3.UP).is_empty():
+				out.append(middle)
+	return out
+
+
+## Drops bursting on the roof and bonnet of a car.
+func wet_car(car: Node3D) -> void:
+	var places := tops(car)
+	if places.is_empty():
 		return
 	var skin := _skin(SPLASH)
 	skin.set_shader_parameter("on_car", true)
 	var cloud := _cloud(ON_CAR, skin)
 	for k in ON_CAR:
-		cloud.multimesh.set_instance_transform(k, Transform3D(Basis.IDENTITY, tops[k * tops.size() / ON_CAR]))
+		cloud.multimesh.set_instance_transform(k, Transform3D(Basis.IDENTITY, places[k * places.size() / ON_CAR]))
 	cloud.tree_exiting.connect(skins.erase.bind(skin))
 	car.add_child(cloud)
