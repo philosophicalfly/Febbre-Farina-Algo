@@ -17,7 +17,7 @@ const SHARE = path.join(PUBLIC, "share");
 const MOMENTS = {
   brazil: ["b", "wt_br_1_race", 1200], "brazil-drift": ["a", "wt_br_1_race", 1100],
   italy: ["a", "wt_it_3_race", 1100], "italy-drift": ["a", "wt_it_3_race", 800],
-  norway: ["b", "wt_no_1_race", 600], "norway-drift": ["b", "wt_no_1_race", 700],
+  norway: ["b", "wt_no_1_race", 600], "norway-drift": ["b", "wt_no_1_race", 800],
   japan: ["a", "wt_jp_1_race", 700], "japan-town": ["b", "wt_jp_1_race", 800],
   redwoods: ["q", "algo_770_race", 900], autumn: ["q", "algo_771_race", 900], tropical: ["q", "algo_772_race", 1000],
   "old-west": ["q", "algo_773_race", 1200], "grand-prix": ["q", "algo_774_race", 600], pine: ["q", "algo_775_race", 1200],
