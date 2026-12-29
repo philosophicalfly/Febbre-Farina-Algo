@@ -39,7 +39,7 @@ export default function Home() {
       />
       <JsonLd
         data={{
-          "@type": "VideoObject", name: "Febbre Farina gameplay", description: "Races on several tracks, recorded in the game.",
+          "@type": "VideoObject", name: "Febbre Farina gameplay", description: "Races on several tracks, recorded in the game, with a song from its radio.",
           thumbnailUrl: absolute("/media/film.webp"), contentUrl: absolute("/media/film.mp4"), uploadDate: FILM.date, duration: `PT${FILM.seconds}S`,
         }}
       />

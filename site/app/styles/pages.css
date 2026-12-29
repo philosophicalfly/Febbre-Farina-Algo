@@ -24,6 +24,7 @@
 .film-button span { display: grid; place-items: center; width: clamp(96px, 11vw, 148px); aspect-ratio: 1.4; background: var(--red); border-radius: var(--cut-small); transform: skewX(var(--lean)); transition: opacity 0.15s, background-color 0.12s; }
 .film-button svg { width: 42%; transform: skewX(calc(-1 * var(--lean))); color: #fff; }
 .film-playing .film-button span { opacity: 0; }
+.film-sound { position: absolute; bottom: 16px; padding: 6px 16px; background: var(--red); border-radius: var(--cut-small); color: #fff; }
 .film-button:focus-visible { outline: none; }
 .film-button:focus-visible span { opacity: 1; box-shadow: 0 0 0 4px var(--night), 0 0 0 8px var(--gold); }
 @media (hover: hover) {

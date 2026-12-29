@@ -51,10 +51,10 @@ pnpm assets   # cars, scenery, workshop, globe, World Tour, songs, engine sounds
 
 The garage's workshop is the game's own room. `scripts/export-workshop.gd` writes it out of the game and `scripts/build-workshop.mjs` packs it for the web; the first lines of each show the command.
 
-New screenshots and a new film come from the game itself. `scripts/capture.gd` drives the tracks with the autopilot (its first lines show the command). `MOMENTS` and `FILM` in `build-media.mjs` pick the frames. Then:
+New screenshots and a new film come from the game itself. `scripts/capture.gd` drives the tracks with the autopilot (its first lines show the command). Its "film" takes show what the player sees, its "cine" takes the same drive through the menu's film cameras; both go into `CAPTURES/film`. `MOMENTS` and `FILM` in `build-media.mjs` pick the frames, and `FILM` cuts them on the bars of Rising Speed. Then:
 
 ```sh
-node scripts/build-media.mjs CAPTURES   # screenshots, share pictures, film (needs ffmpeg)
+node scripts/build-media.mjs CAPTURES   # screenshots, share pictures, film (needs ffmpeg); add "film" for the film alone
 pnpm build && pnpm start                # in one terminal
 node scripts/build-stills.mjs           # in another: the pictures behind the 3D scenes
 ```

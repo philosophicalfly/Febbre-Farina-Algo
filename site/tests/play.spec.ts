@@ -53,7 +53,12 @@ test("the film's button sits in the middle and answers to mouse, finger and keyb
   const film = page.locator(".film");
   const button = film.locator(".film-button");
   await film.scrollIntoViewIfNeeded();
-  await expect(button).toHaveAccessibleName("Pause the film"); // it starts by itself
+  const muted = () => film.locator("video").evaluate((el: HTMLVideoElement) => el.muted);
+  await expect(button).toHaveAccessibleName("Play the film with sound"); // it starts by itself, silent
+  expect(await muted()).toBe(true);
+  await button.click();
+  await expect(button).toHaveAccessibleName("Pause the film");
+  expect(await muted()).toBe(false);
   await button.click();
   await expect(button).toHaveAccessibleName("Play the film");
   const [picture, sign] = [(await film.boundingBox())!, (await button.locator("span").boundingBox())!];
@@ -64,6 +69,13 @@ test("the film's button sits in the middle and answers to mouse, finger and keyb
   await button.press("Enter");
   await expect(button).toHaveAccessibleName("Play the film");
   await page.close();
+});
+
+test("the link to the film plays it with sound", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Watch the film" }).click();
+  await expect(page.locator(".film-button")).toHaveAccessibleName("Pause the film");
+  expect(await page.locator(".film video").evaluate((el: HTMLVideoElement) => el.muted)).toBe(false);
 });
 
 test("the jump bar stays in view and marks the part being read", async ({ page }) => {
