@@ -14,21 +14,9 @@ if [ "${1:-}" = healthy ]; then
   exit 0
 fi
 
-# the newest certificate Caddy holds for the domain, with its key beside it
-certificate() { find /caddy/caddy/certificates -name "$DOMAIN.crt" -printf '%T@ %p\n' 2>/dev/null | sort -rn | head -1 | cut -d' ' -f2; }
-
 keep_running() {
   local shard=$1 pid
   while [ ! -e "$run/drain" ]; do
-    if [ -n "${DOMAIN:-}" ]; then
-      until FF_TLS_CERT=$(certificate); [ -n "$FF_TLS_CERT" ]; do
-        [ ! -e "$run/drain" ] || return
-        [ "$shard" != 0 ] || echo "waiting for the certificate of $DOMAIN"
-        sleep 5
-      done
-      FF_TLS_KEY=${FF_TLS_CERT%.crt}.key
-      export FF_TLS_CERT FF_TLS_KEY
-    fi
     echo '{}' > "$run/shard-$shard.json"
     godot --headless --path /app -s res://server/server_main.gd -- --shard "$shard" &
     pid=$!

@@ -130,6 +130,8 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     open(os.path.join(OUT, ".gdignore"), "w").close()  # the editor must not take the builds for assets
     godot = os.environ.get("GODOT", "godot")
+    if not os.path.exists(os.path.join(GAME, "server.crt")):
+        sys.exit("run deploy.sh first: it makes the certificate the game knows the server by")
     with open(os.path.join(GAME, "server_address.txt"), "w") as f:
         f.write("dtls://%s\n" % domain())
     subprocess.run([godot, "--headless", "--path", GAME, "--import"], check=True, capture_output=True)

@@ -12,3 +12,4 @@
 .summer/local/
 __pycache__/
 /server_address.txt
+/server.crt

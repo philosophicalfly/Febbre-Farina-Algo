@@ -13,5 +13,6 @@ __pycache__/
 _sc/
 # keys and saves never belong here
 *.pem
+*.key
 id_*
 *.cfg.bak

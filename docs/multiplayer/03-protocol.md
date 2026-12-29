@@ -7,7 +7,7 @@
 ENet, 2 channels. Channel 0 reliable ordered (lobby, results). Channel 1 `FLAG_UNSEQUENCED` (inputs,
 snapshots, ping). `VERSION = 5`. `RULES` is a fingerprint of the files both ends must share, kept as a constant because an
 exported game has no source to hash; `tests/net/test_rules.gd` fails and names the new value when they change.
-On a public server all of it is DTLS, with the certificate of its domain.
+On a public server all of it is DTLS, with the server's own certificate, which is built into the game.
 
 Every message: `u8 type`, then the body. Strings: `u8 length` + UTF-8, names at most 16 characters.
 

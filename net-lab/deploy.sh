@@ -9,6 +9,7 @@ cd "$(dirname "$0")"
 # On the VPS, in the login's home: febbre/<version>/ with its compose.yml and .env, the link febbre/current
 # to the one that runs, and in febbre/previous the name of the one before.
 
+cert=../game/server.crt
 patience=660
 rollback=
 for arg in "$@"; do
@@ -29,9 +30,9 @@ start() {
 }
 
 well() {
-  echo "waiting for the server (a first certificate takes a minute)"
+  echo "waiting for the server (a first certificate for the web takes a minute)"
   for _ in $(seq 60); do
-    if [ "$(compose 'ps server --format "{{.Health}}"')" = healthy ]; then
+    if [ "$(compose 'ps server --format "{{.Health}}"')" = healthy ] && curl -ks -o /dev/null "https://$DOMAIN/"; then
       echo "a race to check it"
       ./check-race.sh "$1" > check.log 2>&1 || true
       if grep -q '"ok":true' check.log; then rm check.log; return 0; fi
@@ -56,6 +57,10 @@ fi
 
 case $(vps uname -m) in x86_64) arch=amd64 ;; aarch64) arch=arm64 ;; *) echo "unknown processor"; exit 1 ;; esac
 tag=$(date +%Y%m%d-%H%M%S)
+if [ ! -f server.key ]; then # every built game trusts this certificate and no other, so it is made once
+  openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc -days 7300 -keyout server.key -out $cert \
+    -subj "/CN=$DOMAIN" -addext "subjectAltName=DNS:$DOMAIN" 2>/dev/null
+fi
 echo "building $tag for $arch"
 ./images.sh "$arch" "$tag" server
 ./images.sh "$(docker version -f '{{.Server.Arch}}')" "$tag" lab # for the check race, which runs here
@@ -69,6 +74,7 @@ docker save "ff-server:$tag" "ff-tools:$tag" "ff-web:$tag" | gzip -1 | vps "gunz
   for name in DOMAIN REGION LAPS SHARDS MAX_RACING POOL SERVER_MEMORY; do echo "$name=${!name:-}"; done
 } | vps "cat > febbre/$tag/.env"
 vps "cat > febbre/$tag/compose.yml" < prod/compose.yml
+tar -c -C ../game server.crt -C ../net-lab server.key | vps "mkdir febbre/$tag/tls && tar -x -C febbre/$tag/tls && chmod 644 febbre/$tag/tls/*" # the container's own user reads them
 
 start "$tag"
 if well "$tag"; then

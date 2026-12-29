@@ -30,19 +30,14 @@ func listen(port: int, max_peers: int, key := "", cert := "") -> int:
 
 
 ## Client: returns the peer id of the server, or -1. `address` is an IP.
-## With a `name` the traffic is DTLS, and the certificate must be for that name and from an authority
-## the system trusts, or from `ca` (a certificate file) for a server of our own making.
-func dial(address: String, port: int, name := "", ca := "") -> int:
+## With a `name` the traffic is DTLS, and the server must have the certificate in the file `cert`, made for that name.
+func dial(address: String, port: int, name := "", cert := "") -> int:
 	if host.create_host(1, P.CHANNELS) != OK:
 		return -1
 	_open = true
 	if name != "":
-		var chain: X509Certificate = null
-		if ca != "":
-			chain = X509Certificate.new()
-			if chain.load(ca) != OK:
-				return -1
-		if host.dtls_client_setup(name, TLSOptions.client(chain)) != OK:
+		var trusted := X509Certificate.new()
+		if trusted.load(cert) != OK or host.dtls_client_setup(name, TLSOptions.client(trusted)) != OK:
 			return -1
 	var peer := host.connect_to_host(address, port, P.CHANNELS)
 	return -1 if peer == null else _register(peer)

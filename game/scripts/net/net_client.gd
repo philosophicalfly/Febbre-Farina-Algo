@@ -7,6 +7,9 @@ const Codec := preload("res://scripts/net/codec.gd")
 const Transport := preload("res://scripts/net/enet_transport.gd")
 const ClockSync := preload("res://scripts/net/clock_sync.gd")
 const SECURE := "dtls://"
+## The public server's own certificate, which net-lab/deploy.sh makes. A usual one brings its authorities along: 3.7 KB
+## in one packet, which travels in pieces, and many networks lose those. This one fits.
+const CERT := "res://server.crt"
 
 signal welcomed
 signal room_changed(room: Dictionary)
@@ -37,8 +40,7 @@ var _ping_at := 0
 var _pings := 0
 
 
-## `address`: "host" or "host:port", after "dtls://" to reach it over DTLS (FF_CA names a certificate to
-## trust). `shard`: which of the server's processes.
+## `address`: "host" or "host:port", after "dtls://" to reach it over DTLS. `shard`: which of the server's processes.
 func connect_to(address: String, shard := 0) -> void:
 	_secure = address.begins_with(SECURE)
 	_host = address.trim_prefix(SECURE)
@@ -54,7 +56,7 @@ func connect_to(address: String, shard := 0) -> void:
 
 
 func _dial(ip: String) -> void:
-	server = net.dial(ip, _port, _host if _secure else "", OS.get_environment("FF_CA"))
+	server = net.dial(ip, _port, _host if _secure else "", CERT)
 	if server < 0:
 		_fail.call_deferred()
 

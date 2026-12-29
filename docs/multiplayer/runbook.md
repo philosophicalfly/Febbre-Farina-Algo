@@ -38,7 +38,7 @@ fresh x86 Debian machine; what was measured is in [../online-launch/RESULTS.md](
 | `tick_ms_p99` above 8 at peak | the core cannot keep up | lower `MAX_RACING`, or a faster VPS |
 | players read "The server is full" | places or races are all taken | more cores; `MAX_RACING` if `tick_ms_p99` has room |
 | "hangs: starting it again" | a server process stopped answering and was restarted | read the log before it |
-| no answer over HTTPS | DNS or firewall; the server waits for the certificate | `ssh` in, `cd febbre/current`, `docker compose logs web` |
+| no answer over HTTPS | DNS or firewall | `ssh` in, `cd febbre/current`, `docker compose logs web` |
 
 Logs: `cd febbre/current && docker compose logs -f server`, one JSON line for each event.
 
@@ -47,7 +47,8 @@ Logs: `cd febbre/current && docker compose logs -f server`, one JSON line for ea
 - One server process for each core; new rooms go to the quietest. One that dies or hangs is back within half a minute.
   Its races are lost; the others go on.
 - After a reboot everything starts again.
-- Certificates renew. The game server takes the new one when nobody is in a room, or after three days at the latest, letting races end.
+- The web's certificate renews by itself. The game port's own is good for 20 years: keep a copy of `net-lab/server.key` and `game/server.crt`,
+  because games already given out trust no other.
 - The track pool changes two tracks an hour and deletes old files. Until the first tracks are built, five World Tour tracks are raced.
 
 ## Limits

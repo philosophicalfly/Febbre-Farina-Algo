@@ -14,7 +14,7 @@ code and race each other. More detail for running the server later is in the [ru
 | An SSH key on this Mac | `ls ~/.ssh/*.pub` shows one if you have it; else `ssh-keygen -t ed25519` | Give the **.pub** file to the provider when you create the VPS |
 | OrbStack running on this Mac | it builds the server | `docker info` must answer |
 | The Godot 4.7.2 editor on this Mac | it builds the game | already in `~/dev/personal/godot-engine` |
-| A place for the downloads | GitHub Releases, itch.io, Google Drive... | Three files of 630 to 700 MB. On a private GitHub repository only its members can download |
+| A place for the downloads | GitHub Releases, itch.io, Google Drive... | Three files of 210 to 270 MB. On a private GitHub repository only its members can download |
 
 ## Step 1. Create the VPS
 
@@ -48,15 +48,19 @@ Only two lines matter; there are no spaces around the `=`:
     DOMAIN=play.example.com
     SSH=root@YOUR_IP
 
+If your plan charges for traffic above a limit, set `TRAFFIC_LIMIT` a little below it: the game then stops until the next
+month instead of costing more.
+
 The file stays on this Mac; git ignores it.
 
 ## Step 4. Put the server online
 
-    ./setup-vps.sh      # once: Docker, firewall, security updates
+    ./setup-vps.sh      # once: Docker, firewall, security updates, the traffic limit
     ./deploy.sh         # builds the server, sends it, starts it
 
 `deploy.sh` finishes with two test players racing on your real server. When the last line says **`deployed`**, it is live.
-The certificate for the encryption is fetched by itself. If it ends otherwise, see "If something goes wrong".
+The certificates are made and fetched by themselves. Keep a copy of `net-lab/server.key` and `game/server.crt`: games already
+given out know your server by them. If it ends otherwise, see "If something goes wrong".
 
 ## Step 5. Build the game for the players
 

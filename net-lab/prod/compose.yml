@@ -14,14 +14,15 @@ services:
     network_mode: host # the players' own addresses, and no relay between them and the game
     stop_grace_period: 11m # the running races end first
     environment:
-      DOMAIN: "${DOMAIN}"
+      FF_TLS_CERT: /tls/server.crt
+      FF_TLS_KEY: /tls/server.key
       SHARDS: "${SHARDS:-}"
       FF_REGION: "${REGION:-B}"
       FF_LAPS: "${LAPS:-2}"
       FF_MAX_RACING: "${MAX_RACING:-5}"
       FF_POOL: /srv/tracks
       FF_TRACK_URL: "https://${DOMAIN}/tracks/"
-    volumes: ["tracks:/srv/tracks:ro", "caddy:/caddy:ro"]
+    volumes: ["tracks:/srv/tracks:ro", "./tls:/tls:ro"]
     tmpfs: ["/run/ff:size=1m,uid=10001", "/tmp:size=32m,uid=10001"]
     mem_limit: "${SERVER_MEMORY:-1g}"
     pids_limit: 400
