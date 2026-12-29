@@ -47,6 +47,7 @@ var turn := 0.0: ## radians the camera has walked round the shop
 			_aim()
 var _drive := "FWD"
 var _rollers: Array = [] ## [mesh, on the front axle]
+var _fan := Node3D.new() ## the blades before the car's nose
 var _angle := 0.0
 var _stuff := Stuff.AUTO ## of what is being built
 var _rich := false ## can show shadows, reflections, glints and ink: not in small rooms or on a chip built into a processor
@@ -230,6 +231,7 @@ func _process(delta: float) -> void:
 	for r: Array in _rollers:
 		if _driven(r[1]):
 			(r[0] as Node3D).rotation.y = -_angle * 2.0
+	_fan.rotation.x = _angle
 
 
 ## The dynamometer: a low steel deck with two rollers under each axle, straps to the floor.
@@ -273,9 +275,13 @@ func _dyno(room: Node3D) -> void:
 	var fan := Vector3(4.0 * nose, 0.0, -0.3)
 	_box(Vector3(0.5, 0.1, 1.0), steel, fan + Vector3(0, 0.05, 0), room)
 	_ring(0.5, 0.62, steel, fan + Vector3(0, 0.72, 0), room, Vector3(0, 0, PI * 0.5))
+	_fan.position = fan + Vector3(0, 0.72, 0)
+	room.add_child(_fan)
 	for k in 6:
-		_box(Vector3(0.03, 0.5, 0.14), Color("71757f"), fan + Vector3(0, 0.72, 0) + Vector3(0, cos(TAU * k / 6.0), sin(TAU * k / 6.0)) * 0.25, room,
-				Vector3(TAU * k / 6.0, 0.5, 0))
+		var arm := Node3D.new()
+		arm.rotation.x = TAU * k / 6.0
+		_fan.add_child(arm)
+		_box(Vector3(0.03, 0.5, 0.14), Color("71757f"), Vector3(0, 0.25, 0), arm, Vector3(0, 0.5, 0))
 	var desk := Vector3(-3.7 * nose, 0.0, -1.7)
 	_box(Vector3(0.5, 0.95, 0.4), Color("23326b"), desk + Vector3(0, 0.475, 0), room)
 	_box(Vector3(0.62, 0.4, 0.08), dark, desk + Vector3(0, 1.2, 0), room)
@@ -973,15 +979,16 @@ func _hang_air(air: Node3D) -> void:
 	_show(quad, ink, air).custom_aabb = AABB(Vector3.ONE * -100.0, Vector3.ONE * 200.0)
 
 
-## Joins the room's standing parts into one mesh, and each turning roller into one of its own: a thousand
+## Joins the room's standing parts into one mesh, and each turning roller and the fan into one of its own: a thousand
 ## draws become a few, which four workshops on one screen need. Returns the room's.
 func _bake(room: Node3D) -> ArrayMesh:
+	var turning := _rollers.map(func(r: Array) -> Node3D: return r[0]) + [_fan]
 	var homes := {room: []} # where a mesh goes -> its parts
 	for part: MeshInstance3D in _parts(room):
 		var home: Node3D = room
-		for r: Array in _rollers:
-			if (r[0] as Node).is_ancestor_of(part):
-				home = r[0]
+		for node: Node3D in turning:
+			if node.is_ancestor_of(part):
+				home = node
 		homes.get_or_add(home, []).append(part)
 	var whole: ArrayMesh
 	for home: Node3D in homes:

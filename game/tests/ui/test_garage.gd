@@ -1,5 +1,5 @@
 extends RefCounted
-## The car workshop: what hangs on the far wall keeps clear of its windows, in both shops.
+## The car workshop: what hangs on the far wall keeps clear of its windows, and the fan before the car turns, in both shops.
 
 const GarageView := preload("res://scripts/ui/widgets/garage_view.gd")
 const FROM_WALL := Vector2(0.235, 1.35) ## metres before the far wall in which things hang or lean on it
@@ -29,4 +29,18 @@ func test_nothing_hangs_before_the_windows(t) -> void:
 						before[box.get_center().snapped(Vector3.ONE * 0.5)] = true
 		t.ok(hanging > 100, "shop %d has things on its wall" % variant)
 		t.ok(before.is_empty(), "shop %d: before a window at %s" % [variant, before.keys()])
+		shop.free()
+
+
+func test_the_fan_turns(t) -> void:
+	var game: Node = t.root.get_node("Game")
+	for variant in 2:
+		var shop: Control = GarageView.new(variant)
+		t.root.add_child(shop)
+		shop.show_car(game.CARS[0], game.paint_of(game.CARS[0]).values())
+		var blades: MeshInstance3D = shop._fan.get_child(-1)
+		t.ok(blades.mesh.get_faces().size() > 0, "shop %d has a fan" % variant)
+		var was := blades.global_basis
+		shop._process(0.05)
+		t.ok(not blades.global_basis.is_equal_approx(was), "shop %d: it turns" % variant)
 		shop.free()
