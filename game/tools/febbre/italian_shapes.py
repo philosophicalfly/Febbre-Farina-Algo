@@ -41,6 +41,23 @@ def shrink(pts, by):
     return [(cx + (x - cx) * kx, cz + (z - cz) * kz) for x, z in pts]
 
 
+def soft(pts, rounds=2):
+    """The same outline with its corners rounded off."""
+    for _ in range(rounds):
+        pts = [q for (ax, az), (bx, bz) in zip(pts, pts[1:] + pts[:1])
+               for q in ((ax * 0.8 + bx * 0.2, az * 0.8 + bz * 0.2), (ax * 0.2 + bx * 0.8, az * 0.2 + bz * 0.8))]
+    return pts
+
+
+def bend(line, rounds=2):
+    """An open line with its corners rounded off."""
+    for _ in range(rounds):
+        line = [line[0]] + [q for (ax, az), (bx, bz) in zip(line, line[1:])
+                            for q in ((ax * 0.75 + bx * 0.25, az * 0.75 + bz * 0.25),
+                                      (ax * 0.25 + bx * 0.75, az * 0.25 + bz * 0.75))] + [line[-1]]
+    return line
+
+
 def between(pts, z0, z1):
     """The part of an outline between two heights."""
     for at, keep in ((z0, 1), (z1, -1)):

@@ -317,6 +317,10 @@ are slanted tabs over the car row (`widgets/paint_tabs.gd`). Materials named `Pa
   `flare` and `plan` give each car its own flanks; every key is listed at the top of
   `italian_specs.py`. Body facets are kept simple; the detail is in the parts: shallow solids
   `(points, material, depth, mirrored)` in head-on metres.
+- `round` gives a car one smooth front: bonnet, nose and flanks are three surfaces joined by true arcs
+  (`Shape.outside`), and the front of the mesh is moved onto them (`Shape.mould`). Without it a fold runs over the
+  lamps. Used by the Coupé, GTV, Bravo, Marea and 156. Round off lamp outlines with `soft()`. Renders named
+  `*_clay.png` show the bare metal: check them for dents.
 - `cut_front` / `cut_rear` cut real openings (grilles, intakes). A part that lies wholly inside one is
   measured from the opening's floor, any other part from the body.
 - Lamps that turn a corner go in `front_wrap` / `rear_wrap`: there x runs along the body from the

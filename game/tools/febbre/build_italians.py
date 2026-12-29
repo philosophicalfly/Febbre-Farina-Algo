@@ -26,6 +26,7 @@ import car_kit as kit  # noqa: E402
 from car_kit import MI, Curve, Y_AXLE_F, Y_AXLE_R, WHEELS, add_box, add_cylinder, loft, prism, rot_x  # noqa: E402
 import italian_interior
 import italian_wheels  # noqa: E402
+from italian_shapes import bend  # noqa: E402
 from italian_specs import CARS  # noqa: E402
 
 # 1 for the normal models; 2 for the High preset's <id>_hi.glb (set while building that one)
@@ -110,6 +111,12 @@ class Shape:
         # flat under the glass, or the lower edge of the screens would wave
         self.crown = Curve([(rear - 0.12, 0.014), (rear, 0.0), (front, 0.0), (front + 0.12, 0.014)])
         self.stretch = (spec["wheelbase"] - (Y_AXLE_F - Y_AXLE_R)) / 2
+        if "round" in spec:  # the lines of bonnet and nose, each running straight on past the lip
+            slope = (lip_z - spec["top"][-1][1]) / (lip_y - spec["top"][-1][0])
+            self.bonnet = Curve(spec["top"] + [(lip_y, lip_z), (lip_y + 0.6, lip_z + 0.6 * slope)])
+            (z0, y0), (z1, y1) = self.nose_p[-2:]
+            self.snout = Curve(self.nose_p + [(z1 + 0.3, y1 + 0.3 * (y1 - y0) / (z1 - z0))])
+            self.moulded = {}
         # the top edge of each end, centre to shoulder, and the height of its lip
         self.edges = {1: (self.section(self.nose)[:4], lip_z), -1: (self.section(self.tail)[:4], deck)}
 
@@ -189,6 +196,58 @@ class Shape:
     def press(self, y, x, z):
         return Vector((x, self.pull(y, self.face(x, z, 1 if y > 0 else -1)), z))
 
+    def flank(self, y, z):
+        """Half the width of the rounded front at `y` and height `z`, as if the flank ran on upwards."""
+        spec = self.spec
+        near = max(0.0, 1 - abs(y - Y_AXLE_F) / 0.55)
+        tuck = spec.get("tuck", 0.03) * (1 - near) - spec.get("flare", 0.02) * near
+        w = self.width * self.plan(y) * (1 - 0.05 * kit.smoothstep(1.2, 2.4, y))
+        rise = z - self.waist(y)
+        if rise >= 0:
+            return w - 0.35 * rise * rise / (rise + 0.08)
+        return w - (tuck + spec.get("step", 0.0)) * min(1.0, -rise / 0.40) ** 1.3
+
+    def outside(self, p):
+        """How far a point stands outside the rounded front: bonnet, face and flank are three smooth
+        surfaces, joined by true arcs."""
+        nose_r, wing_r, dome = self.spec["round"]
+        x, y, z = abs(p.x), p.y, p.z
+        depth, power = self.spec["sweep_f"]
+        drop = (0.022 + (dome - 0.022) * kit.smoothstep(0.8, 1.7, y)) * (x / self.width) ** 2
+        back = depth * min(1.15, x / self.width) ** power
+
+        def face(h):  # its corners stay clear of the wheel arch
+            r = ARCH_R + 0.02
+            limit = Y_AXLE_F + 0.05 + math.sqrt(max(0.0, r * r - max(0.0, h - ARCH_ZC) ** 2))
+            out = self.snout(h + drop) - limit - back
+            return limit + (out + math.sqrt(out * out + 0.0016)) / 2
+
+        front = (y - face(z)) / math.hypot(1.0, (face(z + 0.005) - face(z - 0.005)) / 0.01, power * back / max(x, 0.1))
+        top = (z + drop - self.bonnet(y)) / math.hypot(1.0, (self.bonnet(y + 0.005) - self.bonnet(y - 0.005)) / 0.01)
+
+        def join(a, b, r):
+            return math.hypot(max(0.0, a + r), max(0.0, b + r)) - r + min(0.0, max(a, b) + r)
+
+        return join(join(top, x - self.flank(y, z), wing_r), front, nose_r)
+
+    def mould(self, p):
+        """Moves a point of the front onto the rounded shape, away from a point inside the car."""
+        share = kit.smoothstep(0.80, 1.05, p.y) if "round" in self.spec else 0.0
+        if not share:
+            return p
+        key = tuple(round(v, 5) for v in p)
+        if key not in self.moulded:
+            inner = Vector((p.x * 0.4, min(p.y, 1.2), min(p.z, 0.45)))
+            low, high = 0.3, 1.8
+            for _ in range(18):
+                mid = (low + high) / 2
+                if self.outside(inner.lerp(p, mid)) > 0:
+                    high = mid
+                else:
+                    low = mid
+            self.moulded[key] = p.lerp(inner.lerp(p, low), share)
+        return self.moulded[key].copy()
+
     def station(self, y):
         """The cross section of a station, with its height read where its top centre ends up."""
         lip = self.nose_p[-1][1] if y > 0 else along(self.tail_p, self.spec["top"][0][1])
@@ -246,6 +305,8 @@ CUTS = (2, 3, 3, 3, 1, 5, 2, 1, 1, 1, 1, 1)
 
 def build_shell(sh, openings=True):
     cuts = [c * HI for c in CUTS]
+    if "round" in sh.spec:
+        cuts[-1] = 4 * HI  # the lower edge of the nose is a curve too
     seg = [j for j, c in enumerate(cuts) for _ in range(c)]
 
     def fine(prof, crown):
@@ -258,12 +319,21 @@ def build_shell(sh, openings=True):
                 out.append((x0 + (x1 - x0) * t, z0 + (z1 - z0) * t + bulge))
         return out + [prof[-1]]
 
-    rings = []
-    for y in sh.stations():
+    def mirrored(right):
+        return [Vector((-p.x, p.y, p.z)) for p in reversed(right[1:-1])]
+
+    rings, ends, ys = [], [], sh.stations()
+    for y in ys:
         prof = fine(sh.station(y), sh.crown(y))
         right = [sh.press(y, x, z) for (x, z) in prof]
-        left = [Vector((-p.x, p.y, p.z)) for p in reversed(right[1:-1])]
-        rings.append(right + left)
+        ends.append(right)
+        if rings:  # the inside of the wheel arches stays; their lip goes along with the flank
+            lip = seg.index(8)
+            shift = sh.mould(right[lip]) - right[lip]
+            right = [sh.mould(p) for p in right[:lip + 1]] + [right[lip + 1] + shift] + right[lip + 2:]
+        else:
+            right = [sh.mould(p) for p in right]
+        rings.append(right + mirrored(right))
     clad = "Trim" if sh.spec.get("clad") else "Paint"
     n_half = len(seg)
 
@@ -272,34 +342,17 @@ def build_shell(sh, openings=True):
         if s >= 9:
             return "Trim"
         if s >= 7:
-            return clad
+            return "Paint" if sh.spec.get("chin") and ys[a] > Y_AXLE_F else clad
         return "Paint"
 
     bm = bmesh.new()
     loft(bm, rings, closed=True, mat_fn=mat_fn)
-    cap(bm, sh, rings[0], 1, sh.spec.get("cut_front", []) if openings else [])
-    cap(bm, sh, rings[-1], -1, sh.spec.get("cut_rear", []) if openings else [])
+    cap(bm, sh, ends[0] + mirrored(ends[0]), 1, sh.spec.get("cut_front", []) if openings else [])
+    cap(bm, sh, ends[-1] + mirrored(ends[-1]), -1, sh.spec.get("cut_rear", []) if openings else [])
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-4)
     bmesh.ops.dissolve_degenerate(bm, dist=2e-4, edges=bm.edges)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    soften(bm, sh.spec.get("soften", 0) * HI * HI)
     return bm
-
-
-def soften(bm, rounds):
-    """Evens out the metal round the headlights, where the pressed nose meets the wings, so no fold is left."""
-    ramp = lambda v, a, b: max(0.0, min(1.0, (v - a) / (b - a)))
-    share = {}
-    for v in bm.verts:
-        x, y, z = v.co
-        w = ramp(y, 1.25, 1.55) * ramp(z, 0.635, 0.70) * ramp(z - arch_z(y), 0.03, 0.10)
-        if w > 0:
-            share[v] = w
-    for _ in range(rounds):
-        moved = {v: v.co.lerp(sum((e.other_vert(v).co for e in v.link_edges), Vector()) / len(v.link_edges), 0.5 * w)
-                 for v, w in share.items()}
-        for v, co in moved.items():
-            v.co = co
 
 
 def in_outline(p, outline):
@@ -351,7 +404,7 @@ def cap(bm, sh, ring, end, cut_list):
         edges += [(len(pts) + i, len(pts) + (i + 1) % n) for i in range(n)]
         pts += loop
     top, bot = max(p.y for p in flat), min(p.y for p in flat)
-    skirt = sh.spec.get("skirt", 0.0)
+    skirt = 0.0 if end > 0 and sh.spec.get("chin") else sh.spec.get("skirt", 0.0)
     levels = {round(z, 3) for z in [skirt] + [z for z, _ in (sh.nose_p if end > 0 else sh.tail_p)] if bot < z < top}
     z = bot + step / 2
     while z < top:
@@ -380,7 +433,8 @@ def cap(bm, sh, ring, end, cut_list):
         table = sunk if depth else verts
         if (i, depth) not in table:
             p = res[0][i]
-            table[i, depth] = bm.verts.new((p.x, sh.face(p.x, p.y, end) - end * depth, p.y))
+            q = sh.mould(Vector((p.x, sh.face(p.x, p.y, end), p.y)))
+            table[i, depth] = bm.verts.new((q.x, q.y - end * depth, q.z))
         return table[i, depth]
 
     owner = {}
@@ -786,6 +840,8 @@ def build_details(sh, bm, tree):
                     mz = sum(p[1] for p in pts) / len(pts)
                     problems.append(f"{key}[{i}] {mat} at ({mx:.2f}, {mz:.2f}) off={surf.missed} on_top={surf.flat}/{surf.total}")
     for view, line, both in spec.get("seams", []):
+        if view == "top" and "round" in spec:
+            line = bend(line)
         for s in ((1, -1) if both else (1,)):
             strip(bm, Surface(tree, view, s), line, 0.008, 0.005, "Trim", step=0.02)
     if problems:
@@ -960,6 +1016,8 @@ VIEWS = {
     "lamps_front": ((2.2, 5.0, 1.15), (0.35, 1.9, 0.55), 80),
     "lamps_rear": ((-2.2, -5.0, 1.3), (-0.35, -1.9, 0.72), 80),
 }
+# drawn again as bare shiny metal, where every dent shows
+CLAY = ("front", "front34", "front34_high", "rear34", "lamps_front", "side")
 
 
 def render(cid, folder):
@@ -969,7 +1027,6 @@ def render(cid, folder):
     scene.view_settings.view_transform = "Standard"
     scene.view_settings.exposure = 0.9
     sh = scene.display.shading
-    sh.light, sh.color_type = "STUDIO", "MATERIAL"
     sh.show_object_outline = True
     sh.background_type = "VIEWPORT"
     sh.background_color = (0.62, 0.66, 0.70)
@@ -980,8 +1037,14 @@ def render(cid, folder):
         cam.location = loc
         cam.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
         cam.data.lens = lens
+        sh.light, sh.color_type = "STUDIO", "MATERIAL"
         scene.render.filepath = os.path.join(folder, f"{cid}_{name}.png")
         bpy.ops.render.render(write_still=True)
+        if name in CLAY:
+            sh.light, sh.color_type = "MATCAP", "SINGLE"
+            sh.studio_light = "metal_shiny.exr"
+            scene.render.filepath = os.path.join(folder, f"{cid}_{name}_clay.png")
+            bpy.ops.render.render(write_still=True)
 
 
 def main():
