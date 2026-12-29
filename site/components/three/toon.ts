@@ -11,6 +11,8 @@ export type Air = {
   uFog: { value: THREE.Color };
   uFogRange: { value: THREE.Vector2 };
   uBend: { value: number };
+  /** 0: hard bands of sunlight, 1: the even light of a room */
+  uSoft: { value: number };
   uAir: { value: THREE.Vector4 };
   uAirColour: { value: THREE.Color };
 };
@@ -22,6 +24,7 @@ export const air = (sun: [number, number, number], light: string, shade: string,
   uFog: { value: new THREE.Color(fog) },
   uFogRange: { value: new THREE.Vector2(...range) },
   uBend: { value: 0 },
+  uSoft: { value: 0 },
   uAir: { value: new THREE.Vector4() },
   uAirColour: { value: new THREE.Color() },
 });
@@ -82,7 +85,7 @@ export function toon(shared: Air, { color = "#ffffff", vertexColors = false, fla
     fragmentShader: /* glsl */ `
       uniform vec3 uSun, uLight, uShade, uFog, uColor;
       uniform vec2 uFogRange;
-      uniform float uSheen, uGlow, uOpacity;
+      uniform float uSheen, uGlow, uOpacity, uSoft;
       varying vec3 vNormal;
       varying vec3 vWorld;
       varying vec3 vTint;
@@ -99,11 +102,12 @@ export function toon(shared: Air, { color = "#ffffff", vertexColors = false, fla
         #endif
         if (dot(n, view) < 0.0) n = -n;
         float half_ = dot(n, uSun) * 0.5 + 0.5;
-        float band = mix(mix(0.42, 0.74, smoothstep(0.45, 0.47, half_)), 1.0, smoothstep(0.61, 0.63, half_));
-        vec3 c = base * mix(uShade, uLight, (band - 0.42) / 0.58) * band;
+        float edge = mix(0.01, 0.2, uSoft);
+        float band = mix(mix(0.42, 0.74, smoothstep(0.46 - edge, 0.46 + edge, half_)), 1.0, smoothstep(0.62 - edge, 0.62 + edge, half_));
+        vec3 c = base * mix(uShade, uLight, (band - 0.42) / 0.58) * mix(band, 1.0, uSoft * 0.35);
         if (uSheen > 0.0) {
           vec3 r = reflect(-view, n);
-          float sky = smoothstep(0.06, 0.2, r.y) * (1.0 - smoothstep(0.34, 0.6, r.y));
+          float sky = mix(smoothstep(0.06, 0.2, r.y) * (1.0 - smoothstep(0.34, 0.6, r.y)), smoothstep(0.0, 1.0, r.y), uSoft);
           c += (base * 0.8 + vec3(0.015, 0.02, 0.03)) * sky * uSheen;
         }
         c = mix(c, uColor, uGlow);

@@ -332,7 +332,7 @@ export function Workshop({ spin, mirror }: Props) {
       <mesh geometry={made.shaftShape} material={made.shafts} frustumCulled={false} renderOrder={2} />
       <primitive object={made.halos} renderOrder={2} />
       <points ref={dust} geometry={made.dustShape} material={made.motes} renderOrder={2} />
-      <mesh material={made.noSmoking} position={[-5.2, 4, BACK + 0.28]}><planeGeometry args={[3.1, 0.58]} /></mesh>
+      <mesh material={made.noSmoking} position={[-1.4, 3.3, BACK + 0.36]}><planeGeometry args={[3.1, 0.58]} /></mesh>
     </>
   );
 }

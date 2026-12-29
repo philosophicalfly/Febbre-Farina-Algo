@@ -28,6 +28,13 @@ async function mesh(doc, buffer, name) {
   };
   const [position, normal, colour] = [floats(points * 3), floats(points * 3), floats(points * 4)];
   const index = new Uint32Array(bytes.buffer.slice(bytes.byteOffset + at, bytes.byteOffset + at + corners * 4));
+  // Godot winds its triangles the other way round: turn each to look where its normal points
+  const edge = (a, b) => [0, 1, 2].map((k) => position[index[b] * 3 + k] - position[index[a] * 3 + k]);
+  for (let i = 0; i < corners; i += 3) {
+    const [u, v, n] = [edge(i, i + 1), edge(i, i + 2), normal.subarray(index[i] * 3)];
+    const facing = (u[1] * v[2] - u[2] * v[1]) * n[0] + (u[2] * v[0] - u[0] * v[2]) * n[1] + (u[0] * v[1] - u[1] * v[0]) * n[2];
+    if (facing < 0) [index[i + 1], index[i + 2]] = [index[i + 2], index[i + 1]];
+  }
   const accessor = (type, array) => doc.createAccessor().setType(type).setArray(array).setBuffer(buffer);
   // the fourth number says what a part is made of
   const paint = Uint8Array.from(colour, (v, i) => (i % 4 === 3 ? Math.round(v * 8) : srgb(v)));

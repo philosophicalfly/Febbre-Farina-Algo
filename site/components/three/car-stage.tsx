@@ -12,7 +12,7 @@ import { Workshop } from "./workshop";
 
 /** The garage: the game's workshop, with the car on rollers and its wheels turning with the engine. */
 
-const AIR = air([-0.35, 0.8, 0.7], "#ffeed6", "#8f86a0");
+const AIR = { ...air([-0.35, 0.8, 0.7], "#ffeed6", "#d8c4c0"), uSoft: { value: 1 } };
 const DECK = 0.24; // m, the height the car stands at
 
 function Scene({ slug, paint, rpm }: { slug: string; paint: string; rpm: RefObject<number> }) {
@@ -35,7 +35,7 @@ function Scene({ slug, paint, rpm }: { slug: string; paint: string; rpm: RefObje
     <>
       <Workshop spin={spin} mirror={!phone} />
       <group ref={body} rotation-y={Math.PI / 2}>
-        <Shadow />
+        <group scale={[0.86, 1, 0.94]}><Shadow /></group>{/* between the deck's yellow sides */}
         <Suspense fallback={null}><Car key={slug} slug={slug} paint={paint} air={AIR} spin={spin} /><Drawn /></Suspense>
       </group>
       <OrbitControls

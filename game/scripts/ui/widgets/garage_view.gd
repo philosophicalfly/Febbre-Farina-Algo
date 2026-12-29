@@ -252,7 +252,8 @@ func _dyno(room: Node3D) -> void:
 		if long > 0.05:
 			_box(Vector3(long, DYNO_H, 2.3), steel, Vector3((float(part[0]) + float(part[1])) * 0.5, DYNO_H * 0.5, 0.0), room)
 	for side: float in [-1.14, 1.14]:
-		_box(Vector3(5.4, DYNO_H + 0.02, 0.12), yellow, Vector3(0.0, DYNO_H * 0.5, side), room)
+		_box(Vector3(5.44, DYNO_H + 0.02, 0.12), yellow, # longer than the deck, or their ends flicker
+				Vector3(0.0, DYNO_H * 0.5, side), room)
 	for i in 2:
 		var x: float = xs[i]
 		_box(Vector3(0.9, 0.04, 2.2), dark, Vector3(x, 0.02, 0.0), room)
