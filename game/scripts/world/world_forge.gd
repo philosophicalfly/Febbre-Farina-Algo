@@ -51,10 +51,6 @@ func busy() -> bool:
 	return running() or not _queue.is_empty()
 
 
-func left() -> int:
-	return _queue.size()
-
-
 ## How far the tracks of `ids` are, 0 to 1.
 func share(ids: Array) -> float:
 	var sum := 0.0

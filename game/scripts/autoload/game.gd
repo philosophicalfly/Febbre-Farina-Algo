@@ -504,6 +504,7 @@ func redraw_cup() -> void:
 		if id != "":
 			AlgoLib.mark_raced(id)
 	new_cup()
+	forge.wake()
 
 
 ## Deletes the generated tracks (saved ones stay) with their records and the championship on them,

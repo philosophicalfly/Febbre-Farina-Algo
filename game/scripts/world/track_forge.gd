@@ -32,6 +32,7 @@ var world := WorldForge.new() ## the World Tour's tracks, which go first
 func _ready() -> void:
 	_search.start(AlgoLib.python)
 	add_child(world)
+	Game.state_changed.connect(func(_new: int, _old: int) -> void: wake())
 	if Game.persistent:
 		WorldForge.drop_old()
 
@@ -57,28 +58,25 @@ func ready_track(id: String) -> bool:
 	return AlgoLib.exists(id) and (not running() or id in done or not id in ids)
 
 
-## The cores the generator may use. Four threads here, so MAX_DUTY is a fifth of the machine; in the menu,
-## where nobody drives, it may have one for each track it builds at once. It gives way at once whenever the
-## game's frames drop, and creeps back up. With no unraced track ready it never gives up more than down to MIN_DUTY.
+## The cores the generator may use. While nobody drives, one for each track it may build at once: it runs at idle
+## priority, so the game still goes first. In a race at most MAX_DUTY; there it gives way at once whenever the game's
+## frames drop, and creeps back up. With no unraced track ready it never gives up more than down to MIN_DUTY.
 func _pace(delta: float) -> void:
 	_pace_wait -= delta / maxf(Engine.time_scale, 0.001)
 	if _pace_wait > 0.0:
 		return
 	_pace_wait = 1.0
-	var floor_fps := 28.0 if str(Game.get_setting("quality")) == "high" else 58.0
-	if Engine.max_fps > 0: # a capped frame rate is not a slow one
-		floor_fps = minf(floor_fps, Engine.max_fps - 2.0)
-	var fps := Engine.get_frames_per_second()
-	# one dropped frame or two in a second is not a reason to stop building
-	var in_menu: bool = Game.state == Game.State.MENU
-	var building := (ids.size() - done.size() if running() else 0) + world.left()
-	var most := float(clampi(building, 1, AlgoLib.jobs())) if in_menu else MAX_DUTY
-	if fps < floor_fps - 1.0:
-		duty *= 0.6
-	elif fps >= floor_fps:
-		duty += most / (3.0 if in_menu else 8.0)
-	duty = minf(duty, most)
-	duty = maxf(duty, MIN_DUTY if _starved else REST_DUTY)
+	if Game.driving():
+		var floor_fps := 28.0 if str(Game.get_setting("quality")) == "high" else 58.0
+		var fps := Engine.get_frames_per_second()
+		# one dropped frame or two in a second is not a reason to stop building
+		if fps < floor_fps - 1.0:
+			duty *= 0.6
+		elif fps >= floor_fps:
+			duty += MAX_DUTY / 8.0
+		duty = clampf(duty, MIN_DUTY if _starved else REST_DUTY, MAX_DUTY)
+	else:
+		duty = AlgoLib.jobs()
 	var f := FileAccess.open(AlgoLib.duty_path(), FileAccess.WRITE)
 	if f != null:
 		f.store_string("%.2f" % duty)
@@ -90,11 +88,17 @@ func stop() -> void:
 	_pid = -1
 
 
+## Looks the shelf over and sets the pace on the next frame, not seconds later.
+func wake() -> void:
+	_idle_wait = 0.0
+	_pace_wait = 0.0
+
+
 ## Drops the batch being built and any failure: _top_up fills the shelf again at once.
 func restart() -> void:
 	stop()
 	failed = ""
-	_idle_wait = 0.0
+	wake()
 
 
 func _start() -> void:

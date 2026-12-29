@@ -253,11 +253,11 @@ card). Undriven tracks from an older generator are replaced first (`AlgoLib.up_t
 
 **Background building** (`track_forge.gd`): keeps a shelf of two unraced tracks of each style (ten), from game
 start, in menus and races; a raced track is replaced by one of the same style. The script runs at idle priority on a
-budget of cores that the game writes to a file (`_pace`). In a race: at most 0.8 of a core (20 % of the machine). In the
-menu: up to one core for each track it builds at once (`AlgoLib.jobs`: the cores less one, one for each 3 GB of memory,
-at most 10). Less when fps drops under 58. With no unraced track ready it never goes below
-0.35 (about 9 %, costs a race about 6 fps at 1080p); otherwise down to 0.05. The first tracks of a set take the
-budget first, so in a race they are still built one after another. When the game or the generator ends, its processes end
+budget of cores that the game writes to a file (`_pace`). While nobody drives, from the flag on: one core for each track it
+may build at once (`AlgoLib.jobs`: the cores less one, one for each 3 GB of memory, at most 10), whatever the frame rate.
+In a race: at most 0.8 of a core (20 % of the machine), less when fps drops under 58 (28 on high quality). With no
+unraced track ready it never goes below 0.35 (about 9 %, costs a race about 6 fps at 1080p); otherwise down to 0.05.
+The first tracks of a set take the budget first, so in a race they are still built one after another. When the game or the generator ends, its processes end
 too (on macOS the generator finishes its set if the game is killed). **REGEN**, at the bottom of Options in the menu, deletes all generated tracks
 (saved ones stay), their records and the championship on them, and builds ten new ones (`Game.regenerate_tracks`).
 

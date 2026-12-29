@@ -53,7 +53,6 @@ var _cards: Array[Button] = []
 var _row := 0
 var _fade := ShaderMaterial.new()
 var _empty: Label
-var _empty_poll := 0.0
 var _back: Button
 var _backdrop := TrackBackdrop.new()
 var _ids: Array = [] ## of the cards showing
@@ -81,6 +80,7 @@ func _ready() -> void:
 	_sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_root.add_child(_page)
 	add_child(_wait)
+	UIApi.game().forge.changed.connect(_follow_builder)
 	resized.connect(_fit)
 	_fit()
 	visible = false
@@ -299,14 +299,10 @@ func _on_focus(i: int, snap := false) -> void:
 			UIMotion.tween(_cards[k]).tween_property(_cards[k], "modulate:a", alpha, 0.25)
 
 
-func _process(delta: float) -> void:
-	# the generated tab follows the builder as tracks arrive and are replaced
+## The generated tab shows tracks as they arrive and are replaced.
+func _follow_builder() -> void:
 	if not visible or face != "tracks" or _tab != GENERATED:
 		return
-	_empty_poll -= delta / maxf(Engine.time_scale, 0.001)
-	if _empty_poll > 0.0:
-		return
-	_empty_poll = 3.0
 	if _list(GENERATED).map(func(m: Dictionary) -> String: return str(m["id"])) != _ids:
 		_fill(maxi(_cards.find(get_viewport().gui_get_focus_owner()), 0))
 

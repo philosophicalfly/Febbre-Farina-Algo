@@ -117,3 +117,20 @@ func test_tracks_of_an_older_generator_are_replaced(t) -> void:
 	t.ok(AlgoLib.missing_styles().size() == AlgoLib.STYLES.size() * AlgoLib.PER_STYLE, "an older one is to be replaced")
 	t.ok(AlgoLib.shelf() == [id], "and is offered until then")
 	_end(game)
+
+
+func test_the_builder_gets_the_machine_when_nobody_drives(t) -> void:
+	var game: Node = UIApi.game()
+	_begin(game)
+	var forge: Node = game.forge
+	game.state = game.State.RACING
+	forge.duty = 0.05 # where a race with dropped frames leaves it
+	forge._starved = false
+	forge._idle_wait = 4.0
+	forge._pace(2.0)
+	t.ok(forge.duty <= forge.MAX_DUTY, "a race keeps the builder small")
+	game.set_state(game.State.FINISHED)
+	t.ok(forge._idle_wait <= 0.0, "the flag has the shelf looked over at once")
+	forge._pace(0.0)
+	t.ok(forge.duty == float(AlgoLib.jobs()), "and the builder at full speed, whatever the frame rate")
+	_end(game)
