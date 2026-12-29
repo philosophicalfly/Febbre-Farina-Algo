@@ -1,0 +1,6 @@
+# HTTPS for the track files and the room links, and the certificate the game server uses too
+FROM caddy:2@sha256:ba5419d52b77fc3e52d78418342ed27f009d9d36dbae790d12a5dfbbde1b4ab7
+RUN mkdir -p /srv/tracks && chown -R 10001 /srv/tracks /data /config
+COPY web/Caddyfile /etc/caddy/Caddyfile
+COPY web/j /srv/j
+USER 10001

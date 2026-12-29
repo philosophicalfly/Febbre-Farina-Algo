@@ -1,0 +1,117 @@
+T 16.1|Petra
+S Wadi Musa|asphalt|stone houses|desert hills
+Wadi Musa houses|Wadi Musa town|Beige cube houses on hills
+Djinn Blocks|Djinn blocks Petra|Square carved rock towers
+Arabian horse cart|horse carriage Petra|Small two-wheeled carriage
+S The Siq|sand and stone|narrow red walls|niches
+The Siq|Siq Petra|Tall twisting rose-red slot canyon
+Camel in Petra|camel Petra|Seated camel with red saddle cloth
+Obelisk Tomb|Obelisk Tomb Petra|Four carved obelisks over a facade
+S Carved city|dirt|tombs|colonnade
+The Treasury|Al-Khazneh Petra|Carved columned temple front, 40 m
+The Monastery|Ad Deir Petra|Broad carved facade with urn, 47 m
+Colonnaded street|Petra colonnaded street Great Temple|Rows of broken stone columns
+T 16.2|Wadi Rum
+S Village and railway|gravel|train|cliffs
+Hejaz steam train|Hejaz railway locomotive Wadi Rum|Black steam locomotive with wooden cars
+Seven Pillars of Wisdom|Seven Pillars of Wisdom Wadi Rum|Fluted sandstone massif
+Desert police fort|Wadi Rum village fort|Small crenellated stone post
+S Red sand valley|soft red sand|huge massifs|dunes
+Um Fruth rock bridge|Um Fruth Rock Bridge|Small natural arch, 15 m
+Bedouin tent|Bedouin tent Wadi Rum|Black goat-hair tent
+4x4 pickup|Wadi Rum pickup truck tour|Old pickup with cushioned benches
+S Dome camp night|packed sand|domes|starry sky
+Martian dome camp|Wadi Rum bubble tent camp|White geodesic domes
+Mushroom rock|Wadi Rum mushroom rock|Red rock balanced on a stem
+Desert camels|camels Wadi Rum|Line of dromedaries
+T 16.3|Dead Sea
+S Madaba road|asphalt|mosaic church|brown hills
+Madaba mosaic church|Saint George church Madaba|Small stone church
+Mount Nebo serpent cross|Brazen Serpent Mount Nebo|Iron cross entwined with serpent
+Jordanian olive grove|olive grove Jordan|Rows of olives on dry soil
+S Wadi Mujib|asphalt|canyon mouth|sea
+Wadi Mujib bridge|Wadi Mujib bridge Dead Sea|Road bridge at a gorge mouth
+Lot's Wife rock|Lot's Wife rock Jordan|Lone rock pillar above road
+Nubian ibex|Nubian ibex|Tan goat with huge curved horns
+S Salt shore|salt crust|salt formations|resorts
+Salt formations|Dead Sea salt formations|White crystal mushrooms in turquoise water
+Floating bather|floating Dead Sea newspaper|Person floating upright in water
+Dead Sea resort|Dead Sea resort hotel Jordan|Low sandstone hotel with palms
+T 17.1|Cappadocia
+S Uchisar|cobbles|cave houses|castle rock
+Uchisar Castle|Uchisar Castle|Tall rock riddled with windows
+Cave hotel|Goreme cave hotel|Stone front built into rock with terrace
+Pottery jars|Avanos pottery Cappadocia|Red clay pots stacked outside
+S Love valley|dirt|fairy chimneys|vineyards
+Fairy chimneys|fairy chimneys Cappadocia|Cone pillars with dark caps
+Rock church|Goreme Open Air Museum church|Carved doors and arches in tufa
+ATV quad|quad bikes Cappadocia|Small four-wheel bikes in dust
+S Balloon sunrise|gravel|balloons|valley
+Hot-air balloons|Cappadocia balloons sunrise|Many striped balloons
+Pasabag chimneys|Pasabag Monks Valley|Multi-headed mushroom pillars
+Anatolian horses|horses Cappadocia valley|Horses in a dusty corral
+T 17.2|Pamukkale
+S Denizli road|asphalt|farms|white slope ahead
+Cotton field|cotton field Turkey|White bolls on low plants
+Cypress avenue|cypress trees Hierapolis|Dark columns along a path
+Turkish tractor|red tractor Turkey field|Small red tractor
+S Hierapolis ruins|stone paving|ruins|meadow
+Roman theatre|Hierapolis theatre|Semicircle of stone seats
+Frontinus Gate|Frontinus Gate Hierapolis|Three arches between round towers
+Necropolis tombs|Hierapolis necropolis|Stone sarcophagi and small tomb houses
+S Travertine terraces|wet white stone|terraces|valley
+Travertine pools|Pamukkale terraces|White stepped basins with blue water
+Paraglider|paragliding Pamukkale|Coloured wing overhead
+Antique pool columns|Pamukkale antique pool columns|Fallen columns under clear water
+T 17.3|Istanbul
+S Sultanahmet|cobbles|mosques|tulips
+Hagia Sophia|Hagia Sophia exterior|Great dome, pink walls, four minarets
+Blue Mosque|Sultan Ahmed Mosque|Cascading domes, six minarets
+Heritage red tram|Istiklal red tram Istanbul|Small red and white tram
+S Galata and waterfront|asphalt|tower|ferries
+Galata Tower|Galata Tower|Round stone tower with cone roof, 63 m
+Bosphorus ferry|Istanbul ferry Bosphorus|White ferry with black and yellow funnel
+Maiden's Tower|Maiden's Tower Istanbul|Small tower on an islet
+S Bridge to Asia|asphalt|suspension bridge|strait
+Bosphorus Bridge|Bosphorus Bridge Istanbul|Steel suspension bridge with tall towers
+Ortakoy Mosque|Ortakoy Mosque|Ornate waterside mosque, two minarets
+Camlica Mosque|Camlica Mosque|Huge pale mosque on hill, six minarets
+T 18.1|Skazka Canyon
+S Issyk-Kul shore|asphalt|huge lake|snow range
+Issyk-Kul shore|Issyk-Kul lake shore mountains|Blue lake with white peaks behind
+Honey stall trailer|beehives Kyrgyzstan|Painted hive boxes on a truck trailer
+Soviet bus stop|bus stop Kyrgyzstan mosaic Issyk-Kul|Concrete shelter with mosaic
+S Village road|gravel|poplars|yurts
+Yurt|yurt Kyrgyzstan|White felt round tent with red door
+Eagle hunter|eagle hunter Kyrgyzstan|Rider with golden eagle on arm
+Manas statue|Manas statue Kyrgyzstan|Bronze horseman on plinth
+S Fairy tale gullies|red dirt|clay ridges|gullies
+Skazka red ridges|Skazka Canyon Kyrgyzstan|Serrated red and orange clay walls
+Castle-like pinnacles|Fairy Tale canyon Issyk-Kul rocks|Spiky yellow and red towers
+Saxaul scrub|shrubs Skazka canyon|Sparse dry bushes
+T 18.2|Song-Kol
+S Zigzag pass|gravel|steep green slopes|snow patches
+Kalmak-Ashuu road|road to Song Kol pass Kyrgyzstan|Dirt switchbacks on green mountain
+Yak|yak Kyrgyzstan|Black long-haired ox
+Kamaz truck|Kamaz truck Kyrgyzstan mountain|Boxy Soviet six-wheel truck
+S Lake meadows|dirt|grassland|blue lake
+Song-Kol lake|Song Kol lake|Wide blue lake ringed by green hills
+Horse herd|horses Song Kol|Running brown and bay horses
+Yurt camp|yurt camp Song Kul|Group of white yurts
+S Nomad games|grass|riders|markers
+Kok-boru riders|kok boru game Kyrgyzstan|Mounted players in a tight scrum
+Petroglyph stones|Cholpon-Ata petroglyphs|Dark boulders with ibex carvings
+Sheep flock and shepherd|sheep shepherd horseback Kyrgyzstan|Flock with mounted herder
+T 18.3|Tash Rabat
+S Burana steppe|dirt|fields|minaret
+Burana Tower|Burana Tower|Brick minaret stump, 25 m
+Balbal statues|balbal Burana stone statues|Carved standing stones with faces
+Bactrian camel|Bactrian camel Kyrgyzstan|Two-humped shaggy camel
+S Naryn gorge|gravel|rock walls|river
+Naryn river canyon|Naryn river gorge Kyrgyzstan|Turquoise river in brown gorge
+Tien Shan spruce|Picea schrenkiana|Very narrow dark spruces
+Roadside kurgan tombs|mazar Kyrgyzstan cemetery domes|Mud-brick domed tombs
+S Caravanserai valley|dirt and fords|grass hills|stream
+Tash Rabat caravanserai|Tash Rabat|Stone building, arched portal, low dome
+Marmot|marmot Kyrgyzstan|Fat tan rodent, 50 cm
+At-Bashy snow range|At-Bashy mountain range|Sharp white peaks over brown steppe

@@ -1,0 +1,117 @@
+T 13.1|Mount Fuji
+S Fujiyoshida town|asphalt|shopfronts|Fuji ahead
+Japanese vending machines|Japanese vending machines street|Bright boxes in a row, 1.8 m
+Honcho street shops|Fujiyoshida Honcho street Mount Fuji|Old shop signs and wires framing the peak
+Japanese utility pole|utility pole Japan wires|Concrete pole with many cables
+S Pagoda hill|asphalt|cherry trees|stairs
+Chureito Pagoda|Chureito Pagoda|Red five-storey pagoda
+Cherry blossom tree|sakura tree full bloom|Pale pink cloud crown, 8 m
+Shinkansen|Shinkansen N700 Mount Fuji|White long-nosed train with blue stripe
+S Lake Kawaguchiko|asphalt|lake|boats
+Mount Fuji|Mount Fuji from Lake Kawaguchi|Symmetrical blue cone with snow cap
+Lake torii gate|torii in lake Japan Mount Fuji|Red gate standing in shallows
+Swan pedal boat|swan boat Japan lake|White swan-shaped pedal boat
+T 13.2|Kyoto, Fushimi Inari
+S Gion streets|stone paving|wooden machiya|lanterns
+Machiya teahouse|Gion Hanamikoji machiya|Two-storey dark wood lattice front
+Yasaka Pagoda|Yasaka Pagoda Kyoto|Dark wooden five-storey pagoda
+Paper lantern|chochin red paper lantern Kyoto|Red or white lantern with black script
+S Bamboo grove|dirt|tall bamboo|low fences
+Arashiyama bamboo|Arashiyama bamboo grove|Dense green stems, 20 m
+Brushwood fence|bamboo fence Arashiyama|Woven twig fence, 1.5 m
+Jinrikisha|rickshaw Arashiyama|Black two-wheeled cart with runner
+S Torii climb|stone paving|torii tunnel|cedar forest
+Senbon torii|Senbon torii Fushimi Inari|Close rows of vermilion gates
+Kitsune fox statue|kitsune statue Fushimi Inari|Stone fox with red bib
+Stone lantern|toro stone lantern Japan shrine|Mossy carved lantern, 2 m
+T 13.3|Shirakawa-go
+S Snow forest road|snow|cedar trees|river
+Japanese cedar|Cryptomeria japonica forest snow|Tall straight dark conifers
+Snow poles and marker|snow pole road Japan|Red-white arrow posts above the road
+Japanese macaque|Japanese macaque snow|Grey monkey with red face
+S Suspension bridge|packed snow|river|bridge
+Deai suspension bridge|Deai bridge Shirakawa-go|Long footbridge with concrete towers
+Shogawa river|Shogawa river Shirakawago winter|Green water between snow banks
+Snowman|snowman Japan village|Two-ball snowman, 1.5 m
+S Thatched village|snow and ice|farmhouses|fields
+Gassho-zukuri house|Gassho-zukuri house Shirakawa-go winter|Very steep thick thatch roof, 12 m
+Myozenji bell tower|Myozenji temple Shirakawa|Thatched temple gate with bell
+Lit village at night|Shirakawago light up night|Glowing windows under deep snow
+T 14.1|Hai Van Pass
+S Lang Co lagoon|asphalt|lagoon|fishing frames
+Lang Co fishing boats|Lang Co lagoon boats|Small blue boats on still water
+Conical hat farmer|non la farmer Vietnam|Figure with cone straw hat
+Water buffalo|water buffalo Vietnam|Grey buffalo with wide horns
+S Jungle coast climb|asphalt|jungle slope|sea
+Reunification Express train|Vietnam railway train Hai Van|Red and white diesel train on a cliff line
+Scooter riders|motorbikes Hai Van Pass|Small motorbikes with helmeted riders
+Traveller's palm and ferns|jungle vegetation Hai Van Pass|Dense tropical green
+S Summit and Da Nang|asphalt|old fort|city
+Hai Van Gate|Hai Van Quan gate|Weathered brick arched gatehouse
+Military bunkers|bunker Hai Van Pass|Grey concrete pillboxes
+Dragon Bridge|Dragon Bridge Da Nang|Golden dragon arching along a bridge
+T 14.2|Ha Long Bay
+S Bai Chay harbour|asphalt|boats|towers
+Junk boat|Ha Long Bay junk boat|Wooden boat with tan ribbed sails
+Bai Chay Bridge|Bai Chay Bridge|Cable-stayed bridge with single-plane cables
+Sun Wheel Ha Long|Sun Wheel Ha Long|Ferris wheel on a hill, 115 m
+S Floating village|wooden planks|floating houses|karst
+Floating village|floating village Ha Long|Bright huts on rafts
+Round basket boat|thung chai basket boat Vietnam|Round woven boat, 2 m
+Limestone islet|Ha Long limestone karst island|Sheer jungle-topped rock from green water
+S Karst causeway|asphalt|sea|cave mouths
+Fighting Cocks islets|Hon Ga Choi Ha Long|Two small rocks facing each other
+Cave entrance|Sung Sot cave Ha Long entrance|Dark arched opening in limestone
+Brahminy kite|Brahminy kite flying|Chestnut bird with white head
+T 14.3|Ma Pi Leng
+S Dong Van old quarter|stone paving|stone houses|market
+Hmong rammed-earth house|Hmong house Ha Giang|Yellow earth walls, tiled roof, stone fence
+Ha Giang market|Dong Van market Ha Giang|Crowds in bright ethnic dress
+Peach blossom|peach blossom Ha Giang|Pink flowering gnarled tree
+S Flower fields|asphalt|buckwheat|karst cones
+Buckwheat flowers|buckwheat flower Ha Giang|Pink-white carpet
+Lung Cu flag tower|Lung Cu Flag Tower|Stone tower with large red flag
+Terraced rice|rice terraces Ha Giang Hoang Su Phi|Curved green and gold steps
+S Cliff road|asphalt|limestone wall|river gorge
+Ma Pi Leng road|Ma Pi Leng Pass|Narrow road cut into grey cliff
+Nho Que River|Nho Que River|Jade-green river deep in a canyon
+Roadside stone markers|Vietnam kilometre stone road|White stone with red top
+T 15.1|Tianmen Mountain
+S Zhangjiajie city|asphalt|towers|cableway
+Tianmen cable car|Tianmen Mountain cableway|Small cabins on very long cable
+Chinese paifang arch|paifang gate China|Ornate roofed memorial gateway
+Red lanterns street|red lanterns street China|Strings of round red lanterns
+S Ninety-nine bends|asphalt|rock wall|drop
+Tianmen 99 bends|Tianmen Mountain Road|Coiled hairpins seen from above
+Misty limestone cliffs|Tianmen Mountain cliff clouds|Vertical rock in cloud
+Shuttle bus|Tianmen mountain bus road|Green or white small coach
+S Heaven's Gate|stone paving|stairway|arch
+Heaven's Gate arch|Heaven's Gate Tianmen cave|Natural hole through mountain, 130 m high
+Tianmenshan Temple|Tianmen Mountain temple|Golden-brown tiled temple halls
+Cliff glass walkway|Tianmen glass skywalk|Glass path bolted to a cliff
+T 15.2|Zhangjiajie
+S Golden Whip stream|stone paving|stream|pillars
+Rhesus macaque|rhesus macaque Zhangjiajie|Brown monkey, 60 cm
+Chinese pavilion|Chinese pavilion mountain Zhangjiajie|Small roofed wooden pavilion
+Golden Whip Stream|Golden Whip Stream Zhangjiajie|Clear creek between tall rocks
+S Pillar forest|asphalt|sandstone pillars|mist
+Sandstone pillars|Zhangjiajie pillars|Tall narrow columns with pines on top
+Bailong Elevator|Bailong Elevator|Glass lift shaft, 326 m, on a cliff
+Huangshan-style pine|pine on rock Zhangjiajie|Crooked pine gripping stone
+S Sky bridges|wood deck|chasm|clouds
+Zhangjiajie glass bridge|Zhangjiajie Grand Canyon glass bridge|Long white suspension bridge with glass floor
+First Bridge Under Heaven|Tianxia Diyi Qiao Zhangjiajie|Natural stone span between pillars
+Padlock ribbon railings|red ribbons locks China mountain railing|Chains covered in red ribbons
+T 15.3|Yangshuo
+S West Street|stone paving|tiled shops|karst
+Yangshuo West Street|West Street Yangshuo|Grey-tiled shopfronts with lanterns
+Chinese stone lion|Chinese guardian lion stone|Seated lion on plinth, 2 m
+Electric tricycle|tricycle cart China street|Small three-wheeled cart
+S Yulong river|dirt|rice paddies|water
+Yulong Bridge|Yulong Bridge Yangshuo|Old high stone arch bridge
+Bamboo raft|bamboo raft Yulong River|Flat bamboo raft with umbrella
+Water buffalo in paddy|water buffalo rice field China|Buffalo knee-deep in paddy
+S Li River dawn|asphalt|river|karst hills
+Cormorant fisherman|cormorant fisherman Li River|Man with lantern, birds on raft
+Moon Hill|Moon Hill Yangshuo|Hill with crescent-shaped hole
+Li River karst|Li River karst mountains Xingping|Rounded green peaks mirrored in river

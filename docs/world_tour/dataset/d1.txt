@@ -1,0 +1,117 @@
+T 1.1|Rio de Janeiro, Sugarloaf
+S Copacabana seafront|asphalt|beach and sea|hotel towers
+Copacabana wave promenade|Copacabana promenade wave pavement|Black and white stone mosaic in waves, flat strip 5 m wide
+Copacabana lifeguard post|posto salva vidas Copacabana|White concrete tower, about 8 m, numbered round sign
+Coconut palm kiosk|quiosque Copacabana beach|Low glass and steel beach bar, 3 m, with coconut palms around
+S Lapa and Santa Teresa|cobbles|white colonial walls|painted houses on a slope
+Lapa Arches|Arcos da Lapa|White aqueduct, two tiers of arches, 18 m high, 270 m long
+Selaron Steps|Escadaria Selaron|Stairway of red, yellow and green tiles
+Santa Teresa yellow tram|Bonde de Santa Teresa tram|Open-sided yellow wooden tram, 9 m, on rails
+S Corcovado and Sugarloaf climb|asphalt|rainforest rock wall|drop to Guanabara Bay
+Christ the Redeemer|Christ the Redeemer statue Corcovado|Pale soapstone figure, arms open, 30 m on 8 m plinth
+Sugarloaf cable car|Sugarloaf cable car|Rounded glass cabin, about 6 m, on steel cables
+Sugarloaf granite dome|Pao de Acucar mountain Rio|Bare grey-brown rock dome, 396 m, vegetation at base
+T 1.2|Serra do Rio do Rastro
+S Valley approach|asphalt|pasture and farmhouses|forested foothills
+Araucaria pine|Araucaria angustifolia tree Santa Catarina|Umbrella-shaped crown on a bare straight trunk, 20 m
+Brazilian wooden farmhouse|casa de madeira colonial Santa Catarina|Painted plank house, gable roof, 6 m
+Santa Catarina highland cattle fence|taipa stone wall Santa Catarina serra|Dry-stone wall about 1.5 m, moss covered
+S The switchback wall|asphalt|wet rock cliff|concrete barrier over the drop
+Serra road hairpins|Serra do Rio do Rastro road|Tight bends with low white barriers on a green wall
+Road waterfall|cachoeira Serra do Rio do Rastro|Thin white fall down dark rock beside the road
+Coati|South American coati Nasua|Brown raccoon-like animal, ringed tail held upright, 50 cm
+S Summit lookout|asphalt with fog|grass plateau|viewpoint railing
+Rio do Rastro lookout|mirante Serra do Rio do Rastro|Wooden and steel viewing deck above the valley
+Plateau wind turbines|wind turbines Bom Jardim da Serra Santa Catarina|White three-blade towers, 80 m
+Curitiba-style roadside chapel|capela interior Santa Catarina church small|Small white chapel with pointed roof and cross, 6 m
+T 1.3|Lencois Maranhenses
+S River village|packed sand|mangrove and river|palm-roofed houses
+Preguicas lighthouse|farol de Mandacaru Preguicas|White and black lighthouse tower, about 35 m
+Buriti palm|Mauritia flexuosa buriti palm|Tall palm with fan leaves, 20 m
+Palm-thatched hut|palhoca Lencois Maranhenses Barreirinhas|Open hut, palm thatch roof, wooden posts, 4 m
+S Open dunes|loose sand|white dune slopes|turquoise lagoon
+White dune field|Lencois Maranhenses dunes|Smooth white crescent dunes up to 30 m
+Rain lagoon|Lencois Maranhenses lagoon|Clear blue-green pool between white dunes
+Toyota sand truck|jardineira 4x4 Lencois Maranhenses truck|Raised 4x4 pickup with open bench seats, 5 m
+S Coast run|wet sand with water splashes|sea and kites|dunes and goats
+Kite surfer|kitesurfing Atins Brazil|Bright curved kite on lines above a rider
+Jangada fishing boat|jangada boat Brazil beach|Flat wooden raft with a triangular white sail, 6 m
+Beach goat|goats on sand beach Brazil|Small white and brown goats, 70 cm
+T 2.1|Salar de Uyuni
+S Train graveyard|dirt|rusted locomotives|brown plain
+Rusted steam locomotive|Uyuni train cemetery locomotive|Brown rusted boiler and wheels, 12 m, half stripped
+Colchani salt brick house|Colchani salt house Uyuni|Low house built of striped salt blocks
+Llama|llama Bolivia altiplano|White and brown woolly animal, 1.8 m
+S Mirror flats|salt with water film|mirrored sky|distant volcano
+Dakar salt monument|Dakar monument salt Uyuni|Carved salt statue with Dakar logo, about 3 m
+Flags plaza|flags Salar de Uyuni hotel|Cluster of many national flags on poles, 4 m
+Tunupa volcano|Tunupa volcano Uyuni|Brown-red cone with broken summit across the salt
+S Cactus island|dry salt polygons|rocky island|endless white
+Giant cardon cactus|Incahuasi island cactus|Columnar green cactus with arms, up to 8 m
+Incahuasi rock island|Isla Incahuasi Uyuni|Brown rocky hill covered in cacti
+Salt hexagons and mounds|salt cones Colchani Uyuni|Rows of white salt cones about 1 m
+T 2.2|Yungas Road
+S La Cumbre start|asphalt|snow-streaked rock|cold lake
+Andean market stall|Bolivia roadside market stall|Wooden stall, blue tarpaulin, colourful goods
+Andean alpaca|alpaca Bolivia mountains|Fluffy long-necked animal, 1.5 m
+La Cumbre Christ statue|La Cumbre pass Bolivia Yungas statue|White statue on a plinth by the pass
+S Cliff ledge|gravel|vertical jungle rock|sheer drop in cloud
+Roadside memorial crosses|cross Yungas Road Bolivia|Small white crosses, 1 m, at the edge
+Waterfall over the road|Yungas Road waterfall|Water falling from the cliff onto the track
+Death Road ledge|North Yungas Road Bolivia cliff|Narrow dirt shelf cut into green cliff
+S Jungle floor|mud|banana plants|river
+Banana plants|banana plantation Yungas Bolivia|Broad torn leaves, 3 m
+Rope suspension bridge|hanging bridge Bolivia Yungas river|Cable footbridge with plank deck
+Coroico village houses|Coroico Bolivia town|Terracotta-roofed houses stacked on a green hill
+T 2.3|Laguna Colorada
+S Stone desert|gravel|wind-carved rocks|brown plain
+Arbol de Piedra|Arbol de Piedra Bolivia stone tree|Mushroom-shaped brown rock, 5 m, thin stem
+Vicuna|vicuna Bolivia|Slim tan camelid, white belly, 1.3 m
+Paja brava grass tufts|ichu grass altiplano|Round yellow spiky grass clumps, 0.6 m
+S Red lake shore|sand and gravel|red water|white borax banks
+James flamingo|flamingos Laguna Colorada|Pale pink birds, 1 m, in flocks
+Laguna Colorada borax islands|Laguna Colorada Bolivia|Red water with flat white mineral patches
+Altiplano volcano|Licancabur volcano|Symmetrical brown cone, snow on top
+S Geyser basin|dirt|steaming vents|yellow and red mud
+Sol de Manana geysers|Sol de Manana geysers Bolivia|White steam jets from cratered ground
+Adobe refuge|adobe house altiplano Bolivia|Low mud-brick building, tin or straw roof
+Thermal pool|Polques hot spring Bolivia|Stone-rimmed steaming pool
+T 3.1|Quebrada de Humahuaca
+S Purmamarca|cobbles|adobe houses|striped hill
+Hill of Seven Colours|Cerro de los Siete Colores Purmamarca|Hill striped pink, ochre, green and white
+Purmamarca adobe church|Iglesia de Santa Rosa de Lima Purmamarca|White single-tower adobe church, 10 m
+Textile market stall|Purmamarca market textiles|Stalls with striped woven cloth
+S Tilcara valley|asphalt|giant cacti|red mountain walls
+Pucara de Tilcara|Pucara de Tilcara|Low stone walls and huts on a hill
+Cardon cactus|Trichocereus atacamensis cardon Jujuy|Tall ribbed cactus with upturned arms, 6 m
+Painter's Palette mountains|Paleta del Pintor Maimara|Wavy bands of red, white and ochre slopes
+S Humahuaca town|cobbles and gravel|stone walls|painted ridge
+Independence Monument|Monumento a la Independencia Humahuaca|Bronze figure with raised arm on stone stairway
+Hornocal mountain|Serrania de Hornocal|Zigzag triangles in many colours
+Humahuaca bell tower|Cabildo de Humahuaca|White and ochre clock tower, 15 m
+T 3.2|Perito Moreno Glacier
+S Patagonian steppe|asphalt|golden grass|turquoise lake
+Gaucho estancia house|estancia Patagonia house red roof|White wooden ranch house with red metal roof
+Guanaco|guanaco Patagonia|Tan camelid, grey face, 1.8 m
+Lago Argentino shore|Lago Argentino El Calafate|Milky turquoise water with brown hills
+S Lenga forest|gravel|beech woods|lake inlets
+Lenga beech tree|Nothofagus pumilio lenga autumn|Small-leaved tree, red and orange, 15 m
+Andean condor|Andean condor flying|Black wings 3 m span, white collar
+Glacier tour catamaran|boat Perito Moreno glacier tour|White passenger catamaran, 25 m
+S Ice front|wet asphalt and ice|viewing walkways|blue ice wall
+Perito Moreno ice wall|Perito Moreno Glacier front|Jagged blue-white ice cliff, 60 m
+Steel viewing walkways|Perito Moreno walkways pasarelas|Grated metal boardwalks with railings
+Floating icebergs|iceberg Lago Argentino glacier|Irregular blue ice blocks in grey water
+T 3.3|Bariloche, Nahuel Huapi
+S Civic centre|cobbles|stone and timber halls|lake
+Bariloche Civic Centre|Centro Civico Bariloche|Dark stone and wood buildings around a square, clock tower
+San Bernardo dog|Saint Bernard dog Bariloche|Large brown and white dog, 90 cm
+Bariloche Cathedral|Catedral de Bariloche|Pale stone neo-gothic church, pointed spire, 70 m
+S Lake circuit|asphalt|pine forest|deep blue water
+Llao Llao Hotel|Llao Llao Hotel Bariloche|Large timber and stone hotel with green roofs
+San Eduardo chapel|Capilla San Eduardo Bariloche|Small log chapel with steep roof
+Patagonian cypress|Austrocedrus chilensis|Dark conical conifer, 20 m
+S Mountain ski road|gravel and snow|rock peaks|ski slopes
+Cerro Catedral ski lift|Cerro Catedral chairlift Bariloche|Steel pylons with chairs
+Alpine wooden chalet|chalet Bariloche madera|Log house, steep snow roof, 8 m
+Cerro Tronador peak|Cerro Tronador|Broad snow and glacier summit

@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Febbre Farina: join the race</title>
+<style>
+  body { background:#0c0e12; color:#eef2f6; font:700 18px system-ui, sans-serif; text-align:center; margin:12vh 16px; }
+  #code { font-size:min(18vw,110px); letter-spacing:.12em; color:#ff6a00; margin:24px 0; }
+</style>
+<h1>ROOM CODE</h1>
+<div id="code"></div>
+<p>In the game: ONLINE, JOIN WITH A CODE, type it.</p>
+<script>
+  // only a well-formed code is ever shown
+  const code = (location.pathname.split("/j/")[1] || "").toUpperCase().match(/^[A-Z][0-9][23456789A-Z]{4}$/);
+  document.getElementById("code").textContent = code ? code[0] : "??????";
+</script>

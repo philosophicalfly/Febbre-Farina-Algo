@@ -1,0 +1,26 @@
+{
+	admin off
+	{$ACME_OPTION}
+}
+
+{$DOMAIN} {
+	# empty on a real server; "tls internal" in the rehearsal
+	{$TLS_OPTION}
+	root * /srv
+	header -Server
+
+	# a track's files never change under one name
+	@track path_regexp ^/tracks/algo_[0-9]+(\.json|\.bin\.gz|_top\.png|_route\.json)$
+	handle @track {
+		header Cache-Control "public, max-age=86400, immutable"
+		file_server
+	}
+	# a room link: /j/CODE
+	handle /j/* {
+		rewrite * /j/index.html
+		file_server
+	}
+	handle {
+		respond 404
+	}
+}

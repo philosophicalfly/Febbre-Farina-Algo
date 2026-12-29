@@ -1,0 +1,378 @@
+extends Node
+## The player's connection to the game server, kept across the online screens and the races: the
+## lobby, the track download, the prediction and the controls. It draws nothing.
+
+signal changed ## the room, the connection or the status line
+signal race_ready(grid: Dictionary) ## the track is here and the grid is set: build the scene
+signal countdown(value: int) ## 3, 2, 1, then 0: GO
+signal results_in(rows: Array)
+signal race_over ## back to the lobby
+signal closed(why: String) ## the connection is gone
+
+const P := preload("res://scripts/net/protocol.gd")
+const NetClient := preload("res://scripts/net/net_client.gd")
+const Transport := preload("res://scripts/net/enet_transport.gd")
+const RaceClient := preload("res://scripts/net/race_client.gd")
+const TrackFetch := preload("res://scripts/net/track_fetch.gd")
+const TrackData := preload("res://scripts/sim/track_data.gd")
+const Frame := preload("res://scripts/sim/input_frame.gd")
+const ServerAddress := preload("res://scripts/net/server_address.gd")
+
+const MESSAGES := {P.Err.VERSION: "UPDATE THE GAME TO PLAY ONLINE", P.Err.BAD_CODE: "NO ROOM WITH THAT CODE",
+		P.Err.ROOM_FULL: "THAT ROOM IS FULL", P.Err.NOT_HOST: "ONLY THE HOST CAN START",
+		P.Err.NOT_ENOUGH: "WAITING FOR ONE MORE DRIVER", P.Err.SERVER_FULL: "THE SERVER IS FULL. TRY AGAIN IN A MINUTE",
+		P.Err.RATE_LIMITED: "TOO MANY TRIES. WAIT A MINUTE", P.Err.NO_TRACK: "NO TRACK TO RACE",
+		P.Err.BAD_MESSAGE: "THE SERVER REFUSED THAT", P.Err.BUSY: "ALL RACE PLACES ARE TAKEN. TRY AGAIN IN A MINUTE",
+		P.Err.CLOSING: "THE SERVER IS BEING UPDATED. TRY AGAIN IN A FEW MINUTES", P.Err.IDLE: "THE ROOM WAS CLOSED: NOTHING HAPPENED FOR TOO LONG"}
+const UNREACHABLE := "CANNOT REACH THE SERVER"
+const REJOIN_TRIES := 8
+const REJOIN_GAP := 1.5 ## seconds between them
+const REACH_TIME := 8.0 ## seconds to look up, connect and be welcomed
+const QUIET_MAX := 5.0 ## seconds without a word from the server: the link is dead, whatever ENet thinks
+
+var server := ServerAddress.public() ## "host", "host:port" or "dtls://host"
+var client: NetClient ## null while not connected, also between two tries to get back
+var race: RaceClient ## null between races
+var grid: Dictionary = {}
+var track_id := ""
+var track_data: RefCounted
+var results: Array = []
+var status := "" ## what to tell the player
+var racing := false ## from the grid until the lobby again
+var driving: bool: ## the scene is built and the link this race runs on is up: the prediction runs
+	get: return _built and race != null and client != null and race.client == client
+var muted := false ## a menu has the controls
+var _built := false ## the scene of this race stands
+var _fetch: TrackFetch
+var _nitro := false
+var _reset := false
+var _beat := -1
+var _waiting_grid: Dictionary = {} ## it came while the track was still loading
+var _name := ""
+var _entry: Array = [] ## the lobby message that gets us in: [type, body]
+var _seat: Dictionary = {} ## {"code", "token"} once we have one
+var _car := 0 ## as the server has them
+var _colour := 0
+var _tries := 0
+var _attempt := 0 ## counts connections: what a timer of an earlier one says no longer matters
+var _newest: Dictionary = {} ## the last snapshot that came this frame: older ones say nothing more
+var _bytes := 0 ## of all that came
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func room() -> Dictionary:
+	return client.room if client != null else {}
+
+
+func hosting() -> bool:
+	return not room().is_empty() and room()["host_id"] == client.player_id
+
+
+## Connects and then creates or joins: `message` is [type, body].
+func open(driver_name: String, message: Array) -> void:
+	leave()
+	_name = driver_name
+	if server == "":
+		_drop("THERE IS NO PUBLIC SERVER YET")
+		return
+	_connect(message)
+
+
+## `shard`: which of the server's processes; a room's code names its own.
+func _connect(message: Array, shard := 0) -> void:
+	_entry = message
+	client = NetClient.new()
+	client.name = _name
+	client.welcomed.connect(func() -> void: client.send(_entry[0], _entry[1]), CONNECT_ONE_SHOT)
+	client.room_changed.connect(_on_room)
+	client.failed.connect(_on_error)
+	client.lost.connect(_on_lost)
+	client.moved.connect(_on_moved)
+	client.track_named.connect(_on_track)
+	client.gridded.connect(_on_grid)
+	client.going.connect(_on_go)
+	client.snapshot.connect(func(msg: Dictionary, size: int) -> void:
+		_bytes += size
+		if msg["tick"] > _newest.get("tick", -1):
+			_newest = msg)
+	client.finished.connect(func(rows: Array) -> void:
+		if racing:
+			results = rows
+			results_in.emit(rows))
+	status = "RECONNECTING" if _tries > 0 else "CONNECTING"
+	if message[0] in [P.Msg.JOIN, P.Msg.REJOIN]:
+		var code := str(message[1]["code"]).strip_edges()
+		shard = code[1].to_int() if code.length() > 1 else 0
+	client.connect_to(server, shard)
+	_later(REACH_TIME, func() -> void:
+		if client != null and client.player_id == 0:
+			_on_lost())
+	changed.emit()
+
+
+## Calls `then` after a while, unless the connection has been replaced or left by then.
+func _later(seconds: float, then: Callable) -> void:
+	var attempt := _attempt
+	get_tree().create_timer(seconds, true, false, true).timeout.connect(func() -> void:
+		if attempt == _attempt:
+			then.call())
+
+
+func _on_moved(shard: int) -> void:
+	var body: Dictionary = _entry[1].duplicate()
+	body["flags"] |= P.FLAG_STAY
+	_hang_up()
+	_connect([_entry[0], body], shard)
+
+
+## The link broke: our seat is held for a while, so knock again with the room's token.
+func _on_lost() -> void:
+	if client == null:
+		return
+	var welcomed := client.player_id != 0
+	_hang_up()
+	if _seat.is_empty() or _tries >= REJOIN_TRIES:
+		_drop("CONNECTION LOST" if welcomed or _tries > 0 else UNREACHABLE)
+		return
+	_tries += 1
+	status = "RECONNECTING"
+	changed.emit()
+	_later(REJOIN_GAP, func() -> void: _connect([P.Msg.REJOIN, _seat]))
+
+
+func _hang_up() -> void:
+	_attempt += 1
+	if client != null:
+		client.close()
+		client = null
+
+
+## For tests: cut the link as a bad network would.
+func cut() -> void:
+	client.close()
+	client.lost.emit()
+
+
+func start() -> void:
+	if client != null:
+		client.send(P.Msg.START)
+
+
+## Changes our car or colour, or (host) the room's size and bots.
+func set_up(car: int, colour: int, max_players: int, flags: int) -> void:
+	if client == null:
+		return
+	client.send(P.Msg.SET, {"car": car, "colour": colour, "max": max_players, "flags": flags})
+
+
+func leave() -> void:
+	if client != null:
+		client.send(P.Msg.LEAVE)
+		_see_off(client.net, client.server)
+		client = null
+	_forget()
+	status = ""
+
+
+## Keeps a link that we are done with alive until our last message is across, then closes it.
+func _see_off(net: Transport, server_peer: int) -> void:
+	net.drop(server_peer)
+	var end := Time.get_ticks_msec() + 2000
+	while net.peers.has(server_peer) and Time.get_ticks_msec() < end:
+		net.poll()
+		await get_tree().process_frame
+	net.close()
+
+
+func _drop(why: String) -> void:
+	_forget()
+	status = why
+	closed.emit(why)
+
+
+func _forget() -> void:
+	_hang_up()
+	_end_race()
+	_seat = {}
+	_tries = 0
+	_waiting_grid = {}
+	_stop_fetch()
+
+
+func _end_race() -> void:
+	racing = false
+	muted = false
+	_built = false
+	race = null
+	results = []
+	grid = {}
+
+
+func _on_error(code: int, final: bool) -> void:
+	var why: String = MESSAGES.get(code, "SOMETHING WENT WRONG")
+	if code == P.Err.BAD_CODE and _entry[0] == P.Msg.REJOIN:
+		# our seat is no longer held: go back in as somebody new
+		_entry = [P.Msg.JOIN, {"code": _seat["code"], "car": _car, "colour": _colour}]
+		_seat = {}
+		client.send(_entry[0], _entry[1])
+	elif final or room().is_empty():
+		_drop("THE ROOM IS GONE" if code == P.Err.BAD_CODE and _tries > 0 else why)
+	else:
+		status = why
+		changed.emit()
+
+
+func _on_room(info: Dictionary) -> void:
+	_seat = {"code": info["code"], "token": info["token"]}
+	for m: Dictionary in info["members"]:
+		if m["id"] == client.player_id:
+			_car = m["car"]
+			_colour = m["colour"]
+	if _tries > 0 or status == "CONNECTING":
+		_tries = 0
+		status = ""
+	if info["phase"] == P.Phase.LOBBY and racing:
+		_end_race()
+		status = ""
+		race_over.emit()
+	changed.emit()
+
+
+func _on_track(msg: Dictionary) -> void:
+	_waiting_grid = {}
+	if msg["id"] == track_id and track_data != null:
+		_say_ready()
+		return
+	if msg["id"] == track_id and _fetch != null: # back after a lost link: it is still coming
+		return
+	track_id = msg["id"]
+	track_data = null
+	_loading(0.0)
+	_stop_fetch()
+	_fetch = TrackFetch.new()
+	add_child(_fetch)
+	_fetch.progressed.connect(_loading)
+	_fetch.done.connect(_on_fetched)
+	_fetch.fetch.call_deferred(msg)
+
+
+func _stop_fetch() -> void:
+	if _fetch != null:
+		_fetch.done.disconnect(_on_fetched) # it may have answered already, with the call still to come
+		_fetch.queue_free()
+		_fetch = null
+
+
+func _loading(share: float) -> void:
+	var text := "LOADING THE TRACK   %d %%" % (int(share * 20.0) * 5)
+	if text != status:
+		status = text
+		changed.emit()
+
+
+func _on_fetched(ok: bool) -> void:
+	_stop_fetch()
+	if ok:
+		track_data = TrackFetch.read(track_id)
+	status = "COULD NOT LOAD THE TRACK. YOU ARE IN AGAIN FOR THE NEXT RACE" if track_data == null \
+			else "WAITING FOR THE OTHERS" if room().get("phase", 0) == P.Phase.LOADING else ""
+	changed.emit()
+	if client == null: # away just now: the server names the track again when we are back
+		return
+	_say_ready()
+	if track_data != null and not _waiting_grid.is_empty():
+		_on_grid(_waiting_grid)
+
+
+func _say_ready() -> void:
+	client.send(P.Msg.TRACK_READY, {"id": track_id, "ok": 1 if track_data != null else 0})
+
+
+## Joining or rejoining mid-race, the grid arrives while the track still loads: it waits.
+func _on_grid(msg: Dictionary) -> void:
+	if track_data == null:
+		_waiting_grid = msg
+		return
+	_waiting_grid = {}
+	_newest = {}
+	var next := RaceClient.new()
+	next.client = client
+	next.begin(msg, track_data, client.player_id)
+	next.input_source = _controls
+	# back in the race we were in: the scene stands, only the prediction starts afresh
+	var same: bool = racing and msg["t0"] == grid.get("t0") and next.slot == race.slot
+	grid = msg
+	race = next
+	racing = true
+	status = ""
+	if same:
+		if _built:
+			drive()
+		return
+	results = []
+	_built = false
+	_beat = -1
+	race_ready.emit(msg)
+
+
+## The server has settled when the race starts.
+func _on_go(go: int) -> void:
+	if not _waiting_grid.is_empty():
+		_waiting_grid["go"] = go
+	elif race != null:
+		race.sim.go_tick = go - race.t0
+		status = ""
+		changed.emit()
+
+
+## The scene is built: run.
+func drive() -> void:
+	_built = true
+	if client != null: # else once we are back
+		client.send(P.Msg.BUILT)
+
+
+func controls_of(slot: int) -> int:
+	return race.controls_of(slot)
+
+
+func _controls(_sim: RefCounted, _slot: int) -> int:
+	var fired := _nitro
+	var reset := _reset
+	_nitro = false
+	_reset = false
+	if muted:
+		return Frame.STILL
+	return Frame.pack(Input.get_action_strength(&"throttle"), Input.get_action_strength(&"brake"),
+			Input.get_axis(&"steer_left", &"steer_right"), Input.is_action_pressed(&"handbrake"), fired, reset)
+
+
+func _process(_delta: float) -> void:
+	if client == null:
+		return
+	client.update()
+	if race != null and not _newest.is_empty():
+		race.snapshot(_newest, _bytes)
+	_newest = {}
+	_bytes = 0
+	if client != null and client.player_id != 0 and client.quiet > QUIET_MAX:
+		_on_lost()
+
+
+func _physics_process(delta: float) -> void:
+	if client == null or race == null or not driving:
+		return
+	# presses are kept until a simulation tick takes them
+	_nitro = _nitro or Input.is_action_just_pressed(&"nitro")
+	_reset = _reset or Input.is_action_just_pressed(&"reset_car")
+	race.update()
+	race.smooth(delta)
+	var left: int = race.sim.go_tick - race.sim.tick
+	var beat := clampi(int(ceilf(left / float(P.TICK_RATE))), 0, 4)
+	if beat != _beat:
+		_beat = beat
+		if beat <= 3:
+			countdown.emit(beat)

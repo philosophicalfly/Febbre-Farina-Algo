@@ -1,0 +1,12 @@
+config_version=5
+
+[application]
+config/name="Febbre Farina server"
+run/flush_stdout_on_print=true
+
+[debug]
+file_logging/enable_file_logging=false
+file_logging/enable_file_logging.pc=false
+
+[physics]
+common/physics_ticks_per_second=90

@@ -1,0 +1,32 @@
+# One case of the lab (lab.py starts a project for each): a server, web files, and players on spoilt networks.
+x-player: &player
+  image: ff-lab
+  init: true
+  command: ["sleep", "infinity"]
+  cap_add: [NET_ADMIN]
+  volumes: ["${OUT:?}:/out", "tracks:/srv/tracks:ro"]
+services:
+  server:
+    image: ff-lab
+    init: true
+    command: ["run-server.sh"]
+    cap_add: [NET_ADMIN]
+    environment:
+      SHARDS: "${SHARDS:-1}"
+      # many players share one address here
+      FF_PER_ADDRESS: "${PER_ADDRESS:-300}"
+      FF_ROOMS_PER_MINUTE: "${ROOMS_PER_MINUTE:-300}"
+      FF_RACES_PER_ADDRESS: "${RACES_PER_ADDRESS:-100}"
+      FF_LAPS: "${LAPS:-1}"
+      FF_POOL: /srv/tracks
+      FF_TRACK_URL: "http://files:8080/"
+    volumes: ["tracks:/srv/tracks:ro"]
+  files:
+    image: ff-tools
+    command: ["python3", "-m", "http.server", "8080", "-d", "/srv/tracks"]
+    volumes: ["tracks:/srv/tracks:ro"]
+  a: *player
+  b: *player
+  c: *player
+volumes:
+  tracks: {name: "${TRACKS:-ff-lab-tracks}", external: true}

@@ -1,0 +1,117 @@
+T 19.1|Great Ocean Road
+S Surf towns|asphalt|beach|shops
+Surfer with board|surfer with surfboard Bells Beach|Wetsuit figure carrying board
+Memorial Arch|Great Ocean Road Memorial Arch|Timber log arch on stone pillars
+Split Point Lighthouse|Split Point Lighthouse|White tower with red cap, 34 m
+S Otway forest|asphalt|eucalyptus|ferns
+Koala|koala in gum tree|Grey bear-like animal in a fork
+Mountain ash|Eucalyptus regnans Otways|Very tall pale trunks
+Tree fern|tree fern Otway rainforest|Fibrous trunk with fronds, 4 m
+S Limestone coast|asphalt|heath|sea stacks
+Twelve Apostles|Twelve Apostles Victoria|Golden limestone stacks in surf
+London Arch|London Arch Victoria|Limestone arch standing off the cliff
+Kangaroo road sign|kangaroo road sign Australia|Yellow diamond with black kangaroo
+T 19.2|Uluru
+S Outback roadhouse|asphalt|roadhouse|red plain
+Road train|road train Australia outback|Truck with three trailers, 50 m
+Outback roadhouse|outback roadhouse Northern Territory|Tin-roofed pub and fuel pumps
+Windmill and tank|windmill water tank outback Australia|Steel windpump beside round tank
+S Red dirt|red dirt|spinifex|desert oaks
+Termite mound|termite mound Northern Territory|Red-brown earth spire, 3 m
+Red kangaroo|red kangaroo|Rust-coloured, 1.6 m
+Desert oak|Allocasuarina decaisneana desert oak|Weeping dark needle tree
+S Rock horizon|asphalt|dunes|Uluru far off
+Uluru|Uluru|Huge smooth red monolith, 348 m
+Kata Tjuta|Kata Tjuta|Cluster of rounded red domes
+Spinifex|spinifex grass Australia|Spiky yellow-green hummocks
+T 19.3|Sydney Harbour
+S Bondi|asphalt|beach|pavilion
+Bondi Pavilion|Bondi Pavilion|Cream arched Mediterranean building
+Bondi Icebergs pool|Bondi Icebergs pool|White sea pool on rocks
+Lifesaver flags|surf life saving flags Bondi|Red and yellow flags and caps
+S The Rocks and Luna Park|cobbles|sandstone terraces|harbour
+Luna Park entrance|Luna Park Sydney entrance|Giant laughing face between two towers
+Jacaranda tree|jacaranda Sydney|Purple blossom crown
+Sydney ferry|Sydney ferry Circular Quay|Green and cream double-ended ferry
+S Harbour finish|asphalt|bridge|opera house
+Sydney Harbour Bridge|Sydney Harbour Bridge|Steel through-arch with stone pylons
+Sydney Opera House|Sydney Opera House|White shell roofs on a platform
+Fireworks|Sydney New Year fireworks bridge|Coloured bursts over the bridge
+T 20.1|Milford Sound
+S Te Anau plains|asphalt|tussock|beech forest
+Mirror Lakes|Mirror Lakes Milford Road|Still pools reflecting peaks
+Silver beech|beech forest Fiordland New Zealand|Mossy small-leaved trees
+Merino sheep|merino sheep New Zealand|Woolly sheep, 70 cm
+S Homer Tunnel|wet asphalt|rock walls|snow
+Homer Tunnel|Homer Tunnel portal|Rough rock tunnel mouth under huge wall
+Kea|kea parrot car|Olive-green parrot with orange underwing
+One-lane bridge sign|one lane bridge New Zealand sign|Road sign with red and black arrows
+S Fjord|asphalt|waterfalls|fjord
+Mitre Peak|Mitre Peak Milford Sound|Sharp green pyramid from dark water
+Stirling Falls|Stirling Falls Milford|Tall fall into the fjord
+Cruise boat|Milford Sound cruise boat|White and blue passenger boat
+T 20.2|Aoraki / Mount Cook
+S Lake Tekapo|asphalt|lupins|turquoise lake
+Church of the Good Shepherd|Church of the Good Shepherd Tekapo|Small stone church with gable roof
+Lupin field|Lake Tekapo lupins|Pink and purple spikes
+Mount John observatory|Mount John Observatory|White domes on a brown hill
+S Pukaki shore|asphalt|milky lake|tussock
+Lake Pukaki road|Lake Pukaki Mount Cook road|Straight road beside bright turquoise water
+Salmon farm sheds|Mt Cook alpine salmon Pukaki|Small timber shop by the lake
+Tussock grass|tussock grass Mackenzie New Zealand|Golden clumps, 0.8 m
+S Hooker valley|gravel|moraine|glacier
+Aoraki summit|Aoraki Mount Cook|Snow ridge peak, 3724 m
+Swing bridge|Hooker Valley swing bridge|Cable bridge with mesh sides
+The Hermitage Hotel|Hermitage Hotel Mount Cook|Low modern alpine hotel
+T 20.3|Rotorua
+S Lakefront|asphalt|Tudor bath house|lake
+Rotorua Museum bath house|Rotorua Museum building Government Gardens|Black-and-white Tudor building, red roof
+Black swan|black swan Lake Rotorua|Black bird with red beak
+Lakeland Queen paddle steamer|Lakeland Queen Rotorua|White paddle boat
+S Redwood forest|dirt|redwoods|ferns
+Whakarewarewa redwoods|Whakarewarewa forest redwoods|Tall straight red trunks
+Silver fern|silver fern New Zealand|Fronds with white undersides
+Treetop walkway|Redwoods treewalk Rotorua|Rope bridges with lanterns between trunks
+S Geothermal|sulphur-crusted road|steaming pools|geyser
+Pohutu geyser|Pohutu geyser|Tall white water jet and steam
+Champagne Pool|Champagne Pool Wai-O-Tapu|Steaming pool with orange rim
+Boiling mud pool|boiling mud pool Rotorua|Grey bubbling mud
+T B.1|Lemaire Channel
+S Port Lockroy|packed snow|station huts|penguins
+Port Lockroy station|Port Lockroy|Black wooden huts with red frames
+Gentoo penguin|gentoo penguin|Black and white, orange beak, 75 cm
+Whale bones|whale bones Antarctica|Huge bleached vertebrae and ribs
+S Channel entry|sea ice|icebergs|peaks
+Tabular iceberg|tabular iceberg Antarctica|Flat-topped white block, blue base
+Expedition ship|expedition cruise ship Antarctica|Red or blue ice-class ship
+Zodiac boat|zodiac boat Antarctica|Black inflatable with people in red
+S The narrows|ice|black cliffs|mirror water
+Lemaire Channel cliffs|Lemaire Channel|Black rock and snow walls over still water
+Humpback tail|humpback whale fluke Antarctica|Black and white tail raised
+Crabeater seal|crabeater seal ice floe|Pale seal on floating ice
+T B.2|Deception Island
+S Neptune's Bellows|black gravel|red cliffs|narrow inlet
+Neptune's Bellows|Neptunes Bellows Deception Island|Narrow gap between rock walls
+Chinstrap penguin|chinstrap penguin|Black line under the chin, 70 cm
+Sea stack Petrel rock|Sewing Machine Needles Deception Island|Lone rock pinnacle
+S Whalers Bay|black sand|rusted tanks|steam
+Rusted whaling tanks|Whalers Bay Deception Island tanks|Large orange-brown cylinders
+Derelict huts|Whalers Bay Deception Island hut|Collapsed wooden station buildings
+Abandoned wooden boats|Deception Island old boat|Bleached boat hulls in black sand
+S Caldera rim|snow and ash|striped glacier|bay
+Ash-striped glacier|Deception Island glacier ash|White ice with black layers
+Antarctic fur seal|Antarctic fur seal|Brown seal, pointed face
+Spanish base huts|Gabriel de Castilla Base|Small red and orange modular buildings
+T B.3|McMurdo Dry Valleys
+S McMurdo station|gravel and snow|station buildings|vehicles
+McMurdo Station|McMurdo Station|Cluster of metal buildings and tanks
+Tracked snow vehicle|Hagglunds vehicle Antarctica|Red two-cab tracked carrier
+Scott's hut|Scott's Discovery Hut|Square wooden hut with veranda
+S Frozen lakes|lake ice|brown valley walls|glacier
+Frozen lake ice|Lake Bonney Antarctica ice|Cracked blue-white lake surface
+Blood Falls|Blood Falls Antarctica|Red-orange stain down a glacier face
+Field camp tents|Scott polar tent Antarctica|Yellow pyramid tents
+S Ventifact desert|rock and frost|carved boulders|volcano
+Ventifact boulders|ventifact Dry Valleys|Wind-hollowed brown rocks
+Mount Erebus|Mount Erebus|Snow volcano with steam plume
+Emperor penguins|emperor penguin|Tall penguin with yellow neck, 1.1 m

@@ -1,0 +1,264 @@
+extends RefCounted
+## The shared simulation: same numbers as the offline game, repeatable, and restorable.
+
+const RaceSim := preload("res://scripts/sim/race_sim.gd")
+const TrackData := preload("res://scripts/sim/track_data.gd")
+const Frame := preload("res://scripts/sim/input_frame.gd")
+const Specs := preload("res://scripts/sim/car_specs.gd")
+const CarSim := preload("res://scripts/sim/car_sim.gd")
+const CarState := preload("res://scripts/sim/car_state.gd")
+const Brain := preload("res://scripts/ai/rival_brain.gd")
+
+
+static func track(id: String) -> RefCounted:
+	return TrackData.load_world(id)
+
+
+static func bot_race(id: String, n: int, seed_value: int, laps := 1) -> RaceSim:
+	var sim := RaceSim.new()
+	var entries: Array = []
+	for i in n:
+		entries.append({"car": i % Specs.CARS.size(), "human": i == 0})
+	sim.setup(track(id), entries, seed_value, 30)
+	for i in n:
+		var brain := Brain.new()
+		brain.skill = 0.3 + 0.7 * float(i) / maxf(n - 1, 1)
+		brain.burst = 3 if i % 3 == 0 else 1
+		brain.top = 0.92
+		brain.pull = 1.12
+		brain.lane = (i % 3 - 1) * 4.5
+		brain.dice.seed = seed_value + i
+		brain.setup(sim.cars[i])
+		sim.brains[i] = brain
+	sim.judge(laps)
+	return sim
+
+
+static func state_text(sim: RaceSim) -> String:
+	var out := ""
+	for c in sim.cars:
+		out += "%.6f %.6f %.6f %.6f %.3f %d|" % [c.s, c.lat, c.v, c.yaw, c.crash_t, c.nitro]
+	return out
+
+
+func test_tables_match_the_game(t) -> void:
+	# the server project carries neither: only the full game can compare them
+	if not ResourceLoader.exists("res://scripts/world/theme_world.gd"):
+		t.ok(true, "not the full game")
+		return
+	var cars: Array = load("res://scripts/autoload/game.gd").get_script_constant_map()["CARS"]
+	t.ok(cars.size() == Specs.CARS.size(), "car count")
+	for i in mini(cars.size(), Specs.CARS.size()):
+		t.ok(Specs.CARS[i] == [cars[i]["id"], cars[i]["top"], cars[i]["accel"]], "car %d is %s" % [i, cars[i]["id"]])
+	t.ok(load("res://scripts/world/theme_world.gd").get_script_constant_map()["POLE_KIND"] == CarSim.POLE_KIND, "pole kind")
+
+
+## Two bottles in the same places for all: what one player takes is still there for the next, also after
+## a prediction is taken back.
+func test_bottles_are_for_everyone(t) -> void:
+	var sim := RaceSim.new()
+	var player := {"car": 0, "human": true}
+	sim.setup(track("wt_bo_2"), [player, player, {"car": 0, "human": false}], 5)
+	t.ok(sim.bottles.size() == 2, "two bottles")
+	var road: RefCounted = sim.data.track
+	t.ok(absf(road.delta_s(sim.bottles[0]["s"], sim.bottles[1]["s"])) > road.length * 0.15, "well apart")
+	for bottle: Dictionary in sim.bottles:
+		for i in 3: # one behind the other, so that they do not touch
+			var car: CarState = sim.cars[i]
+			car.s = bottle["s"] - 6.0 * i
+			car.lat = bottle["lat"]
+			car.v = 40.0
+		for k in 45:
+			sim.step(PackedInt32Array([Frame.STILL, Frame.STILL, Frame.STILL]))
+	t.ok(sim.cars.map(func(c: CarState) -> int: return c.nitro) == [5, 5, 3], "both players took both, the rival none")
+	var saved := sim.save()
+	var away: Array = sim.cars[1].bottles_away.duplicate()
+	t.ok(away[1] > 5.0 and away[1] < CarSim.BOTTLE_AWAY, "the last is away for a while: %s" % [away])
+	sim.step(PackedInt32Array([Frame.STILL, Frame.STILL, Frame.STILL]))
+	sim.restore(saved)
+	t.ok(sim.cars[1].bottles_away == away, "taken back")
+
+
+func test_input_packing(t) -> void:
+	for turn in [-1.0, -0.5, 0.0, 0.25, 1.0]:
+		var f := Frame.pack(1.0, 0.4, turn, true, true)
+		t.ok(absf(Frame.turn(f) - turn) <= 1.0 / 127.0, "turn %s" % turn)
+		t.ok(Frame.throttle(f) == 1.0 and absf(Frame.brake(f) - 0.4) <= 1.0 / 15.0, "pedals")
+		t.ok(Frame.drift(f) and Frame.nitro(f) and not Frame.reset(f) and not Frame.nitro(Frame.held(f)), "buttons")
+
+
+func test_same_race_twice(t) -> void:
+	var a := bot_race("wt_br_1", 8, 11)
+	var b := bot_race("wt_br_1", 8, 11)
+	var none := PackedInt32Array()
+	for i in 1800:
+		a.step(none)
+		b.step(none)
+	t.ok(state_text(a) == state_text(b), "two runs differ")
+	t.ok(a.cars[0].v > 20.0, "nobody moved")
+
+
+## Restore a saved moment and step on with the same controls: the same state comes out.
+func test_restore_and_replay(t) -> void:
+	var sim := bot_race("wt_it_1", 8, 5)
+	var none := PackedInt32Array()
+	for i in 700:
+		sim.step(none)
+	var saved := sim.save()
+	var frames: Array = []
+	for i in 200:
+		sim.step(none)
+		frames.append(sim.last_frames.duplicate())
+	var want := state_text(sim)
+	sim.restore(saved)
+	var brains := sim.brains.duplicate()
+	sim.brains.fill(null)
+	sim.rules = null
+	for f: PackedInt32Array in frames:
+		sim.step(f)
+	sim.brains = brains
+	t.ok(state_text(sim) == want, "replay differs")
+
+
+## Sixteen bots run a whole lap race, crashing and bumping, and everyone is classified.
+func test_full_race(t) -> void:
+	var sim := bot_race("wt_br_1", 16, 3)
+	var none := PackedInt32Array()
+	var seen := {}
+	var ticks := 0
+	while sim.rules.finishers < 16 and ticks < 90 * 300:
+		sim.step(none)
+		ticks += 1
+		for e: Array in sim.events:
+			seen[e[0]] = seen.get(e[0], 0) + 1
+	t.ok(sim.rules.finishers == 16, "%d finished after %d s" % [sim.rules.finishers, ticks / 90])
+	t.ok(seen.has("bump") and seen.has("crash") and seen.has("lap"), "events %s" % seen)
+	var order := sim.rules.order()
+	var rules := sim.rules
+	for slot in 16:
+		rules.entries[slot].best_sectors = {0: 100, 1: 100 + slot, 2: 100}
+	t.ok(rules.all_purple(0) and not rules.all_purple(1), "the best in every sector, a shared best time included")
+	rules.entries[5].best_sectors[2] = 99
+	t.ok(not rules.all_purple(0) and not rules.all_purple(5), "nobody best in all three")
+	for k in range(1, order.size()):
+		t.ok(sim.rules.entries[order[k - 1]].finish_time <= sim.rules.entries[order[k]].finish_time, "order")
+
+
+## The back of the grid has further to the first checkpoint: the sector starts at the line.
+func test_first_sector_from_the_line(t) -> void:
+	var sim := bot_race("wt_br_1", 2, 1)
+	var rules := sim.rules
+	var e = rules.entries[1]
+	t.ok(e.dist < 0.0, "on the grid behind the line")
+	var st: CarState = sim.cars[1]
+	st.s = sim.data.track.start_s + 1.0
+	rules.advance(sim.cars, 500, [])
+	st.s = sim.data.track.start_s + rules.checkpoints[0] + 1.0
+	rules.advance(sim.cars, 900, [])
+	t.ok(e.best_sectors[0] == 400, "%s ticks" % e.best_sectors.get(0))
+
+
+## A rival boosts as it moves off, so a player with a boosted start does not run into it.
+func test_rivals_boost_off_the_line(t) -> void:
+	var sim := bot_race("wt_br_1", 4, 1)
+	var none := PackedInt32Array()
+	while sim.rules.entries[3].dist < -1.0 and sim.cars[3].nitro_left <= 0.0:
+		sim.step(none)
+	t.ok(sim.cars[3].nitro_left > 0.0 and sim.cars[3].v < 8.0, "boosting at %.1f m/s" % sim.cars[3].v)
+
+
+## Drift held with the wheel straight skids a player's car and leaves a rival's alone.
+func test_skid(t) -> void:
+	var sim := bot_race("wt_br_1", 2, 1)
+	sim.brains.fill(null)
+	sim.rules = null
+	var go := Frame.pack(1.0, 0.0, 0.0, false, false)
+	var held := Frame.pack(1.0, 0.0, 0.0, true, false)
+	for i in 400:
+		sim.step(PackedInt32Array([go, go]))
+	for i in 45:
+		sim.step(PackedInt32Array([held, held]))
+	t.ok(sim.cars[0].slip == 1.0 and sim.cars[0].slip_side == 0.0, "the player's car slides")
+	t.ok(sim.cars[1].slip == 0.0 and sim.cars[1].v > sim.cars[0].v, "the other does not")
+
+
+## A drift, turning or straight, never costs more than DRIFT_LOSS of the speed it started at, and
+## the wheel does GRIP_STEER of its old work with grip.
+func test_drift_and_steering(t) -> void:
+	for turn in [0.0, 1.0]:
+		var sim := bot_race("wt_br_1", 2, 1)
+		sim.brains.fill(null)
+		sim.rules = null
+		var go := Frame.pack(1.0, 0.0, 0.0, false, false)
+		var held := Frame.pack(1.0, 0.0, turn, true, false)
+		for i in 400:
+			sim.step(PackedInt32Array([go, go]))
+		var from: float = sim.cars[0].v
+		var low := from
+		for i in 270:
+			sim.cars[0].lat = 0.0
+			sim.step(PackedInt32Array([held, go]))
+			low = minf(low, sim.cars[0].v)
+		t.ok(low >= from * (1.0 - CarSim.DRIFT_LOSS) - 0.01, "drift %s: %.1f from %.1f" % [turn, low, from])
+		t.ok(low < from * 0.9, "the drift bleeds speed: %.1f from %.1f" % [low, from])
+	t.ok(is_equal_approx(CarSim.side_speed(false), CarSim.SIDE * 0.85), "grip steering 15% weaker")
+	t.ok(is_equal_approx(CarSim.side_speed(true), CarSim.SIDE * CarSim.DRIFT_BITE), "drift steering unchanged")
+
+
+## Rivals fire their boosts off the line into the first corner: they can still brake, so they get
+## round it instead of leaving the road in a pack (both roads are two narrow lanes at the start, so a few
+## of the sixteen do get squeezed onto the posts).
+func test_boosted_rivals_get_round_the_first_corner(t) -> void:
+	for id in ["wt_jp_1", "wt_is_2"]:
+		var sim := bot_race(id, 16, 4)
+		for brain: Brain in sim.brains:
+			brain.skill = 0.95
+			brain.burst = 3
+		var none := PackedInt32Array()
+		var crashed := {}
+		for i in 90 * 30:
+			sim.step(none)
+			for e: Array in sim.events:
+				if e[0] == "crash":
+					crashed[e[1]] = true
+		t.ok(crashed.size() <= 5, "%s: %d of 16 crashed" % [id, crashed.size()])
+
+
+## The online rivals are as strong as the offline ones.
+func test_roster_matches_the_game(t) -> void:
+	if not ResourceLoader.exists("res://scripts/autoload/game.gd"):
+		t.ok(true, "not the full game")
+		return
+	var game: Dictionary = load("res://scripts/autoload/game.gd").get_script_constant_map()
+	var roster: Array = load("res://scripts/sim/bots.gd").ROSTER
+	for i in roster.size():
+		var level: Array = game["DIFFICULTY"]["normal"]
+		var want := lerpf(level[0], level[1], i / float(roster.size() - 1))
+		t.ok(absf(roster[i][1] - want) < 0.0006, "%s: %.3f, not %.3f" % [roster[i][0], roster[i][1], want])
+
+
+## Holds the throttle on the grid for `seconds` (and the third of one before GO), leaves the line and drives two seconds: metres covered.
+func _start_from_revs(seconds: float) -> float:
+	var sim := bot_race("wt_br_1", 1, 1)
+	var st: CarState = sim.cars[0]
+	sim.brains[0] = null
+	var gas := PackedInt32Array([Frame.pack(1.0, 0.0, 0.0, false, false)])
+	for i in int(seconds * CarSim.RATE):
+		CarSim.rev(st, 1.0, 1.0 / CarSim.RATE)
+	var from: float = st.s
+	for i in 2 * CarSim.RATE:
+		sim.step(gas)
+	return sim.data.track.delta_s(from, st.s)
+
+
+func test_start_revs(t) -> void:
+	var st := CarState.new()
+	for i in 3 * CarSim.RATE:
+		CarSim.rev(st, 1.0, 1.0 / CarSim.RATE)
+		t.ok(st.rev < CarSim.LIMITER_RPM, "limiter")
+	t.ok(st.rev >= CarSim.LIMITER_CUT, "held on the limiter")
+	var low := _start_from_revs(0.1)
+	var good := _start_from_revs(0.7)
+	var over := _start_from_revs(1.3)
+	t.ok(good > low + 8.0, "the good start gains: %.1f m against %.1f" % [good, low])
+	t.ok(over < low - 3.0, "spinning tyres lose: %.1f m against %.1f" % [over, low])

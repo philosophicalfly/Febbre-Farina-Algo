@@ -1,0 +1,17 @@
+# engine binary (top folder only: the game has engine SOUNDS in assets/audio/engine)
+/engine/
+*.x86_64
+# Godot's import cache, rebuilt by --import
+.godot/
+# caches, logs, temporary and local files
+__pycache__/
+*.pyc
+*.log
+*.tmp
+.venv/
+.DS_Store
+_sc/
+# keys and saves never belong here
+*.pem
+id_*
+*.cfg.bak

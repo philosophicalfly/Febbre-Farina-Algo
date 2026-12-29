@@ -1,0 +1,156 @@
+import { chromium, expect, test } from "@playwright/test";
+
+test("the garage changes car and paint, and revs", async ({ page }) => {
+  await page.goto("/garage/");
+  await expect(page.locator(".garage-view .stage-ready")).toBeVisible();
+  await page.getByRole("button", { name: "Next car" }).click();
+  await expect(page.getByRole("heading", { name: "Cuneo" })).toBeVisible();
+  await page.getByRole("button", { name: "Brigante" }).click();
+  await page.locator(".paints label").nth(3).click();
+  await expect(page.getByText("Paint: Silver")).toBeVisible();
+  const sound = page.waitForResponse(/v6-rev\.mp3/);
+  await page.getByRole("button", { name: "Hold to rev it" }).focus();
+  await page.keyboard.down("Space");
+  await sound;
+  await page.keyboard.up("Space");
+});
+
+test("the start answers to the revs", async ({ page }) => {
+  await page.goto("/how-to-play/");
+  await page.getByRole("button", { name: "Start the lights" }).click();
+  await expect(page.getByText("Plain start")).toBeVisible({ timeout: 5000 });
+  await page.getByRole("button", { name: "Hold to rev" }).focus();
+  await page.keyboard.down("Space");
+  await page.getByRole("button", { name: "Go again" }).dispatchEvent("click");
+  await expect(page.getByText("Wheelspin")).toBeVisible({ timeout: 5000 });
+  await page.keyboard.up("Space");
+});
+
+test("the globe follows the card", async ({ page }) => {
+  await page.goto("/world-tour/");
+  await expect(page.locator(".world-globe .stage-ready")).toBeVisible();
+  await page.getByRole("button", { name: "Next country" }).click();
+  await expect(page.locator(".picker-title h3")).not.toHaveText("Brazil");
+  await page.getByRole("button", { name: "Norway" }).click();
+  await expect(page.getByRole("heading", { name: "Reine, Lofoten" })).toBeVisible();
+});
+
+test("a locked country keeps its name to itself", async ({ page }) => {
+  await page.goto("/world-tour/");
+  const globe = page.locator(".world-globe");
+  await expect(globe.locator(".stage-ready")).toBeVisible();
+  await page.waitForTimeout(1200); // the globe turns to Brazil
+  const { width, height } = (await globe.boundingBox())!;
+  await globe.click({ position: { x: width * 0.396, y: height * 0.55 } }); // the padlock west of Brazil
+  await expect(page.locator(".picker-title h3")).toHaveText("Locked");
+  await page.getByRole("button", { name: "Next country" }).click();
+  await expect(page.locator(".picker-title h3")).toHaveText("Brazil");
+});
+
+test("the film's button sits in the middle and answers to mouse, finger and keyboard", async ({ browser }) => {
+  const page = await browser.newPage({ hasTouch: true });
+  await page.goto("/");
+  const film = page.locator(".film");
+  const button = film.locator(".film-button");
+  await film.scrollIntoViewIfNeeded();
+  await expect(button).toHaveAccessibleName("Pause the film"); // it starts by itself
+  await button.click();
+  await expect(button).toHaveAccessibleName("Play the film");
+  const [picture, sign] = [(await film.boundingBox())!, (await button.locator("span").boundingBox())!];
+  expect(Math.abs(picture.x + picture.width / 2 - sign.x - sign.width / 2)).toBeLessThan(2);
+  expect(Math.abs(picture.y + picture.height / 2 - sign.y - sign.height / 2)).toBeLessThan(2);
+  await button.tap();
+  await expect(button).toHaveAccessibleName("Pause the film");
+  await button.press("Enter");
+  await expect(button).toHaveAccessibleName("Play the film");
+  await page.close();
+});
+
+test("the jump bar stays in view and marks the part being read", async ({ page }) => {
+  await page.goto("/how-to-play/");
+  const bar = page.getByRole("navigation", { name: "On this page" });
+  await expect(bar.locator("[aria-current]")).toHaveText("Start");
+  for (const part of ["Questions", "Controls", "Driving"]) {
+    await bar.getByRole("link", { name: part }).click();
+    await expect(bar.locator("[aria-current]")).toHaveText(part);
+    await expect(bar).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole("heading", { level: 2, name: part })).toBeInViewport({ ratio: 1 });
+  }
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await expect(bar.locator("[aria-current]")).toHaveText("Start");
+});
+
+test("one question opens at a time", async ({ page }) => {
+  await page.goto("/how-to-play/");
+  const questions = page.locator(".faq details");
+  await questions.nth(1).locator("summary").click();
+  await questions.nth(2).locator("summary").click();
+  await expect(page.locator(".faq details[open]")).toHaveCount(1);
+  await expect(questions.nth(2).locator("p")).toBeVisible();
+});
+
+test("the radio plays and changes the song", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".radio-play").click();
+  await expect(page.locator(".radio-play")).toHaveAccessibleName("Pause");
+  await page.getByRole("button", { name: "Next song" }).click();
+  await expect(page.locator(".radio-display strong")).toHaveText("Turbo Sunrise");
+  await expect(page.locator(".radio-play")).toHaveAccessibleName("Pause");
+});
+
+test("the phone menu opens, closes with Escape and leads on", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const button = page.getByRole("button", { name: "Menu" });
+  await button.click();
+  await expect(page.locator(".menu")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".menu")).toBeHidden();
+  await button.click();
+  await page.locator(".menu").getByRole("link", { name: "Garage" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Garage" })).toBeVisible();
+  await expect(page.locator(".menu")).toBeHidden();
+});
+
+test("the first Tab leads past the menu", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".skip")).toBeFocused();
+  await expect(page.locator(".skip")).toBeInViewport();
+});
+
+test("with reduced motion the road is a picture and the film waits", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await page.locator(".film").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(800);
+  await expect(page.locator(".hero canvas")).toHaveCount(0);
+  await expect(page.locator(".film-button")).toHaveAccessibleName("Play the film");
+  await expect(page.locator(".wipe")).toBeHidden();
+});
+
+test("without WebGL the pictures stay", async ({ baseURL }) => {
+  const browser = await chromium.launch({ args: ["--disable-gpu", "--disable-3d-apis"] });
+  const page = await browser.newPage();
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  for (const [path, picture] of [["/", ".hero-picture img"], ["/garage/", ".car-still"], ["/world-tour/", ".world-globe .still"]]) {
+    await page.goto(baseURL + path);
+    await page.waitForTimeout(800);
+    await expect(page.locator("canvas")).toHaveCount(0);
+    await expect(page.locator(picture)).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+  await browser.close();
+});
+
+test("on a phone, what a press changes is in sight", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/world-tour/");
+  await page.getByRole("button", { name: "Japan" }).click();
+  await expect(page.locator(".picker-title h3")).toHaveText("Japan");
+  await expect(page.locator(".picker-title h3")).toBeInViewport({ ratio: 1 });
+  await page.goto("/garage/");
+  await page.getByRole("button", { name: "Cuneo" }).click();
+  await expect(page.locator(".garage-view")).toBeInViewport({ ratio: 0.8 });
+});

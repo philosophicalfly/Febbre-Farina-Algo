@@ -1,0 +1,53 @@
+# The game server, the track generator and the web server. Settings: .env beside this file, which deploy.sh writes.
+name: febbre
+x-common: &common
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: {driver: json-file, options: {max-size: "10m", max-file: "5"}}
+services:
+  server:
+    <<: *common
+    image: ff-server:${TAG}
+    network_mode: host # the players' own addresses, and no relay between them and the game
+    stop_grace_period: 11m # the running races end first
+    environment:
+      DOMAIN: "${DOMAIN}"
+      SHARDS: "${SHARDS:-}"
+      FF_REGION: "${REGION:-B}"
+      FF_LAPS: "${LAPS:-2}"
+      FF_MAX_RACING: "${MAX_RACING:-5}"
+      FF_POOL: /srv/tracks
+      FF_TRACK_URL: "https://${DOMAIN}/tracks/"
+    volumes: ["tracks:/srv/tracks:ro", "caddy:/caddy:ro"]
+    tmpfs: ["/run/ff:size=1m,uid=10001", "/tmp:size=32m,uid=10001"]
+    mem_limit: "${SERVER_MEMORY:-1g}"
+    pids_limit: 400
+  tracks:
+    <<: *common
+    image: ff-tools:${TAG}
+    command: ["python3", "/tools/trackpool.py", "--out", "/srv/tracks", "--size", "${POOL:-12}"]
+    network_mode: none
+    cpu_shares: 64 # races come first
+    mem_limit: 1g
+    pids_limit: 100
+    volumes: ["tracks:/srv/tracks"]
+    tmpfs: ["/tmp:size=64m,uid=10001"]
+  web:
+    <<: *common
+    image: ff-web:${TAG}
+    cap_add: [NET_BIND_SERVICE]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      DOMAIN: "${DOMAIN}"
+      ACME_OPTION: "${ACME_OPTION:-}"
+      TLS_OPTION: "${TLS_OPTION:-}"
+    mem_limit: 256m
+    pids_limit: 200
+    volumes: ["tracks:/srv/tracks:ro", "caddy:/data"]
+    tmpfs: ["/config:uid=10001", "/tmp"]
+volumes:
+  tracks:
+  caddy:

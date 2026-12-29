@@ -1,0 +1,178 @@
+class_name RivalBrain
+extends RefCounted
+## Works a rival's controls over the car's CarState, so it runs offline (under an ArcadeDriver) and
+## on the online server (under RaceSim) alike. The car is the same as the player's: same
+## launch, pull, gears, drifting, nitro and crashes. `skill` (0..1) sets how late it brakes, how
+## hard it takes bends and how soon it reacts; nothing depends on where the player is.
+
+var throttle := 0.0
+var brake := 0.0
+var steer := 0.0
+var drift := false
+var nitro := false
+## Past the flag: roll to a stop.
+var stopping := false
+## How well it drives. The same for every rival of a race: only `top` separates them.
+var skill := 0.95
+## Its cap, as a share of a car's top speed (Game.rival_field).
+var top := 1.0
+var pull := PULL
+## The cap everyone starts on, eased down to `top` over the first EASE share of the race (0: none).
+var start_top := 0.0
+const EASE := 0.33
+## Boosts fired one straight after another off the line, the first on the tick it moves, and the laps
+## the ease is measured over.
+var burst := 1
+var laps := 3
+var _covered := 0.0
+## Seconds since the flag.
+var _raced := 0.0
+
+## Everyone's pull, the extra off the line and for how long (CarSim.LAUNCH).
+const PULL := 1.04
+## The least skill at which a rival drifts the hard corners instead of braking for them.
+const DRIFTER := 0.6
+const LAUNCH_TIME := 3.0
+## Turbo charges at the start and more each lap.
+const CHARGES := 2
+const PER_LAP := 1
+## Where it likes to sit (m right of the middle) on a straight.
+var lane := 0.0
+
+const CarSim := preload("res://scripts/sim/car_sim.gd")
+const CarState := preload("res://scripts/sim/car_state.gd")
+const Road := preload("res://scripts/world/track.gd")
+
+## The car it drives.
+var st: CarState
+## Its dice: seeded by the server, so a race can be run again.
+var dice := RandomNumberGenerator.new()
+## What sets it apart from the others, from its dice: how long it rests between two turbos, whether it
+## saves them for the last lap, and where in its lap it is a touch faster or slower.
+var _rest := 1.0
+var _saver := false
+var _wave := 0.0
+var _wait := 0.0
+var _cool := 0.0
+var _lap := 0
+## How much its cap swells and sags over a lap.
+const PACE_WAVE := 0.012
+
+
+## How well a rival drives that has this share of a car's top speed.
+static func skill_for(share: float) -> float:
+	return remap(clampf(share, 0.76, 1.0), 0.76, 1.0, DRIFTER, 1.0)
+
+
+func setup(state: CarState) -> void:
+	st = state
+	_wait = lerpf(0.1, 0.0, skill) + dice.randf() * 0.08
+	_cool = 0.0
+	_saver = dice.randf() < 0.25
+	_rest = dice.randf_range(0.6, 1.6)
+	_wave = dice.randf() * TAU
+	lane += dice.randf_range(-1.4, 1.4)
+	st.top_mult = start_top if start_top > 0.0 else top
+	st.accel_mult = pull
+	st.nitro = CHARGES
+
+
+## A new lap: more turbo.
+func lap() -> void:
+	_lap += 1
+	st.nitro += PER_LAP
+
+
+## `cars` holds the CarState of every car on the road, this one included.
+func think(dt: float, t: Road, cars: Array) -> void:
+	nitro = false
+	if st.held:
+		throttle = 1.0
+		return
+	if stopping:
+		throttle = 0.0
+		brake = 0.6
+		steer = clampf(-st.lat * 0.1, -0.5, 0.5)
+		drift = false
+		return
+	if _wait > 0.0:
+		_wait -= dt
+		throttle = 0.0
+		return
+	if _raced == 0.0:
+		st.launch_left = int(LAUNCH_TIME * CarSim.RATE)
+	_raced += dt
+	var s := st.s
+	var v := st.v
+	if start_top > 0.0:
+		_covered += v * CarSim.PACE * dt
+		var cap := lerpf(start_top, top, clampf(_covered / (t.length * laps * EASE), 0.0, 1.0))
+		st.top_mult = cap + sin(_covered / t.length * TAU + _wave) * PACE_WAVE
+	throttle = 1.0
+	brake = 0.0
+	# the hard corners: the better drivers take them on the drift, the others brake for them
+	var road := v * CarSim.PACE
+	var drifter := skill >= DRIFTER
+	var limit := CarSim.DRIFT_LIMIT if drifter else CarSim.GRIP_LIMIT
+	for k in 8:
+		var ahead := k * 16.0
+		var tight := absf(t.forward_at_abs(s + ahead).signed_angle_to(t.forward_at_abs(s + ahead + 24.0), Vector3.UP)) / 24.0
+		if tight > 1.0 / CarSim.HARD_FROM:
+			var safe := sqrt(limit * CarSim.hold_at(t, s + ahead) / tight) * lerpf(0.93, 1.02, skill)
+			if road > sqrt(safe * safe + 2.0 * CarSim.BRAKE * 0.7 * ahead):
+				throttle = 0.0
+				brake = 1.0
+	var here := t.forward_at_abs(s).signed_angle_to(t.forward_at_abs(s + 24.0), Vector3.UP) / 24.0
+	var coming := t.forward_at_abs(s + 30.0).signed_angle_to(t.forward_at_abs(s + 90.0), Vector3.UP) / 60.0
+	var half := t.half_width(t.index_at_abs(s))
+	# towards the inside of the bend, else its own lane
+	var line := lane
+	if absf(coming) > 0.002:
+		line = -signf(coming) * (half - 3.0) * lerpf(0.4, 0.85, skill) + lane * 0.25
+	line = clampf(line, -(half - 1.6), half - 1.6)
+	# keep clear of the other cars: pick the side with room, lift if there is none yet
+	var blocked := 0.0
+	for o: CarState in cars:
+		if o == st:
+			continue
+		var ds := t.delta_s(s, o.s)
+		var closing := v - o.v
+		if ds < -4.0 or ds > 9.0 + maxf(closing, 0.0) * 1.4:
+			continue
+		if absf(o.lat - line) < 2.6 or (absf(ds) < 5.0 and signf(o.lat - st.lat) == signf(line - st.lat)):
+			var side := signf(st.lat - o.lat) if st.lat != o.lat else 1.0
+			if absf(o.lat + side * 3.0) > half - 1.0:
+				side = -side
+			line = o.lat + side * 3.0
+		if ds > 0.0 and ds < 5.0 + maxf(closing, 0.0) * 0.5 and absf(o.lat - st.lat) < 2.0:
+			blocked = maxf(blocked, closing + 0.1)
+	if blocked > 0.0:
+		throttle = 0.0
+		brake = 1.0 if blocked > 6.0 else brake
+	# going wide is cancelled by holding into the bend, so solve for the wheel that gives `rate`
+	var bend_side := signf(here)
+	var hold := CarSim.hold_at(t, s)
+	var wide := CarSim.go_wide(road, absf(here)) / hold
+	var rate := clampf((line - st.lat) * 0.9, -4.0, 4.0)
+	drift = drifter and absf(here) > 1.0 / CarSim.HARD_FROM and road * road * absf(here) > CarSim.GRIP_LIMIT * hold * 0.9
+	var bite := CarSim.side_speed(drift) * hold
+	var under := CarSim.understeer(road, absf(here), drift, hold)
+	var into := (wide + under - rate * bend_side) / (bite + wide)
+	var want := rate / bite
+	if wide > 0.0:
+		want = -bend_side * into if into >= 0.0 else bend_side * (rate * bend_side - wide - under) / bite
+	steer = clampf(want, -1.0, 1.0)
+	# (the drift locks to the side first pushed: make that the inside of this bend)
+	if drift and st.drift_dir != -bend_side:
+		drift = st.drift_dir == 0.0
+		if drift:
+			steer = -bend_side * maxf(absf(steer), 0.3)
+	_cool -= dt
+	var off_line := burst > 0
+	# a saver keeps all but one for the last lap
+	var spare := not _saver or _lap >= laps - 1 or st.nitro >= CHARGES
+	if _cool <= 0.0 and st.nitro > 0 and st.nitro_left <= 0.0 \
+			and (off_line or (spare and v > 24.0 and absf(here) < 0.003 and absf(coming) < 0.0045)):
+		nitro = true
+		burst -= 1
+		_cool = CarSim.NITRO_TIME + 0.05 if off_line and burst > 0 else (lerpf(12.0, 7.0, skill) + dice.randf() * 6.0) * _rest

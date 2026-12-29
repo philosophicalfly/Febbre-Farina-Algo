@@ -1,0 +1,195 @@
+T 8.1|Reynisfjara
+S South coast farms|asphalt|green cliffs|waterfall
+Skogafoss|Skogafoss waterfall|Wide white curtain, 60 m, off a green cliff
+Icelandic turf house|Icelandic turf house Skogar|Gabled fronts under grass roofs
+Icelandic horse|Icelandic horse|Small sturdy horse, long mane, 1.35 m
+S Vik village|asphalt|lupins|hills
+Vik church|Vik church Iceland|White church, red roof, on a hill
+Nootka lupin field|lupine field Iceland|Purple flower spikes, 0.6 m
+Atlantic puffin|Atlantic puffin Iceland|Black and white bird, orange beak
+S Black beach|black sand|basalt wall|surf
+Basalt column cliff|Reynisfjara basalt columns|Stepped hexagonal dark columns
+Reynisdrangar sea stacks|Reynisdrangar|Three dark pointed rocks, 66 m
+Sneaker waves|Reynisfjara waves black beach|White surf running up black sand
+T 8.2|Jokulsarlon
+S Moss lava|gravel|mossy boulders|glacier horizon
+Moss lava field|Eldhraun moss lava Iceland|Lumpy rocks under thick green-grey moss
+Icelandic sheep|Icelandic sheep|Woolly horned sheep, 80 cm
+Hof turf church|Hofskirkja Iceland turf church|Tiny wooden church sunk under turf
+S Lagoon bridge|asphalt|icebergs|river
+Jokulsarlon suspension bridge|Jokulsarlon bridge|Single-lane steel suspension bridge
+Lagoon icebergs|Jokulsarlon icebergs|Blue and white blocks with black ash stripes
+Amphibious tour boat|Jokulsarlon amphibian boat|Yellow or grey boat with wheels, 10 m
+S Diamond beach|black sand and ice|clear ice chunks|sea
+Diamond Beach ice|Diamond Beach Iceland ice|Glassy ice lumps on black sand, up to 2 m
+Harbour seal|seal Jokulsarlon|Grey seal resting on ice
+Glacier tongue|Breidamerkurjokull glacier|Wide striped ice front under mountains
+T 8.3|Landmannalaugar
+S Pumice plains|black gravel|ash hills|volcano
+Hekla volcano|Hekla volcano|Long snow-streaked dark ridge
+Super jeep|Icelandic super jeep|4x4 on huge tyres with snorkel
+Route F marker post|Iceland highland F road sign|Yellow sign with ford warning
+S River fords|water and gravel|braided stream|moss
+River ford crossing|jeep river crossing Landmannalaugar|Shallow grey river over gravel
+Cotton grass|Eriophorum cotton grass Iceland|White fluffy tufts, 0.4 m
+Obsidian lava flow|Laugahraun lava field|Black and brown jagged rock
+S Rainbow mountains|dirt|rhyolite slopes|steam
+Rhyolite mountains|Landmannalaugar rhyolite mountains|Smooth slopes in orange, green, cream
+Mountain hut|Landmannalaugar hut|Wooden hut with tents around
+Hot spring steam|Brennisteinsalda steam vent|White steam from yellow ground
+T 9.1|Kotor Serpentine
+S Old town walls|cobbles|city walls|bay
+Kotor city walls|Kotor old town walls fortress|Grey stone walls zigzagging up a mountain
+Cathedral of Saint Tryphon|Cathedral of Saint Tryphon Kotor|Pale stone front with two towers
+Sea Gate|Sea Gate Kotor|Stone arched city gate with carvings
+S The serpentine|asphalt|limestone and scrub|bay below
+Kotor serpentine bends|Kotor serpentine road|Narrow hairpins with stone edge blocks
+Italian cypress|Cupressus sempervirens Montenegro|Thin dark column, 15 m
+Njegusi stone house|Njegusi village stone house|Grey stone cottage, steep roof
+S Bay shore|asphalt|island churches|mountains
+Our Lady of the Rocks|Our Lady of the Rocks Perast|Island church with blue-green dome
+Perast bell tower|Perast St Nicholas tower|Tall stone campanile, 55 m
+Bay cruise ship|cruise ship Bay of Kotor|Large white ship dwarfed by mountains
+T 9.2|Sveti Stefan
+S Budva old town|cobbles|stone walls|marina
+Budva citadel|Budva old town citadel|Fortified stone walls by the sea
+Budva dancer statue|Budva ballerina statue|Bronze dancer on a rock
+Sailing boats|Budva marina boats|White masts in rows
+S Olive coast|asphalt|olive groves|pebble coves
+Ancient olive tree|old olive tree Montenegro|Twisted thick trunk, silver leaves
+Praskvica monastery|Praskvica Monastery|Small stone church among trees
+Pine-covered headland|Milocer pine coast Montenegro|Umbrella pines over red rocks
+S Island causeway|sand and stone|pink beach|walled island
+Sveti Stefan island|Sveti Stefan island|Cluster of terracotta roofs on a rock, causeway
+Beach umbrellas|Sveti Stefan beach umbrellas|Rows of bright parasols
+Seaside stone tower|Petrovac Castello fortress Montenegro|Squat stone fort on rocks
+T 9.3|Tara Canyon
+S Black Lake forest|dirt|black pines|lake
+Black Lake|Black Lake Durmitor|Dark green lake under grey peak
+Wooden katun cabin|katun Durmitor wooden hut|Very steep shingle roof to the ground
+European black pine|black pine forest Durmitor|Tall dark pines
+S Tara bridge|asphalt|bridge arches|turquoise river
+Durdevica Tara Bridge|Djurdjevica Tara Bridge|Five concrete arches, 172 m high
+Zip line tower|zipline Tara bridge|Steel cable with rider over canyon
+Rafting boats|rafting Tara river|Red or blue rubber rafts with paddlers
+S Durmitor high road|gravel|alpine meadows|limestone peaks
+Bobotov Kuk peaks|Durmitor Bobotov Kuk|Sharp folded grey summits
+Sedlo pass road|Sedlo pass Durmitor road|Thin road through bare grass and rock
+Grazing sheep flock|sheep flock Durmitor|White sheep with a shepherd
+T 10.1|Giza
+S Cairo edge|asphalt|market and palms|minarets
+Cairo minaret|Mosque of Muhammad Ali Cairo|Slim pencil minarets and domes
+Date palm|date palm Egypt|Rough trunk, grey-green fronds, 20 m
+Market stall|Khan el-Khalili market stall lanterns|Lamps, cloth and brass goods
+S Pyramid plateau|packed sand|pyramids|dunes
+Great Pyramid|Great Pyramid of Giza|Tan stone pyramid, 139 m
+Pyramid of Khafre|Pyramid of Khafre|Pyramid with smooth casing cap, 136 m
+Camel and rider|camel Giza pyramids|Saddled dromedary with bright cloth, 2.2 m
+S Sphinx finish|stone paving|temple ruins|museum
+Great Sphinx|Great Sphinx of Giza|Lion body with human head, 20 m high
+Grand Egyptian Museum|Grand Egyptian Museum facade|Huge triangular stone-and-glass front
+Obelisk|Egyptian obelisk|Tapering pink granite needle, 20 m
+T 10.2|Abu Simbel
+S Nubian village|sand|painted houses|Nile
+Nubian house|Nubian village house Aswan|Domed house painted blue and yellow
+Felucca|felucca Nile Aswan|Wooden boat with tall white triangle sail
+Nile crocodile|Nile crocodile|Olive-green, 4 m
+S Lake Nasser shore|gravel|blue water|bare hills
+Philae temple|Philae temple|Sandstone pylons and columns by water
+Desert rock hills|Lake Nasser shore|Brown barren hills at blue water
+Egrets|cattle egret Nile|White birds, 50 cm
+S Temple forecourt|stone paving|colossi|cliff
+Abu Simbel Great Temple|Abu Simbel Great Temple facade|Four seated colossi, 20 m, carved in cliff
+Small Temple of Nefertari|Abu Simbel Small Temple Nefertari|Six standing statues in niches
+Ram-headed sphinx row|ram sphinx avenue Karnak|Line of stone ram sphinxes, 2 m
+T 10.3|White Desert
+S Oasis track|dirt|palm gardens|mud walls
+Bahariya oasis palms|Bahariya Oasis palm|Dense palm groves in sand
+Mud-brick ruins|Shali fortress Siwa|Melted-looking salt-mud walls
+Bedouin tent camp|Bedouin camp White Desert|Low striped cloth windbreaks and carpets
+S Black Desert|gravel|black-capped hills|yellow sand
+Black Desert hills|Black Desert Egypt|Conical hills dusted with dark stones
+Crystal Mountain|Crystal Mountain Egypt|Low ridge of glittering white quartz
+Off-road 4x4|Land Cruiser White Desert Egypt|Loaded white 4x4 with roof rack
+S Chalk forms|white sand|mushroom rocks|open plain
+Mushroom rock|White Desert mushroom rock Farafra|White chalk cap on thin neck, 4 m
+Chicken and tree formation|White Desert Egypt chicken rock|Bird-shaped chalk formation
+Fennec fox|fennec fox|Cream fox with huge ears, 40 cm
+T 11.1|Chefchaouen
+S Rif olive road|asphalt|olive terraces|mountains
+Rif mountains|Rif mountains Chefchaouen|Rugged green-grey peaks
+Spanish Mosque|Spanish Mosque Chefchaouen|Lone white tower on a hill
+Laden donkey|donkey Morocco load|Donkey with woven panniers
+S Blue medina|cobbles|blue walls|flower pots
+Blue stairway|Chefchaouen blue street stairs|Steps and walls in bright blue wash
+Blue wooden door|Chefchaouen blue door|Arched studded door, 2.5 m
+Hanging rugs and pots|Chefchaouen flower pots wall|Coloured pots and textiles on blue wall
+S Kasbah square|stone paving|red kasbah|cafes
+Chefchaouen Kasbah|Kasbah Chefchaouen|Reddish crenellated walls and tower
+Great Mosque minaret|Great Mosque Chefchaouen minaret|Octagonal minaret
+Ras el-Maa washhouse|Ras el Maa Chefchaouen|Stream with stone laundry shelters
+T 11.2|Dades Gorges
+S Rose valley|asphalt|almond and poplar|kasbahs
+Mud-brick kasbah|Dades valley kasbah|Earth fortress with corner towers
+Poplar grove|poplar trees Dades valley|Tall thin bright green trees
+Almond blossom|almond blossom Morocco|White and pink tree, 5 m
+S Monkey fingers|asphalt|knobbly red rock|river
+Monkey Fingers rocks|Monkey fingers Dades Morocco|Rounded red rock columns
+Berber village|Dades gorge village|Flat-roofed earth houses on slope
+Palm and oasis strip|Morocco gorge river palm oasis|Green ribbon under red cliff
+S Hairpin climb|asphalt|rock walls|low parapet
+Dades hairpin road|Dades Gorge winding road|Tight stacked bends in red rock
+Gorge-edge cafe|Dades gorge hotel cafe road|Terrace building perched over the bends
+Black goats|goats argan Morocco|Black goats, some climbing
+T 11.3|Ait Benhaddou
+S Atlas pass|asphalt|red slopes|snow peaks
+Tizi n'Tichka road|Tizi n'Tichka pass|Looping road on bare red mountains
+Fossil and pottery stall|Morocco roadside pottery stall|Shelves of tagines and stones
+Snowy High Atlas|High Atlas snow peaks Morocco|White range behind brown hills
+S Film town|dirt|studio sets|stony plain
+Atlas Studios gate statues|Atlas Studios Ouarzazate|Giant Egyptian-style figures and set walls
+Taourirt Kasbah|Kasbah Taourirt Ouarzazate|Ochre towers with geometric trim
+Camel caravan|camel caravan Morocco|Line of dromedaries
+S Ksar arrival|gravel and river stones|ksar|riverbed
+Ait Benhaddou ksar|Ait Benhaddou|Stacked earthen towers up a hill
+Hilltop granary|Ait Benhaddou agadir granary top|Square ruin on the summit
+Carved kasbah tower|kasbah tower decoration Ait Benhaddou|Mud tower with geometric reliefs
+T 12.1|Sossusvlei
+S Solitaire|gravel|rusty wrecks|grass plain
+Rusty car wrecks|Solitaire Namibia old car|Orange-rusted 1930s car bodies in sand
+Solitaire fuel pump|Solitaire Namibia petrol station|Small desert service station and pumps
+Quiver tree|quiver tree Namibia|Smooth trunk, forked crown, 6 m
+S Red dune road|packed sand|red dunes|dry riverbed
+Dune 45|Dune 45 Sossusvlei|Sharp-ridged red dune, 80 m
+Oryx|oryx Namibia dune|Grey antelope, black face, straight long horns
+Camelthorn tree|camel thorn tree Namibia|Flat-topped thorn tree, 8 m
+S Deadvlei|white clay|dead trees|high dunes
+Deadvlei trees|Deadvlei|Black dead trunks on white pan
+Hot-air balloon|balloon Sossusvlei|Striped balloon over dunes
+Sesriem canyon|Sesriem Canyon|Narrow layered rock slot
+T 12.2|Kolmanskop
+S Luderitz|asphalt|German houses|harbour
+Felsenkirche|Felsenkirche Luderitz|Stone church with red roof on granite
+Goerke House|Goerkehaus Luderitz|Ornate colonial villa on rock
+Cape fur seals|Cape fur seal colony Namibia|Brown seals crowding rocks
+S Sand plain|gravel with sand drifts|fence|diamond area signs
+Forbidden area sign|Sperrgebiet sign Namibia|Weathered warning sign with text
+Wild desert horse|Namib desert horses|Lean brown horses
+Rusted mine cart|Kolmanskop rusty equipment|Rusted tanks and carts
+S Ghost town|sand|half-buried houses|dunes
+Ghost town houses|Kolmanskop houses|Two-storey colonial houses with empty windows
+Sand-filled rooms|Kolmanskop sand room|Pastel rooms with sand to window height
+Old water tower|Kolmanskop building hill|Large gabled manager house on a rise
+T 12.3|Fish River Canyon
+S Quiver forest|gravel|quiver trees|boulders
+Quiver Tree Forest|Quiver Tree Forest Keetmanshoop|Many forked aloe trees among dark rocks
+Giants Playground boulders|Giant's Playground Namibia|Stacked brown boulders
+Windmill pump|windpump Namibia farm|Steel tower with many-bladed wheel
+S Canyon rim|gravel|drop|stone plain
+Fish River Canyon vista|Fish River Canyon|Stepped brown gorge with winding riverbed
+Rim viewpoint shelter|Hobas viewpoint Fish River Canyon|Thatched shade and railing
+Greater kudu|greater kudu Namibia|Antelope with spiral horns
+S Ai-Ais descent|dirt|rock walls|hot spring
+Ai-Ais resort|Ai-Ais hot springs Namibia|Low lodge among dark mountains
+Road warning sign|Namibia gravel road sign animal|Yellow triangle with antelope or warthog
+Mountain zebra|Hartmann mountain zebra|Striped zebra, 1.4 m

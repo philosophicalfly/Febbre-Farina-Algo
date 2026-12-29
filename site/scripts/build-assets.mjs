@@ -1,0 +1,151 @@
+// Turns the game's own assets into small web files. Run it again after a car, a track or the globe
+// changes in game/: `pnpm assets` (needs ffmpeg and uv). The output is committed, so a host never runs this.
+import { execFileSync } from "node:child_process";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { NodeIO } from "@gltf-transform/core";
+import { ALL_EXTENSIONS } from "@gltf-transform/extensions";
+import { dedup, meshopt, prune, simplify, weld } from "@gltf-transform/functions";
+import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from "meshoptimizer";
+import sharp from "sharp";
+
+const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const REPO = path.join(SITE, "..");
+const GAME = path.join(REPO, "game/assets");
+const PUBLIC = path.join(SITE, "public");
+
+// The game's file for each car, and the name the site gives it. The makes never leave this file.
+const CARS = {
+  fiat_coupe: "sciabola",
+  alfa_gtv: "cuneo",
+  fiat_bravo: "monello",
+  lancia_kappa: "notturno",
+  fiat_marea: "magazzino",
+  alfa_156: "gasolio",
+  fiat_dino: "aliante",
+  maserati_merak: "brigante",
+  alfa_gtv6: "tamburo",
+  maserati_racing: "furia",
+  alfa_sz: "macigno",
+};
+
+/** Where a maker's sign sits on a nose: its lowest and highest point in metres. The site leaves it off. */
+const SIGNS = { brigante: [0.37, 0.5], furia: [0.59, 0.72] };
+/** The same for the small pictures: bumper and grille painted over it. */
+const PATCHES = {
+  brigante: '<path d="M43 131.5L69 140V150.5L43 142Z" fill="#a0a6af"/><path d="M42 131L69 139.5" stroke="#17130a" stroke-width="2"/>',
+  furia: '<path d="M60 120L72 123V127L60 124.5Z" fill="#8f1114"/><path d="M58 103L80 105V126L58 121Z" fill="#1c1f22"/>',
+};
+
+const io = new NodeIO()
+  .registerExtensions(ALL_EXTENSIONS)
+  .registerDependencies({ "meshopt.decoder": MeshoptDecoder, "meshopt.encoder": MeshoptEncoder });
+
+function removeSign(doc, [low, high]) {
+  const inSign = ([x, y, z]) => Math.abs(x) < 0.06 && y > low && y < high && z < -1.8;
+  const body = doc.getRoot().listNodes().find((n) => n.getName() === "Body").getMesh();
+  const chrome = body.listPrimitives().find((p) => p.getMaterial().getName() === "Chrome");
+  const [points, indices] = [chrome.getAttribute("POSITION"), chrome.getIndices()];
+  const kept = [];
+  for (let i = 0; i < indices.getCount(); i += 3) {
+    const corners = [0, 1, 2].map((k) => indices.getScalar(i + k));
+    if (!corners.every((c) => inSign(points.getElement(c, [])))) kept.push(...corners);
+  }
+  indices.setArray(Uint32Array.from(kept));
+}
+
+async function cars() {
+  for (const [source, slug] of Object.entries(CARS)) {
+    const doc = await io.read(path.join(GAME, "models/car", `${source}.glb`));
+    await doc.transform(dedup(), weld());
+    if (SIGNS[slug]) removeSign(doc, SIGNS[slug]);
+    await doc.transform(
+      simplify({ simplifier: MeshoptSimplifier, ratio: 0.6, error: 0.0004 }),
+      prune(),
+      meshopt({ encoder: MeshoptEncoder, level: "high" }),
+    );
+    await io.write(path.join(PUBLIC, "models", `${slug}.glb`), doc);
+    const { data: picture, info } = await sharp(path.join(GAME, "ui/cars", `${source}.png`)).trim().toBuffer({ resolveWithObject: true });
+    const patch = `<svg xmlns="http://www.w3.org/2000/svg" width="${info.width}" height="${info.height}">${PATCHES[slug] ?? ""}</svg>`;
+    await sharp(picture)
+      .composite([{ input: Buffer.from(patch) }])
+      .webp({ quality: 88 })
+      .toFile(path.join(PUBLIC, "models", `${slug}.webp`));
+  }
+}
+
+/** What stands and hangs around the road of the home page's 3D scene. */
+async function scenery() {
+  const raw = path.join(tmpdir(), "febbre-scenery.glb");
+  execFileSync("uv", ["run", "-q", "--with", "numpy", "python", path.join(SITE, "scripts/export-scenery.py"), raw]);
+  const doc = await io.read(raw);
+  await doc.transform(meshopt({ encoder: MeshoptEncoder, level: "high" }));
+  await io.write(path.join(PUBLIC, "models/scenery.glb"), doc);
+  // masks, not pictures: a lossy file would fray their edges
+  for (const [source, target] of [["clouds_few", "sky-clouds"], ["islands", "sky-range"]]) {
+    await sharp(path.join(GAME, "textures/sky", `${source}.png`)).resize(2048).webp({ lossless: true }).toFile(path.join(PUBLIC, "world", `${target}.webp`));
+  }
+  await sharp(path.join(GAME, "textures/roads/asphalt.png")).extractChannel("red").webp({ quality: 70 }).toFile(path.join(PUBLIC, "world/asphalt.webp"));
+}
+
+async function globe() {
+  const world = path.join(GAME, "world");
+  await sharp(path.join(world, "earth.png")).resize(4096).webp({ quality: 82 }).toFile(path.join(PUBLIC, "world/earth.webp"));
+  await sharp(path.join(world, "clouds.png")).resize(2048).webp({ quality: 80 }).toFile(path.join(PUBLIC, "world/clouds.webp"));
+  await sharp(path.join(world, "ids.png")).webp({ lossless: true }).toFile(path.join(PUBLIC, "world/ids.webp"));
+}
+
+/** What the site shows of the World Tour: one track in each of four countries. The others stay a secret,
+ * so not even their names may reach the browser. */
+const OPEN = ["wt_br_1", "wt_it_3", "wt_no_1", "wt_jp_1"];
+
+async function worldTour() {
+  const { countries } = JSON.parse(await readFile(path.join(GAME, "world/globe.json"), "utf8"));
+  const open = [];
+  const locked = [];
+  for (const [i, { code, name, lat, lon }] of countries.entries()) {
+    const id = OPEN.find((track) => track.startsWith(`wt_${code}_`));
+    const pin = { onMap: i + 1, lat, lon }; // onMap: the country's number in ids.png
+    if (!id) {
+      locked.push(pin);
+      continue;
+    }
+    const { card, road } = JSON.parse(await readFile(path.join(GAME, "world/tracks", `${id}.json`), "utf8"));
+    open.push({ ...pin, slug: name.toLowerCase(), name, track: card.name, laps: card.laps, km: Math.round(road.length / 100) / 10 });
+  }
+  await writeFile(path.join(SITE, "content/world.json"), JSON.stringify({ open, locked }, null, 1) + "\n");
+}
+
+function sound(source, target, ...options) {
+  execFileSync("ffmpeg", ["-v", "error", "-y", "-i", path.join(GAME, "audio", source), "-map_metadata", "-1", ...options, path.join(PUBLIC, "audio", target)]);
+}
+
+function sounds() {
+  for (const song of ["rising_speed", "turbo_sunrise", "midnight_highway"]) {
+    sound(`music/${song}.mp3`, `${song.replace("_", "-")}.mp3`, "-vn", "-b:a", "112k");
+  }
+  for (const engine of ["i5", "v6"]) {
+    for (const [source, target] of [["engine_idle", "idle"], ["engine_on_4500", "rev"]]) {
+      sound(`engine/${engine}/${source}.wav`, `${engine}-${target}.mp3`, "-ac", "1", "-b:a", "96k");
+    }
+  }
+}
+
+async function pictures() {
+  await sharp(path.join(GAME, "ui/logo.png")).trim().webp({ quality: 92 }).toFile(path.join(PUBLIC, "logo.webp"));
+  await sharp(path.join(GAME, "ui/logo.png")).trim().png({ palette: true }).toFile(path.join(PUBLIC, "logo.png"));
+  for (const tip of ["sign_white", "sign_yellow", "drift"]) {
+    await sharp(path.join(GAME, "ui/tips", `${tip}.jpg`)).webp({ quality: 84 }).toFile(path.join(PUBLIC, "tips", `${tip.replace("_", "-")}.webp`));
+  }
+}
+
+for (const dir of ["models", "world", "audio", "tips"]) await mkdir(path.join(PUBLIC, dir), { recursive: true });
+await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
+await cars();
+await scenery();
+await globe();
+await worldTour();
+sounds();
+await pictures();

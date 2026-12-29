@@ -1,0 +1,131 @@
+{
+ "open": [
+  {
+   "onMap": 1,
+   "lat": -10,
+   "lon": -52,
+   "slug": "brazil",
+   "name": "Brazil",
+   "track": "Rio de Janeiro, Sugarloaf",
+   "laps": 3,
+   "km": 2.7
+  },
+  {
+   "onMap": 6,
+   "lat": 42.8,
+   "lon": 12.8,
+   "slug": "italy",
+   "name": "Italy",
+   "track": "Matera",
+   "laps": 4,
+   "km": 2
+  },
+  {
+   "onMap": 7,
+   "lat": 65.5,
+   "lon": 13.5,
+   "slug": "norway",
+   "name": "Norway",
+   "track": "Reine, Lofoten",
+   "laps": 3,
+   "km": 2.7
+  },
+  {
+   "onMap": 13,
+   "lat": 36,
+   "lon": 138.5,
+   "slug": "japan",
+   "name": "Japan",
+   "track": "Mount Fuji",
+   "laps": 3,
+   "km": 2.7
+  }
+ ],
+ "locked": [
+  {
+   "onMap": 2,
+   "lat": 39,
+   "lon": -98
+  },
+  {
+   "onMap": 3,
+   "lat": 23.5,
+   "lon": -102
+  },
+  {
+   "onMap": 4,
+   "lat": -36,
+   "lon": -65
+  },
+  {
+   "onMap": 5,
+   "lat": -17,
+   "lon": -64.5
+  },
+  {
+   "onMap": 8,
+   "lat": 65,
+   "lon": -18.5
+  },
+  {
+   "onMap": 9,
+   "lat": 42.75,
+   "lon": 19.3
+  },
+  {
+   "onMap": 10,
+   "lat": 27,
+   "lon": 30
+  },
+  {
+   "onMap": 11,
+   "lat": 32,
+   "lon": -6
+  },
+  {
+   "onMap": 12,
+   "lat": -22,
+   "lon": 17
+  },
+  {
+   "onMap": 14,
+   "lat": 35,
+   "lon": 103
+  },
+  {
+   "onMap": 15,
+   "lat": 31,
+   "lon": 36.5
+  },
+  {
+   "onMap": 16,
+   "lat": 16,
+   "lon": 107.5
+  },
+  {
+   "onMap": 17,
+   "lat": 39,
+   "lon": 35
+  },
+  {
+   "onMap": 18,
+   "lat": 41.5,
+   "lon": 74.8
+  },
+  {
+   "onMap": 19,
+   "lat": -25,
+   "lon": 134
+  },
+  {
+   "onMap": 20,
+   "lat": -43,
+   "lon": 171
+  },
+  {
+   "onMap": 21,
+   "lat": -78,
+   "lon": 20
+  }
+ ]
+}

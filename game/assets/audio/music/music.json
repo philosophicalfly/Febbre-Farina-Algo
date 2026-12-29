@@ -1,0 +1,17 @@
+{
+  "drive": {
+    "bpm": 148.0,
+    "length": 77.838,
+    "loop_offset": 0.0
+  },
+  "menu": {
+    "bpm": 118.0,
+    "length": 178.983,
+    "loop_offset": 0.0
+  },
+  "results": {
+    "bpm": 128.0,
+    "length": 165.0,
+    "loop_offset": 0.0
+  }
+}

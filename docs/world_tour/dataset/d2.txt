@@ -1,0 +1,156 @@
+T 4.1|Miami, South Beach
+S Ocean Drive|asphalt|Art Deco hotels|palms and park
+Art Deco hotel|Colony Hotel Ocean Drive Miami|Pastel three-storey front, vertical neon sign
+Lifeguard tower|Miami Beach lifeguard tower|Brightly painted hut on stilts, 4 m
+Royal palm|Roystonea regia royal palm Miami|Smooth grey trunk, green crown, 20 m
+S MacArthur Causeway|asphalt|bay with cruise ships|yachts
+Cruise ship|cruise ship PortMiami|White multi-deck ship, 300 m
+Luxury yacht|yacht Miami marina Biscayne Bay|White sleek motor yacht, 25 m
+MacArthur Causeway|MacArthur Causeway Miami|Long flat bridge road over turquoise water
+S Downtown night|asphalt|glass towers|neon
+Freedom Tower|Freedom Tower Miami|Cream Mediterranean tower with cupola, 78 m
+Miami Metromover|Metromover Miami|Small automated train on a raised concrete track
+Miami skyline|Downtown Miami skyline Brickell|Cluster of glass towers on the water
+T 4.2|Monument Valley
+S Trading post|asphalt|wooden buildings|red flats
+Old gas station|abandoned gas station Route 66 Arizona|Flat-roofed station with two old pumps
+Water tower|water tower Arizona desert|Round tank on steel legs, 20 m
+Freight train|BNSF freight train Arizona desert|Orange locomotives and long wagons
+S Buttes drive|red dirt|sagebrush|giant buttes
+West and East Mitten Buttes|West and East Mitten Buttes Monument Valley|Red towers with a thumb-like spire, 300 m
+Merrick Butte|Merrick Butte Monument Valley|Broad flat-topped red butte
+Sagebrush|Artemisia tridentata sagebrush|Grey-green round shrub, 1 m
+S Long straight|asphalt|endless desert|mesa horizon
+Forrest Gump Point road|US Route 163 Monument Valley road|Straight road with yellow centre line toward buttes
+Roadside motel sign|neon motel sign Route 66|Tall retro sign with arrow and tubes, 8 m
+Tumbleweed|tumbleweed|Dry round tangled ball, 0.7 m
+T 4.3|Big Sur
+S Redwood start|asphalt|giant trunks|creek
+Coast redwood|Sequoia sempervirens Big Sur redwood|Reddish furrowed trunk, 60 m
+Roadside diner|Nepenthe Big Sur restaurant|Wood and glass cliff restaurant with terrace
+Wooden split-rail fence|split rail fence California coast|Weathered wooden rails, 1 m
+S Bixby Bridge|asphalt|cliff|Pacific surf
+Bixby Creek Bridge|Bixby Creek Bridge|Pale concrete open-arch bridge, 85 m high
+McWay Falls|McWay Falls|Thin waterfall onto a turquoise cove
+Humpback whale|humpback whale breaching California|Dark body with white fins rising from the sea
+S Lighthouse bluffs|asphalt|golden grass headland|fog
+Point Sur lighthouse|Point Sur Lighthouse|Stone lighthouse on a lone rock hill
+California condor|California condor flying|Black bird, white wing patches, bare pink head
+Monterey cypress|Monterey cypress Cupressus macrocarpa coast|Flat wind-bent dark crown, 12 m
+T 5.1|Guanajuato
+S Tunnel run|cobbles|stone tunnel walls|arches
+Guanajuato road tunnel|Guanajuato tunnel street|Rough stone vaulted tunnel with lamps
+Alley of the Kiss|Callejon del Beso Guanajuato|Very narrow lane with close balconies
+Coloured hillside houses|Guanajuato colorful houses hill|Stacked cubes in pink, yellow, blue
+S Central plazas|cobbles|churches and theatre|trees
+Basilica of Guanajuato|Basilica de Nuestra Senora de Guanajuato|Yellow and red baroque church, dome and towers
+Juarez Theatre|Teatro Juarez Guanajuato|Columned stone front with bronze statues
+University of Guanajuato stairway|Universidad de Guanajuato building stairs|White crested building above a wide stair
+S Pipila climb|asphalt|retaining walls|city view
+El Pipila statue|Monumento al Pipila Guanajuato|Pink stone giant holding a torch, 28 m
+Papel picado banners|papel picado street Mexico|Strings of cut coloured paper overhead
+Mariachi band|mariachi band Mexico street|Figures in black suits, wide hats, guitars
+T 5.2|Hierve el Agua
+S Oaxaca town|cobbles|colonial facades|market
+Santo Domingo church|Templo de Santo Domingo de Guzman Oaxaca|Twin-towered stone baroque church
+Monte Alban pyramids|Monte Alban pyramid|Low stepped stone platforms
+Oaxaca painted house|Oaxaca colorful street houses|One-storey houses in strong colours
+S Agave hills|red dirt|agave rows|mountains
+Blue agave field|agave field Oaxaca|Spiky blue-green rosettes, 2 m
+Mezcal distillery oven|palenque mezcal Oaxaca horno|Earth pit, stone mill wheel, wooden barrels
+Organ pipe cactus|Pachycereus marginatus Mexico fence cactus|Straight green columns, 4 m
+S Petrified falls|gravel|pools on cliff edge|stone cascade
+Petrified waterfall|Hierve el Agua Oaxaca|White mineral curtain down the cliff, 30 m
+Cliff-edge pool|Hierve el Agua pool|Turquoise shallow pool at the drop
+Mexican burro|donkey Mexico|Grey donkey with packs, 1.2 m
+T 5.3|Copper Canyon
+S Creel pine plateau|dirt|pine forest|log houses
+Creel railway station|Creel Chihuahua station|Low station building by the track
+Balancing rock|Valle de los Monjes Creel rock formation|Tall knobbly stone pillars
+Mexican pine|Pinus durangensis forest Chihuahua|Tall pine with red-brown trunk
+S Railway rim|gravel|track and bridges|canyon
+El Chepe train|El Chepe train Copper Canyon|Diesel passenger train in green and red livery
+Chepe railway bridge|Chepe railway bridge Chihuahua|Steel and concrete viaduct over a gorge
+Divisadero lookout|Divisadero Barrancas del Cobre viewpoint|Railed platform above layered canyon
+S Canyon descent|rocky dirt|rock walls|river
+Copper Canyon walls|Barranca del Cobre canyon|Deep green and ochre ravines
+ZipRider cable car|Teleferico Barrancas del Cobre|Red cabin on a long cable
+Urique mission church|Mision de Satevo church|Lone brick mission with domed tower
+T 6.1|Amalfi Coast
+S Positano|asphalt|stacked houses|sea
+Positano houses|Positano houses cliff|Pastel cubic houses climbing a steep slope
+Santa Maria Assunta dome|Positano church dome majolica|Dome of yellow, green and blue tiles
+Vespa scooter|Vespa scooter Italy street|Rounded pastel scooter, 1.8 m
+S Cliff road|asphalt|limestone wall|stone parapet over sea
+Saracen watchtower|torre saracena Amalfi coast|Round or square stone tower, 15 m
+Lemon pergola|lemon grove Amalfi pergola|Chestnut-pole frames with yellow lemons
+Gozzo fishing boat|gozzo boat Amalfi|Small wooden boat, painted hull, 6 m
+S Amalfi piazza|cobbles|cathedral steps|harbour
+Amalfi Cathedral|Amalfi Cathedral facade|Striped stone front, gold mosaic, wide stair, tall bell tower
+Majolica bell tower|campanile Cattedrale di Amalfi|Square tower with green and yellow tiled top
+Ceramic shop stall|Amalfi coast ceramics shop|Painted plates and lemon jars outside a door
+T 6.2|Stelvio Pass
+S Larch valley|asphalt|larch forest|stream
+European larch|Larix decidua autumn|Light conifer, yellow in autumn, 25 m
+Alpine wooden barn|alpine barn South Tyrol wood|Dark timber barn on stone base
+Trafoi village church|Trafoi church Stelvio|White church with pointed spire
+S The hairpins|asphalt|stone walls|bare slopes
+Stelvio hairpins|Stelvio Pass hairpins|Stacked switchbacks with numbered bends
+Hairpin number sign|Stilfser Joch Kehre sign|Small sign with bend number
+Road cyclist|cyclist Stelvio climb|Rider in bright jersey on road bike
+S Summit|asphalt and snow|snow banks|hotels
+Summit hotels and stalls|Passo dello Stelvio summit buildings|Cluster of tall plain hotels and kiosks
+Ortler peak|Ortler mountain|Great snow pyramid
+Brown Swiss cow|brown cow alpine pasture bell|Grey-brown cow with bell
+T 6.3|Matera
+S Ravine approach|gravel|caves in cliffs|gorge
+Gravina suspension bridge|ponte tibetano Matera Gravina|Narrow steel cable footbridge
+Rock cave church|chiesa rupestre Matera|Doorway carved into tufa cliff
+Prickly pear cactus|Opuntia ficus-indica Italy|Flat green pads with orange fruit, 2 m
+S Sassi lanes|cobbles|stone houses|stairways
+Sassi houses|Sassi di Matera|Honey-coloured stone houses stacked on each other
+Santa Maria de Idris|Santa Maria de Idris Matera|Church inside a rock spur with iron cross
+Ape three-wheeler|Piaggio Ape Italy|Tiny three-wheeled truck, 2.6 m
+S Cathedral square|stone paving|palaces|lanterns
+Matera Cathedral|Cattedrale di Matera|Romanesque stone front, rose window, tall tower
+Stone fountain|Fontana Ferdinandea Matera|Carved stone basin and backdrop
+Iron street lantern|lantern Matera night street|Black wrought-iron wall lamp
+T 7.1|Reine, Lofoten
+S Cod harbour|wet asphalt|drying racks|boats
+Red rorbu cabin|rorbu Reine Lofoten|Red timber cabin on stilts over water, white frames
+Cod drying rack|stockfish drying rack Lofoten|A-shaped wooden frames hung with fish, 5 m
+Fishing boat|fishing boat Lofoten harbour|Small boat with wheelhouse, 12 m
+S Island bridges|asphalt|sea channels|granite peaks
+Fredvang bridge|Fredvang bridges Lofoten|Slender arched concrete bridge
+Reinebringen peaks|Reine Lofoten mountains|Jagged dark peaks straight from the sea
+White-tailed eagle|white-tailed eagle Norway flying|Brown bird, white tail, 2.4 m span
+S Aurora village|asphalt with snow|wooden church|northern lights
+Flakstad church|Flakstad Church Lofoten|Red wooden church with onion dome
+Lofoten lighthouse|Lofoten lighthouse red|Small red and white tower, 10 m
+Aurora borealis|aurora borealis Lofoten|Green light curtains in the night sky
+T 7.2|Atlantic Ocean Road
+S Fishing coast|asphalt|rocks and heather|calm sea
+Norwegian boathouse|naust boathouse Norway red|Red wooden shed with slipway
+Kvernes stave church|Kvernes stave church|Wooden church with red-brown walls
+Grey seal|grey seal on rocks Norway|Spotted grey seal, 2 m
+S Storseisundet Bridge|wet asphalt|open sea|spray
+Storseisundet Bridge|Storseisundet Bridge|Curving, steeply humped concrete bridge
+Storm waves|Atlantic Road storm waves Norway|White breakers over the roadside rocks
+Fishing walkway|Atlanterhavsveien fishing walkway|Steel grated path beside a bridge
+S Islet hopping|asphalt|skerries|low bridges
+Eldhusoya viewpoint path|Eldhusoya walkway Atlantic Road|Raised galvanised walkway circling an islet
+Sea navigation marker|sea mark cairn Norway coast|White and red beacon on a rock
+Herring gull|herring gull flying|White and grey bird, 1.4 m span
+T 7.3|Trollstigen
+S Valley floor|asphalt|green meadows|rock walls
+Turf-roof cabin|grass roof cabin Norway|Log hut with grass growing on roof
+Troll warning sign|Trollstigen troll sign|Red triangle road sign with a troll
+Norwegian goat|goats Norway mountain|White and grey goats, 80 cm
+S Waterfall hairpins|wet asphalt|cliff|stone guard blocks
+Stigfossen waterfall|Stigfossen waterfall Trollstigen|320 m white cascade crossing the road
+Stigfoss stone bridge|Trollstigen stone bridge|Natural stone arch bridge
+Stone guard blocks|Trollstigen road barrier stones|Row of rough granite blocks
+S Summit platform|gravel|snow patches|viewpoint
+Trollstigen viewing platform|Trollstigen viewpoint platform|Rust-steel cantilevered deck with glass
+Trollstigen visitor centre|Trollstigen visitor centre architecture|Angular concrete and steel building by pools
+Stone cairns|stone cairns Norway mountain|Stacked flat stones, 1 m
