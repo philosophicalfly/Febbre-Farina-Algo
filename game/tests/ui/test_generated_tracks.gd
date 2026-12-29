@@ -134,3 +134,21 @@ func test_the_builder_gets_the_machine_when_nobody_drives(t) -> void:
 	forge._pace(0.0)
 	t.ok(forge.duty == float(AlgoLib.jobs()), "and the builder at full speed, whatever the frame rate")
 	_end(game)
+
+
+func test_pruning_leaves_no_file_behind(t) -> void:
+	var game: Node = UIApi.game()
+	_begin(game)
+	var ids: Array = range(1, 4).map(func(n: int) -> String: return _fake(n, AlgoLib.STYLES[0]))
+	for id: String in ids:
+		for suffix: String in ["_shade.gz", ".view"]:
+			FileAccess.open(AlgoLib.path(id, suffix), FileAccess.WRITE).store_string("x")
+	AlgoLib.keep(ids[0], "Mine")
+	AlgoLib.mark_raced(ids[0])
+	AlgoLib.mark_raced(ids[1])
+	FileAccess.open(DIR + "/algo_9.view", FileAccess.WRITE).store_string("x") # left by an older version
+	AlgoLib.prune([])
+	var left := Array(DirAccess.get_files_at(DIR)).filter(func(file: String) -> bool: return file.begins_with(AlgoLib.PREFIX))
+	t.ok(left.all(func(file: String) -> bool: return AlgoLib._id_of(file) in [ids[0], ids[2]]), "nothing of a track that went")
+	t.ok(left.size() == 12, "the saved one and the one on offer are whole")
+	_end(game)

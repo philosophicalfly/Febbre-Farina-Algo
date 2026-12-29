@@ -148,7 +148,8 @@ static func vanish(id: String) -> bool:
 	return true
 
 
-## Deletes every track that is neither saved, nor on the shelf, nor among `also`.
+## Deletes every track that is neither saved, nor on the shelf, nor among `also`,
+## and what is left of tracks half gone or half built. Not while the generator runs.
 static func prune(also: Array) -> void:
 	if not DirAccess.dir_exists_absolute(dir):
 		return
@@ -166,8 +167,7 @@ static func prune(also: Array) -> void:
 		if not file.begins_with(PREFIX):
 			continue
 		var id := _id_of(file)
-		# (a track whose .json is not there yet is still being built)
-		if not kept.has(id) and FileAccess.file_exists(dir + "/" + id + ".json"):
+		if not kept.has(id):
 			DirAccess.remove_absolute(dir + "/" + file)
 			_cards.erase(id)
 
