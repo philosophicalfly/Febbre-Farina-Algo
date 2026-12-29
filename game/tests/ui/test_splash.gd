@@ -1,19 +1,37 @@
 extends RefCounted
-## The opening ends on the loading picture, and any button skips it.
+## The opening is short, no car is ever inside another, it ends on the loading picture, and any button skips it.
 
 const Splash := preload("res://scripts/ui/screens/splash.gd")
+const ModeArt := preload("res://scripts/ui/widgets/mode_art.gd")
 
 
-func test_every_layer_is_played(t) -> void:
-	var places: Dictionary = (load(Splash.DIR + "layers.json") as JSON).data
-	for part: String in places:
-		t.ok(part == "logo" or Splash.SCENERY.has(part) or Splash.GRID.has(part), "%s is played" % part)
-	var splash := Splash.new()
-	for rows: Dictionary in [Splash.SCENERY, Splash.GRID]:
-		for part: String in rows:
-			splash._time = Splash.LENGTH
-			t.ok(splash._arrive(rows[part]) == 1.0, "%s has arrived at the end" % part)
-	splash.free()
+func test_cars_never_touch(t) -> void:
+	var chase := Splash.Chase.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(chase)
+	for frame in int(Splash.LENGTH * 60.0) + 1:
+		chase.show_at(frame / 60.0)
+		var apart := true
+		for a in chase._cars.size():
+			for b in a:
+				apart = apart and Geometry2D.intersect_polygons(_footprint(chase._cars[a]), _footprint(chase._cars[b])).is_empty()
+		t.ok(apart, "the cars are clear of each other in frame %d" % frame)
+	chase.free()
+
+
+func _footprint(car: Car) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for corner: Vector2 in [Vector2(-0.88, -2.15), Vector2(0.88, -2.15), Vector2(0.88, 2.15), Vector2(-0.88, 2.15)]:
+		var at := car.transform * Vector3(corner.x, 0.0, corner.y)
+		out.append(Vector2(at.x, at.z))
+	return out
+
+
+func test_it_ends_at_rest(t) -> void:
+	t.ok(Splash.LENGTH <= 3.0, "it is short")
+	t.ok(Splash.Chase.REST_AT <= Splash.LENGTH - Splash.FADE, "the cars stand before it fades")
+	t.ok(Splash.Chase.blur(Splash.LENGTH) == 0.0, "the picture is sharp")
+	t.ok(Splash.shake(Splash.LENGTH) == Vector2.ZERO, "the shaking is over")
+	t.ok(absf(Splash.logo_size(Splash.LENGTH) - 1.0) < 0.001, "the logo is at its size")
 
 
 func test_a_button_skips_it(t) -> void:
@@ -28,3 +46,14 @@ func test_a_button_skips_it(t) -> void:
 	splash._input(key)
 	t.ok(ends[0] == 1, "a pressed key ends it")
 	splash.free()
+
+
+func test_card_pictures_rest_out_of_sight(t) -> void:
+	for timed: bool in [false, true]:
+		var art := ModeArt.new(timed)
+		art.size = Vector2(520.0, 280.0)
+		(Engine.get_main_loop() as SceneTree).root.add_child(art)
+		t.ok(art.is_processing(), "it moves while it is seen")
+		art.hide()
+		t.ok(not art.is_processing() and art._stage.render_target_update_mode == SubViewport.UPDATE_DISABLED, "hidden, it costs nothing")
+		art.free()

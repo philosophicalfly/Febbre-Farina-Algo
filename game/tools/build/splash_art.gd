@@ -1,17 +1,15 @@
 extends SceneTree
-## The title scene in layers: a sunset on the coast road, with the cars of the grid coming at you. Built from the
-## game's own cars and roadside models. Writes assets/ui/splash/<layer>.png, where each lies in layers.json, and
-## all of them together as assets/ui/splash.png (loading picture; scripts/ui/screens/splash.gd plays the layers).
-## Needs a window (headless has no pixels), then re-import:
+## What the opening and the loading picture are made of: a sunset on the coast road, built from the game's own cars
+## and roadside models. Writes assets/ui/splash/: sky.png (boot picture), backdrop.png (sky, sun, clouds and hills)
+## and coast.res (all that stands by the road), then assets/ui/splash.png (loading picture): the last moment of
+## scripts/ui/screens/splash_chase.gd with the logo on it.
+## Needs a window (headless has no pixels). Re-import and run it again when the backdrop has changed:
 ##   godot --path game -s res://tools/build/splash_art.gd
 
 const OUT := "res://assets/ui/splash/"
 const KIT := "res://tools/febbre/models/kit/%s.npz"
 const SIZE := Vector2i(2560, 1080) ## the widest screens; others see its middle
 const FINE := 2 ## drawn this much larger, then scaled down
-const FOV := 40.0
-const EYE := Vector3(0.0, 1.35, 0.0)
-const HORIZON := 0.52 ## of the height, from the top
 const SUN := Vector3(-0.55, 0.55, 0.62) ## towards the light on what faces us
 const SUN_LIGHT := Vector3(1.25, 0.86, 0.6)
 const SHADE := Vector3(0.62, 0.42, 0.6)
@@ -29,10 +27,9 @@ const GARDEN := [["stone_pine", -14.5, 24.0, 20.0, 0.85], ["cypress", -13.0, 37.
 const SHORE := [["coconut_palm", 12.5, 19.0, 150.0, 0.95], ["coconut_palm", 12.5, 36.0, 190.0, 0.9], ["coconut_palm", 12.5, 56.0, 130.0, 0.95], ["coconut_palm", 12.5, 80.0, 170.0, 0.9],
 		["coconut_palm", 12.5, 108.0, 150.0, 0.95], ["iron_lamps", 11.0, 27.0, 0.0, 1.0], ["iron_lamps", 11.0, 66.0, 0.0, 1.0]]
 const SAILS := [["yacht", 74.0, 150.0, 40.0, 1.5], ["white_sails", 58.0, 230.0, 20.0, 2.0], ["sea_rocks", 38.0, 190.0, 60.0, 1.3], ["white_sails", 118.0, 260.0, 0.0, 2.0]]
-## Layer -> [car id, paint, metres right, metres ahead, turned (degrees)], the rearmost first.
-const CARS := {
-	"car_3": ["lancia_kappa", 2, -1.7, 15.0, 6.0], "car_2": ["alfa_156", 2, 4.9, 13.2, -14.0],
-	"car_1": ["alfa_gtv", 4, -3.0, 9.4, 17.0], "hero": ["fiat_coupe", 2, 0.75, 5.9, -24.0]}
+
+var _splash: GDScript ## loaded once the autoloads are there, which they need
+var _chase: GDScript
 
 
 func _initialize() -> void:
@@ -40,42 +37,53 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	_splash = load("res://scripts/ui/screens/splash.gd")
+	_chase = load("res://scripts/ui/screens/splash_chase.gd")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
-	var layers := {}
-	for part: String in ["sky", "sun", "clouds", "hills"]:
-		layers[part] = await _painted(part)
-	layers["sea"] = await _seen(func(view: Node) -> void: _sea(view))
-	layers["land"] = await _seen(func(view: Node) -> void: _land(view))
-	for part: Array in [["village", VILLAGE], ["garden", GARDEN], ["shore", SHORE]]:
-		layers[part[0]] = await _seen(func(view: Node) -> void: _stand(view, part[1]))
-	for part: String in CARS:
-		layers[part] = await _seen(func(view: Node) -> void: _car(view, CARS[part]))
-	layers["logo"] = _logo()
-	var whole: Image = layers["sky"].duplicate()
-	var places := {}
-	for part: String in layers:
-		var img: Image = layers[part]
-		if part != "sky":
-			whole.blend_rect(img, Rect2i(Vector2i.ZERO, SIZE), Vector2i.ZERO)
-		var used := img.get_used_rect()
-		img.get_region(used).save_png(ProjectSettings.globalize_path(OUT + part + ".png"))
-		places[part] = [used.position.x, used.position.y]
-	var file := FileAccess.open(OUT + "layers.json", FileAccess.WRITE)
-	file.store_string(JSON.stringify(places, "\t", false) + "\n")
+	var whole := await _painted("sky")
+	_save(whole, OUT + "sky.png")
+	for part: String in ["sun", "clouds", "hills"]:
+		whole.blend_rect(await _painted(part), Rect2i(Vector2i.ZERO, SIZE), Vector2i.ZERO)
+	_save(whole, OUT + "backdrop.png")
+	_save_coast()
+
+	var chase: SubViewport = _chase.new()
+	chase.size = SIZE * FINE
+	root.add_child(chase)
+	chase.show_at(_splash.LENGTH)
+	whole = await _shot(chase)
+	var mark: Image = _splash.LOGO.get_image()
+	mark.convert(Image.FORMAT_RGBA8)
+	mark.resize(int(_splash.LOGO_AT.size.x), int(_splash.LOGO_AT.size.y), Image.INTERPOLATE_LANCZOS)
+	whole.blend_rect(mark, Rect2i(Vector2i.ZERO, mark.get_size()), Vector2i(_splash.LOGO_AT.position))
 	whole.convert(Image.FORMAT_RGB8)
-	whole.save_png(ProjectSettings.globalize_path("res://assets/ui/splash.png"))
-	print("SPLASH ", layers.keys())
+	_save(whole, "res://assets/ui/splash.png")
 	quit()
 
 
-func _logo() -> Image:
-	var mark := (load("res://assets/ui/logo.png") as Texture2D).get_image()
-	mark.convert(Image.FORMAT_RGBA8)
-	var wide := 900
-	mark.resize(wide, wide * mark.get_height() / mark.get_width(), Image.INTERPOLATE_LANCZOS)
-	var out := Image.create(SIZE.x, SIZE.y, false, Image.FORMAT_RGBA8)
-	out.blit_rect(mark, Rect2i(Vector2i.ZERO, mark.get_size()), Vector2i((SIZE.x - wide) / 2, 24))
-	return out
+func _save(img: Image, path: String) -> void:
+	img.save_png(ProjectSettings.globalize_path(path))
+
+
+## Everything beside the road as one mesh, a surface for each material.
+func _save_coast() -> void:
+	var parts := Node3D.new()
+	_sea(parts)
+	_land(parts)
+	for things: Array in [VILLAGE, GARDEN, SHORE]:
+		_stand(parts, things)
+	var surfaces := {} ## colour of the material -> what is drawn with it
+	for node: MeshInstance3D in parts.get_children():
+		var skin := (node.material_override if node.material_override != null else node.mesh.surface_get_material(0)) as StandardMaterial3D
+		if not surfaces.has(skin.albedo_color):
+			surfaces[skin.albedo_color] = SurfaceTool.new()
+			surfaces[skin.albedo_color].set_material(skin)
+		surfaces[skin.albedo_color].append_from(node.mesh, 0, node.transform)
+	var coast := ArrayMesh.new()
+	for st: SurfaceTool in surfaces.values():
+		st.commit(coast)
+	ResourceSaver.save(coast, OUT + "coast.res", ResourceSaver.FLAG_COMPRESS)
+	parts.free()
 
 
 # ------------------------------------------------------------------ painted on a flat sheet
@@ -122,7 +130,7 @@ void fragment() {
 		}
 	}
 	COLOR = c;
-}""" % [float(SIZE.x) / SIZE.y, HORIZON]
+}""" % [float(SIZE.x) / SIZE.y, _chase.HORIZON]
 	skin.set_shader_parameter("clouds", load("res://assets/textures/sky/clouds_few.png"))
 	skin.set_shader_parameter("range", load("res://assets/textures/sky/hills.png"))
 	skin.set_shader_parameter("part", ["sky", "sun", "clouds", "hills"].find(part))
@@ -131,7 +139,7 @@ void fragment() {
 	return await _shot(view)
 
 
-# ------------------------------------------------------------------ seen by the camera on the road
+# ------------------------------------------------------------------ the coast
 
 func _view() -> SubViewport:
 	var view := SubViewport.new()
@@ -142,32 +150,6 @@ func _view() -> SubViewport:
 	view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	root.add_child(view)
 	return view
-
-
-func _seen(fill: Callable) -> Image:
-	var view := _view()
-	var env := Environment.new()
-	env.background_mode = Environment.BG_CLEAR_COLOR
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("e8b6c4")
-	env.ambient_light_energy = 0.6
-	var we := WorldEnvironment.new()
-	we.environment = env
-	view.add_child(we)
-	var light := DirectionalLight3D.new()
-	light.light_color = Color("ffe0b8")
-	light.light_energy = 1.3
-	view.add_child(light)
-	light.look_at_from_position(SUN, Vector3.ZERO)
-	fill.call(view)
-	var cam := Camera3D.new()
-	cam.fov = FOV
-	cam.far = 1500.0
-	view.add_child(cam)
-	cam.position = EYE
-	cam.rotation.x = atan((HORIZON - 0.5) * 2.0 * tan(deg_to_rad(FOV * 0.5)))
-	cam.make_current()
-	return await _shot(view)
 
 
 func _shot(view: SubViewport) -> Image:
@@ -205,35 +187,6 @@ void fragment() {
 	return img
 
 
-func _car(view: Node, entry: Array) -> void:
-	var game: Node = root.get_node("Game")
-	var data: Dictionary = game.get_car(entry[0])
-	var car := (load(str(data["scene"])) as PackedScene).instantiate() as Car
-	car.process_mode = Node.PROCESS_MODE_DISABLED
-	car.freeze = true
-	view.add_child(car)
-	car.set_livery(data["paints"][entry[1]], game.TRIM)
-	CarLook.apply(car)
-	car.position = Vector3(entry[2], 0.0, -entry[3])
-	car.rotation_degrees.y = 180.0 + entry[4]
-	for k in 6: # a soft shadow, long towards us: the sun is behind
-		var oval := CylinderMesh.new()
-		oval.height = 0.002
-		oval.top_radius = 1.0
-		oval.bottom_radius = 1.0
-		oval.material = _flat(Color(0.0, 0.0, 0.0, 0.29)) # the picture keeps the square of this
-		var shadow := MeshInstance3D.new()
-		shadow.mesh = oval
-		shadow.scale = Vector3(1.28 - k * 0.07, 1.0, 2.7 - k * 0.11)
-		shadow.position = Vector3(0.0, 0.004 + k * 0.003, -0.25)
-		car.add_child(shadow)
-
-
-## How far the road has swung to the right this far ahead.
-func _bend(ahead: float) -> float:
-	return 0.0011 * ahead * ahead
-
-
 func _flat(colour: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -259,7 +212,7 @@ func _stand(view: Node, things: Array) -> void:
 		var col := _numbers(zip, "0.col")
 		zip.close()
 		var ahead: float = thing[2]
-		var place := Transform3D(Basis(Vector3.UP, deg_to_rad(thing[3])).scaled(Vector3.ONE * thing[4]), Vector3(float(thing[1]) + _bend(ahead), 0.0, -ahead))
+		var place := Transform3D(Basis(Vector3.UP, deg_to_rad(thing[3])).scaled(Vector3.ONE * thing[4]), Vector3(float(thing[1]) + _chase.bend(ahead), 0.0, -ahead))
 		var st := SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
 		for t in col.size() / 9:
@@ -302,7 +255,7 @@ func _strips(view: Node, list: Array, far: float) -> void:
 				colour = (strip[6] as Color).srgb_to_linear()
 			for p: Vector2 in [Vector2(strip[0], a), Vector2(strip[1], a), Vector2(strip[1], b), Vector2(strip[0], a), Vector2(strip[1], b), Vector2(strip[0], b)]:
 				st.set_color(_airy(colour, p.y))
-				st.add_vertex(Vector3(p.x + _bend(p.y), strip[3], -p.y))
+				st.add_vertex(Vector3(p.x + _chase.bend(p.y), strip[3], -p.y))
 	var node := MeshInstance3D.new()
 	node.mesh = st.commit()
 	node.material_override = _flat(Color.WHITE)

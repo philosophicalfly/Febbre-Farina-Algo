@@ -505,10 +505,13 @@ What costs most: per-car work each tick (roadside junk is looked up in buckets) 
 (the rev counter caches its face: redrawn whole, two of them cost split Medium the 60). Re-measure
 after changes.
 
-Title scene: `tools/build/splash_art.gd` (needs a window) paints a sunset coast from the game's own cars and roadside
-models, one picture per layer (`assets/ui/splash/`) and all together (`assets/ui/splash.png`, shown still while loading).
-`scripts/ui/screens/splash.gd` plays the layers once at launch (about 4 s, any button skips; tests and `--join` go without);
-the engine's boot picture is its first frame, the bare sky. Run the tool again when one of its cars changes.
+Opening: `scripts/ui/screens/splash.gd`, once at launch (3 s, any button skips; tests and `--join` go without). It plays
+`splash_chase.gd`, a small 3D scene of its own with the game's cars on a sunset coast road: four shots, the last of which
+comes to rest as the title picture, where the logo lands. `tools/build/splash_art.gd` (needs a window) builds the coast
+(`assets/ui/splash/coast.res`), its sky, the engine's boot picture (the bare sky) and, from the last moment of the opening,
+the loading picture (`assets/ui/splash.png`). Run the tool again when one of its cars or the last shot changes.
+The Race and Time Trial cards of Quick Play (`scripts/ui/widgets/mode_art.gd`) run live on the same coast
+(`widgets/coast_stage.gd`): the opening's pack, and one car with a stopwatch.
 Then `python3 tools/febbre/build_art.py [gameplay.png]` writes the logo and
 `/userdata/roms/ports/images/febbre-farina-{cover,logo,screenshot}.png`.
 Change the gamelist through EmulationStation, not by editing while it runs:

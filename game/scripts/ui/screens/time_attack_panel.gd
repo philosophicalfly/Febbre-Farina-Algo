@@ -13,6 +13,7 @@ const UIMotion := preload("res://scripts/ui/ui_motion.gd")
 const UIApi := preload("res://scripts/ui/ui_api.gd")
 const TrackCard := preload("res://scripts/ui/widgets/track_card.gd")
 const PlayerCards := preload("res://scripts/ui/widgets/player_cards.gd")
+const ModeArt := preload("res://scripts/ui/widgets/mode_art.gd")
 const TrackBackdrop := preload("res://scripts/ui/widgets/track_backdrop.gd")
 const Segmented := preload("res://scripts/ui/widgets/segmented.gd")
 const InkButton := preload("res://scripts/ui/widgets/ink_button.gd")
@@ -22,8 +23,8 @@ const ROW_FADE := preload("res://shaders/ui/row_fade.gdshader")
 
 const MODES := ["race", "time_trial"]
 const CHOICES := [
-	["RACE", "Fifteen rivals, last on the grid", preload("res://assets/ui/modes/race.png")],
-	["TIME TRIAL", "Three sectors against the clock", preload("res://assets/ui/modes/time_trial.png")],
+	["RACE", "Fifteen rivals, last on the grid"],
+	["TIME TRIAL", "Three sectors against the clock"],
 ]
 const TABS := ["Generated Tracks", "World Tour", "Saved Tracks"]
 const GENERATED := 0
@@ -131,13 +132,9 @@ func _show_kind() -> void:
 	for i in CHOICES.size():
 		var card := TrackCard.button(Rect2(370 + i * 620, PlayerCards.TOP, 560, PlayerCards.HIGH), _page)
 		_cards.append(card)
-		var art := TextureRect.new()
-		art.texture = CHOICES[i][2]
-		art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		art.position = Vector2(20, 30)
-		art.size = Vector2(520, 300)
-		art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var art := ModeArt.new(MODES[i] == "time_trial")
+		art.position = Vector2(20, 40)
+		art.size = Vector2(520, 280)
 		card.add_child(art)
 		TrackCard.label(str(CHOICES[i][0]), UITheme.TITLE, UITheme.INK, Rect2(0, 346, 560, 60), card, UITheme.FONT_TITLE, true)
 		TrackCard.label(str(CHOICES[i][1]), UITheme.BODY, Color(UITheme.INK, 0.65), Rect2(0, 420, 560, 40), card, UITheme.FONT_UI, true)
