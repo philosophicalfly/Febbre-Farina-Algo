@@ -12,7 +12,8 @@ docker compose logs --no-log-prefix --since 1m server 2>/dev/null | grep '"stats
 echo; echo "races in the last day: $(docker compose logs --no-log-prefix --since 24h server 2>/dev/null | grep -c '"event":"finish"')"
 echo "trouble in the last day:"
 docker compose logs --no-log-prefix --since 24h server tracks 2>/dev/null | grep -E 'ERROR|hangs|failed' | sort | uniq -c | sort -rn | head -10
-echo; df -h / | tail -1
+echo; journalctl -qu febbre-traffic -n 20 -o cat 2>/dev/null | grep "this month" | tail -1
+df -h / | tail -1
 echo "load: $(cut -d' ' -f1-3 /proc/loadavg) on $(nproc) cores"
 VPS
 echo | openssl s_client -connect "$DOMAIN:443" -servername "$DOMAIN" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | sed 's/^notAfter=/certificate good until /' \
