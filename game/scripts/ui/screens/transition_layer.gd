@@ -50,7 +50,7 @@ func _ready() -> void:
 
 
 ## Paint the screen over with ink. Emits (and returns) `covered` when fully opaque.
-func cover(duration: float = 0.45) -> Signal:
+func cover(duration: float = 0.6) -> Signal:
 	UIMotion.kill(_tween)
 	visible = true
 	busy = true
@@ -67,7 +67,7 @@ func cover(duration: float = 0.45) -> Signal:
 
 
 ## Lift the ink off. Emits (and returns) `revealed` when fully transparent.
-func reveal(duration: float = 0.45) -> Signal:
+func reveal(duration: float = 0.6) -> Signal:
 	UIMotion.kill(_tween)
 	visible = true
 	busy = true

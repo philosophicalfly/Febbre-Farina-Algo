@@ -328,7 +328,7 @@ func show_bubbles(bubbles: Bubbles) -> void:
 ## with their own place; their gauges go.
 func finish(i: int, place: int, time: float) -> void:
 	_cameras[i].set_process(false)
-	_bands[i].play(place, Game.format_time(time), str(Game.get_map(str(_world.get("route_id"))).get("name", "")))
+	_bands[i].play(str(Game.get_setting(Game.car_key(i))), place, Game.format_time(time), str(Game.get_map(str(_world.get("route_id"))).get("name", "")))
 	if i < _full.size():
 		_full[i].hide_hud()
 	if i < _maps.size():

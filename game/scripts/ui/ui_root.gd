@@ -203,7 +203,7 @@ func _on_race_finished(result: Dictionary) -> void:
 	if race and game.players > 1:
 		celebration.play_sweep() # each view has its player's own band (SplitView.finish)
 	else:
-		celebration.play(place, time, over, bool(result.get("is_record", false)))
+		celebration.play(str(game.current_car()["id"]), place, time, over, bool(result.get("is_record", false)))
 	var run := _run_id
 	await get_tree().create_timer(Celebration.COVER_AT, true, false, true).timeout
 	if run == _run_id and int(game.state) == UIApi.state("FINISHED"):

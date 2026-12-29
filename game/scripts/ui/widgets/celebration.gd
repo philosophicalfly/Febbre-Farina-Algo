@@ -1,13 +1,21 @@
 extends Control
-## Over the finish line, while the car runs off to the horizon: a red band drops in with the
-## trophy on it, and the place and time slam in beside it. At COVER_AT the screen
-## is swept shut (the camera changes behind it) and opens again on the cinematic.
+## Over the finish line, while the car runs off to the horizon: the player's car, seen from
+## above, shoots up the screen and lays a stripe of track. The trophy lands on it, and the place and
+## time slam in beside it. At COVER_AT three cars have pulled the screen shut (the camera changes
+## behind it), and it opens again on the cinematic.
 
 const UITheme := preload("res://scripts/ui/ui_theme.gd")
+const UIApi := preload("res://scripts/ui/ui_api.gd")
 const Trophy := preload("res://scripts/ui/widgets/trophy.gd")
 const COVER_AT := 3.8 ## s
-const SWEEP := 0.35 ## s to shut, and again to open
+const SWEEP := 0.55 ## s to shut, and again to open
 const ALL_IN := 2.0 ## s after which the band and its words are in place
+const RUN := 0.5 ## s the car takes up the stripe
+const LANES := 3
+const DARK_RED := Color("8e0c12")
+const SHAPES := "res://assets/ui/cars/shapes/%s_%s.png" ## silhouettes: tools/febbre/car_shapes_blender.py
+const TOP_ASPECT := 2.2 / 4.8
+const SIDE_ASPECT := 1.6 / 4.8
 
 signal done
 
@@ -19,6 +27,8 @@ var _time := ""
 var _over := ""
 var _record := false
 var _banded := true
+var _car: Texture2D ## the player's, from above
+var _racers: Array[Texture2D] = [] ## the sweep's, from the side
 
 
 func _init() -> void:
@@ -28,21 +38,32 @@ func _init() -> void:
 	set_process(false)
 
 
-func play(place: int, time: String, over: String, record := false) -> void:
+func play(car: String, place: int, time: String, over: String, record := false) -> void:
+	_car = load(SHAPES % [car, "top"])
 	_record = record
 	_place = place
 	_time = time
 	_over = over.to_upper()
 	_banded = true
-	_t = 0.0
-	visible = true
-	set_process(true)
+	_start()
 
 
 ## Only the sweep: the players' own bands are in their views.
 func play_sweep() -> void:
-	play(0, "", "")
 	_banded = false
+	_start()
+
+
+func _start() -> void:
+	if sweeps:
+		var cars: Array = UIApi.game().CARS.duplicate()
+		cars.shuffle()
+		_racers.clear()
+		for i in LANES:
+			_racers.append(load(SHAPES % [cars[i]["id"], "side"]))
+	_t = 0.0
+	visible = true
+	set_process(true)
 
 
 func stop() -> void:
@@ -80,16 +101,10 @@ func _draw() -> void:
 	var h := size.y
 	if _banded and (_t < COVER_AT or not sweeps):
 		draw_rect(Rect2(Vector2.ZERO, size), Color(0.02, 0.02, 0.05, 0.42 * clampf(_t / 0.4, 0.0, 1.0)))
-		# the band, leaning like the HUD cards, drops from the top
-		var drop := _back(_t / 0.55)
 		var x := w * 0.22
 		var band := 250.0 * s
 		var lean := h * 0.2
-		var y := -h * (1.0 - drop)
-		for part: Array in [[-band * 0.62, 36.0 * s, Color("8e0c12")], [-band * 0.44, band, UITheme.RED], [band * 0.66, 18.0 * s, UITheme.GOLD]]:
-			var left: float = x + part[0]
-			draw_colored_polygon(PackedVector2Array([Vector2(left + lean, y), Vector2(left + lean + part[1], y),
-					Vector2(left + part[1], y + h), Vector2(left, y + h)]), part[2])
+		_stripe(x, band, lean, s)
 		# (no place: a time trial, where the cup is for a record)
 		var prize := _place if _place > 0 and _place <= 3 else (1 if _record else 0)
 		var cup := _back((_t - 0.35) / 0.45)
@@ -105,16 +120,62 @@ func _draw() -> void:
 		if _place > 0:
 			var cry := "WINNER!" if _place == 1 else ("ON THE PODIUM!" if _place <= 3 else "FINISHED")
 			_line(cry, Vector2(w * 0.43, h * 0.46), 52.0 * s, UITheme.RED if _place > 3 else Color.WHITE, 1.4)
-	# the sweep: three slanted bars shut the picture and go on their way
-	var k := (_t - (COVER_AT - SWEEP)) / SWEEP
-	if sweeps and k > 0.0:
-		var span := w + h * 0.4
-		for i in 3:
-			var from := -span * (1.0 - clampf(k * 1.3 - i * 0.12, 0.0, 1.0)) if k < 1.0 else span * clampf((k - 1.0) * 1.3 - i * 0.12, 0.0, 1.0)
-			var y0 := h / 3.0 * i
-			var y1 := h / 3.0 * (i + 1) + 1.0
-			draw_colored_polygon(PackedVector2Array([Vector2(from - h * 0.4 + h * 0.4 * (1.0 - y0 / h), y0), Vector2(from + span, y0),
-					Vector2(from + span, y1), Vector2(from - h * 0.4 + h * 0.4 * (1.0 - y1 / h), y1)]), [UITheme.RED, Color("101115"), UITheme.RED][i])
+	if sweeps and _t > COVER_AT - SWEEP:
+		_sweep((_t - COVER_AT) / SWEEP + 1.0, s)
+
+
+## The stripe: a piece of black track with red edges, laid by the player's car, which shoots up it
+## and off the top and leaves its tyre marks. `x` is its middle at the bottom of the screen.
+func _stripe(x: float, band: float, lean: float, s: float) -> void:
+	var h := size.y
+	var long := 480.0 * s # the car
+	var car_y := lerpf(h + long, -long, clampf(_t / RUN, 0.0, 1.0))
+	var at := func(across: float, y: float) -> Vector2: return Vector2(x + across * band + lean * (1.0 - y / h), y)
+	var top := clampf(car_y + long * 0.5, 0.0, h) # the track's shoulders, behind the car
+	var tip := clampf(car_y - long * 0.6, 0.0, h)
+	if tip >= h:
+		return
+	draw_colored_polygon(PackedVector2Array([at.call(-0.62, h), at.call(-0.62, top), at.call(-0.36, tip), at.call(0.47, tip),
+			at.call(0.73, top), at.call(0.73, h)]), UITheme.NIGHT)
+	for edge: float in [-0.56, 0.67]:
+		draw_line(at.call(edge, h), at.call(edge, top), UITheme.RED, 8.0 * s)
+	var treads := PackedVector2Array()
+	var y := h
+	while y > top:
+		for wheel: float in [-0.24, 0.35]:
+			treads.append_array([at.call(wheel - 0.05, y), at.call(wheel, y - 9.0 * s), at.call(wheel, y - 9.0 * s), at.call(wheel + 0.05, y)])
+		y -= 20.0 * s
+	if not treads.is_empty():
+		draw_multiline(treads, DARK_RED, 8.0 * s)
+	if _t < RUN:
+		draw_set_transform(at.call(0.055, car_y), atan2(lean, h))
+		draw_texture_rect(_car, Rect2(Vector2(-0.5 * TOP_ASPECT, -0.5) * long, Vector2(TOP_ASPECT, 1.0) * long), false, UITheme.RED)
+		draw_set_transform(Vector2.ZERO)
+
+
+## Three lanes of black, each pulled over the picture by a car, that then go on their way.
+## `k` 0..1 shuts, 1..2 opens.
+func _sweep(k: float, s: float) -> void:
+	var h := size.y / LANES
+	var lean := h * UITheme.LEAN
+	var car := Vector2(760.0, 760.0 * SIDE_ASPECT) * s
+	var way := size.x + car.x + lean * 2.0
+	for i in LANES:
+		var late: float = [0.12, 0.0, 0.24][i]
+		var front := way * maxf(k * 1.3 - late, 0.0)
+		var back := way * maxf((k - 1.0) * 1.3 - late, 0.0)
+		var y := h * i
+		if front <= 0.0 or back >= way:
+			continue
+		draw_colored_polygon(PackedVector2Array([Vector2(back, y), Vector2(front, y), Vector2(front - lean, y + h + 1.0),
+				Vector2(back - lean, y + h + 1.0)]), UITheme.NIGHT)
+		if i > 0:
+			draw_line(Vector2(back, y), Vector2(front, y), UITheme.RED, 6.0 * s)
+		var corner := Vector2(front - lean - car.x, y + (h - car.y) * 0.5)
+		draw_texture_rect(_racers[i], Rect2(corner, car), false, UITheme.RED)
+		for streak: Vector2 in [Vector2(0.38, 520.0), Vector2(0.56, 860.0), Vector2(0.74, 400.0)]: # height on the car, length
+			var tail := corner + Vector2(-30.0 * s, car.y * streak.x)
+			draw_line(tail, Vector2(maxf(tail.x - streak.y * s, back), tail.y), UITheme.RED, 5.0 * s)
 
 
 ## A line of the title face that slides in from the right after `delay`.

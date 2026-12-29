@@ -397,8 +397,8 @@ Volume also eases with revs: 100 % at 0 rpm to 85 % at 8000 (`REV_QUIET`, not a 
 - All volume sliders default to **100 %**. Mix trims are `BUS_TRIM_DB` in `sound.gd`.
 
 ## 8. Screen, camera, controls
-- Every menu has its title top right and its Back button top left (owner's wish). The screen wipe is
-  one plain leaning panel with a red edge (`ink_wipe.gdshader`); the toothed blades were too heavy.
+- Every menu has its title top right and its Back button top left (owner's wish). Screen
+  transitions: see below.
 - One-player HUD: track name top left with the NOS bottles under it (more grow to the right),
   **speed top centre** (same top margin as the cards), timer top right with the position card
   under it, map bottom left, rev counter bottom right.
@@ -437,8 +437,13 @@ Menu pages fade out with tweens: anything faded on leave must be reset in `enter
 on the second visit (this happened to the track cards).
 
 ### Transitions
-- The wipe (`shaders/ui/ink_wipe.gdshader`) and the "GO!" burst (`ink_splash.gdshader`) are **red
-  and spiked** (owner's wish: never yellow).
+- All are minimalist, **red on black** (owner's wish: never yellow).
+- The wipe (`shaders/ui/ink_wipe.gdshader`) is a racetrack seen from above, with new bends each time.
+- The finish (`ui/widgets/celebration.gd`): the player's car shoots up the screen and lays the stripe the
+  trophy lands on. Then three garage cars pull three black lanes over the picture. It must be fully black at
+  `COVER_AT`, when the camera changes.
+- The silhouettes (`assets/ui/cars/shapes`) come from `tools/febbre/car_shapes_blender.py`. Run it again after a
+  car's model changes, and for a new car.
 - Speed lines show in every preset, Low included, one player and two.
 
 ## 9. Flow and modes

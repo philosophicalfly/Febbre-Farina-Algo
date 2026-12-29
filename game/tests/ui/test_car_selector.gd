@@ -2,9 +2,16 @@ extends RefCounted
 ## The car carousel: one row per engine, up / down between rows, left / right round a row.
 
 const CarSelector := preload("res://scripts/ui/widgets/car_selector.gd")
+const Celebration := preload("res://scripts/ui/widgets/celebration.gd")
 
 const CARS := [{"id": "a", "engine": "i5"}, {"id": "b", "engine": "v6"}, {"id": "c", "engine": "i5"},
 		{"id": "d", "engine": "v6"}, {"id": "e", "engine": "v6"}]
+
+
+func test_every_car_has_its_silhouettes(t: SceneTree) -> void:
+	for car: Dictionary in t.root.get_node(^"Game").CARS:
+		for view: String in ["side", "top"]:
+			t.ok(ResourceLoader.exists(Celebration.SHAPES % [car["id"], view]), "%s has no %s silhouette" % [car["id"], view])
 
 
 func test_rows(t: SceneTree) -> void:
