@@ -11,5 +11,3 @@
 # Summer Engine local-only state (SummerGit, caches, locks)
 .summer/local/
 __pycache__/
-/server_address.txt
-/server.crt
