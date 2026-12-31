@@ -17,7 +17,7 @@ const title = "Febbre Farina: arcade racing game with split screen for four";
 export const metadata: Metadata = {
   ...pageMeta({
     title,
-    description: "A loud nineties-style arcade racer coming early 2027 to desktop and mobile. Ten cars to start with, 21 countries, endless tracks and online races.",
+    description: "A loud nineties-style arcade racer coming early 2027 to desktop, Android and iOS. Ten cars to start with, 21 countries, endless tracks and online races.",
     path: "/",
   }),
   title: { absolute: title },
@@ -32,7 +32,7 @@ export default function Home() {
           "@type": ["VideoGame", "SoftwareApplication"],
           name: SITE_NAME, url: absolute("/"), description: TAGLINE, image: absolute("/share/default.jpg"),
           genre: ["Racing game", "Arcade game"], applicationCategory: "GameApplication",
-          operatingSystem: "Windows, macOS, Linux", gamePlatform: ["Windows", "macOS", "Linux"],
+          operatingSystem: "Windows, macOS, Linux, Android, iOS", gamePlatform: ["Windows", "macOS", "Linux", "Android", "iOS"],
           playMode: ["SinglePlayer", "MultiPlayer"], numberOfPlayers: { "@type": "QuantitativeValue", minValue: 1, maxValue: 4 },
           inLanguage: "en", screenshot: absolute("/media/shots/italy.webp"),
           ...(RELEASED && { downloadUrl: DOWNLOAD_URL }),
@@ -49,7 +49,7 @@ export default function Home() {
         <HeroPicture />
         <div className="wrap hero-text">
           <h1><img src="/logo.webp" alt="Febbre Farina" width={1022} height={425} fetchPriority="high" /></h1>
-          <p>An arcade racer for desktop and mobile. Ten cars to start with, more to unlock.</p>
+          <p>An arcade racer for desktop, Android and iOS. Ten cars to start with, more to unlock.</p>
           <div className="buttons">
             <MainAction big />
             <Button href="#film" big>Watch the film</Button>

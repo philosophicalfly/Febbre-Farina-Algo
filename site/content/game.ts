@@ -26,7 +26,7 @@ export const FAQ = [
   },
   {
     q: "When does it come out, and on what?",
-    a: "Early 2027 is the plan, for desktop and mobile. Desktop means Windows, macOS and Linux, including Batocera boxes. It was made for a small PC with an Intel HD 620, an ordinary office graphics chip, so it does not ask for much.",
+    a: "Early 2027 is the plan, for Windows, macOS, Linux, Android and iOS, and for Batocera boxes too. It was made for a small PC with an Intel HD 620, an ordinary office graphics chip, so it does not ask for much.",
   },
   {
     q: "Are the tracks made by AI?",

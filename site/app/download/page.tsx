@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMeta({
   title: RELEASED ? "Download" : CTA,
   description: RELEASED
     ? "Download Febbre Farina for Windows, macOS and Linux, and start your first race."
-    : "Febbre Farina comes to desktop and mobile in early 2027: ten cars to start with, 21 countries, endless tracks and online championships.",
+    : "Febbre Farina comes to desktop, Android and iOS in early 2027: ten cars to start with, 21 countries, endless tracks and online championships.",
   path: "/download/",
   image: "/share/riviera.jpg",
 });
@@ -65,7 +65,7 @@ export default function Download() {
     <>
       <Breadcrumbs trail={[["Download", "/download/"]]} />
       <PageHead title={RELEASED ? "Download" : CTA} cover="riviera">
-        {RELEASED ? "Windows, macOS and Linux. Under 300 MB, music included." : "Planned for desktop and mobile. This is what you will be racing."}
+        {RELEASED ? "Windows, macOS and Linux. Under 300 MB, music included." : "For Windows, macOS, Linux, Android and iOS. This is what you will be racing."}
       </PageHead>
       {!RELEASED && (
         <section className="band band-night">
@@ -105,7 +105,7 @@ export default function Download() {
           )}
           <h2>What you need</h2>
           <dl className="facts">
-            <div><dt>System</dt><dd>Windows, macOS or 64-bit Linux, Batocera included. Phones and tablets: details closer to the release</dd></div>
+            <div><dt>System</dt><dd>Windows, macOS or 64-bit Linux, Batocera included. Android and iOS: details closer to the release</dd></div>
             <div><dt>Graphics</dt><dd>Tuned on an Intel HD 620, the kind of chip found in an office laptop</dd></div>
             <div><dt>Disk</dt><dd>Under 300 MB to download on desktop</dd></div>
             <div><dt>Controls</dt><dd>Keyboard or gamepad. Two can share the keyboard; for three or four players add gamepads</dd></div>
