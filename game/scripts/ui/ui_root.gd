@@ -136,7 +136,10 @@ func _on_state_changed(new_state: int, _old_state: int) -> void:
 			results.hide_result(true)
 			race_intro.reset()
 			pause_menu.close()
-			title.enter()
+			var held := get_viewport().gui_get_focus_owner()
+			title.enter() # its hub takes the focus
+			if online.visible and held != null:
+				held.grab_focus()
 		"LOADING":
 			title.leave()
 			pause_menu.close()

@@ -17,7 +17,6 @@ services:
       FF_TLS_CERT: /tls/server.crt
       FF_TLS_KEY: /tls/server.key
       SHARDS: "${SHARDS:-}"
-      FF_REGION: "${REGION:-B}"
       FF_LAPS: "${LAPS:-2}"
       FF_MAX_RACING: "${MAX_RACING:-5}"
       FF_POOL: /srv/tracks

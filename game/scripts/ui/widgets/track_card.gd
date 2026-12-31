@@ -20,13 +20,18 @@ static func _round_top(card: Button) -> void:
 		(card.get_theme_stylebox(state) as StyleBoxFlat).corner_radius_top_right = ROUND
 
 
-## The picture of a track from above; null when it has none.
-static func picture(id: String) -> Texture2D:
+## The file with the picture of a track from above; "" when it has none.
+static func picture_file(id: String) -> String:
 	var file := AlgoLib.path(id, "_top.png")
+	return file if ResourceLoader.exists(file) or FileAccess.file_exists(file) else ""
+
+
+static func picture(id: String) -> Texture2D:
+	var file := picture_file(id)
+	if file == "":
+		return null
 	if ResourceLoader.exists(file): # a World Tour track: in a player's build only the imported picture is there
 		return load(file)
-	if not FileAccess.file_exists(file):
-		return null
 	var img := Image.load_from_file(ProjectSettings.globalize_path(file))
 	return ImageTexture.create_from_image(img) if img != null else null
 
@@ -72,6 +77,13 @@ static func label(text: String, px: int, color: Color, rect: Rect2, parent: Cont
 	return l
 
 
+## The font size, `px` at most, at which a name in the title font is no wider than `wide`.
+static func fitted(text: String, px: int, wide: float) -> int:
+	while px > UITheme.CAPTION and UITheme.FONT_TITLE.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > wide:
+		px -= 1
+	return px
+
+
 static func make(m: Dictionary, at: Vector2, parent: Control) -> Button:
 	var id := str(m["id"])
 	var card := button(Rect2(at, SIZE), parent)
@@ -110,11 +122,10 @@ static func make(m: Dictionary, at: Vector2, parent: Control) -> Button:
 		holder.add_child(route)
 	else:
 		route.free()
-	var laps: int = UIApi.game().laps_of(id)
+	km = m.get("metres", km * 1000.0) / 1000.0 # an online track may not be here yet: the server tells
+	var laps: int = m["laps"] if m.has("metres") else UIApi.game().laps_of(id)
 	var name_text := str(m.get("name", "")).to_upper()
-	var px := 30
-	while px > 16 and UITheme.FONT_TITLE.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > SIZE.x - 36.0:
-		px -= 1
+	var px := fitted(name_text, 30, SIZE.x - 36.0)
 	label(name_text, px, UITheme.INK, Rect2(18, 220, SIZE.x - 30, 44), card)
 	label("%d LAP%s  ·  %.1f KM" % [laps, "" if laps == 1 else "S", km * laps], UITheme.BODY, UITheme.RED,
 			Rect2(18, 263, SIZE.x - 30, 30), card, UITheme.FONT_UI)

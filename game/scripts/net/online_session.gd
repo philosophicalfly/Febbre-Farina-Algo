@@ -8,6 +8,8 @@ signal countdown(value: int) ## 3, 2, 1, then 0: GO
 signal results_in(rows: Array)
 signal race_over ## back to the lobby
 signal closed(why: String) ## the connection is gone
+signal refused(why: String) ## the server said no to what we asked in the room
+signal pictured(id: String) ## the picture of this track is here
 
 const P := preload("res://scripts/net/protocol.gd")
 const NetClient := preload("res://scripts/net/net_client.gd")
@@ -23,11 +25,13 @@ const MESSAGES := {P.Err.VERSION: "UPDATE THE GAME TO PLAY ONLINE", P.Err.BAD_CO
 		P.Err.NOT_ENOUGH: "WAITING FOR ONE MORE DRIVER", P.Err.SERVER_FULL: "THE SERVER IS FULL. TRY AGAIN IN A MINUTE",
 		P.Err.RATE_LIMITED: "TOO MANY TRIES. WAIT A MINUTE", P.Err.NO_TRACK: "NO TRACK TO RACE",
 		P.Err.BAD_MESSAGE: "THE SERVER REFUSED THAT", P.Err.BUSY: "ALL RACE PLACES ARE TAKEN. TRY AGAIN IN A MINUTE",
-		P.Err.CLOSING: "THE SERVER IS BEING UPDATED. TRY AGAIN IN A FEW MINUTES", P.Err.IDLE: "THE ROOM WAS CLOSED: NOTHING HAPPENED FOR TOO LONG"}
+		P.Err.CLOSING: "THE SERVER IS BEING UPDATED. TRY AGAIN IN A FEW MINUTES", P.Err.IDLE: "THE ROOM WAS CLOSED: NOTHING HAPPENED FOR TOO LONG",
+		P.Err.TRACK_GONE: "THAT TRACK HAS JUST LEFT THE SERVER. PICK ANOTHER"}
 const UNREACHABLE := "CANNOT REACH THE SERVER"
 const REJOIN_TRIES := 8
 const REJOIN_GAP := 1.5 ## seconds between them
 const REACH_TIME := 8.0 ## seconds to look up, connect and be welcomed
+const TELL_GAP := 250 ## ms between two SET messages: the server takes five a second
 const QUIET_MAX := 5.0 ## seconds without a word from the server: the link is dead, whatever ENet thinks
 
 var server := ServerAddress.public() ## "host", "host:port" or "dtls://host"
@@ -51,8 +55,12 @@ var _waiting_grid: Dictionary = {} ## it came while the track was still loading
 var _name := ""
 var _entry: Array = [] ## the lobby message that gets us in: [type, body]
 var _seat: Dictionary = {} ## {"code", "token"} once we have one
-var _car := 0 ## as the server has them
-var _colour := 0
+var tracks: Array = [] ## the rows of the last TRACKS: what may be raced, and what this room has chosen
+var _mine := {"car": 0, "colour": 0, "max": P.MAX_PLAYERS, "flags": 0, "state": P.Seat.CHOOSING, "loaded": 0} ## our SET message
+var _untold := false ## the server does not have it yet
+var _told_at := 0
+var _pictures: Array = [] ## the rows whose picture is still to come, the first one on its way
+var _track_url := ""
 var _tries := 0
 var _attempt := 0 ## counts connections: what a timer of an earlier one says no longer matters
 var _newest: Dictionary = {} ## the last snapshot that came this frame: older ones say nothing more
@@ -69,6 +77,22 @@ func room() -> Dictionary:
 
 func hosting() -> bool:
 	return not room().is_empty() and room()["host_id"] == client.player_id
+
+
+## Our own row of the room; {} outside one.
+func me() -> Dictionary:
+	for m: Dictionary in room().get("members", []):
+		if m["id"] == client.player_id:
+			return m
+	return {}
+
+
+## The row of a track the server has told us about; {} when it is unknown.
+func track_row(id: String) -> Dictionary:
+	for row: Dictionary in tracks:
+		if row["id"] == id:
+			return row
+	return {}
 
 
 ## Connects and then creates or joins: `message` is [type, body].
@@ -92,6 +116,7 @@ func _connect(message: Array, shard := 0) -> void:
 	client.lost.connect(_on_lost)
 	client.moved.connect(_on_moved)
 	client.track_named.connect(_on_track)
+	client.tracks_listed.connect(_on_tracks)
 	client.gridded.connect(_on_grid)
 	client.going.connect(_on_go)
 	client.snapshot.connect(func(msg: Dictionary, size: int) -> void:
@@ -105,7 +130,7 @@ func _connect(message: Array, shard := 0) -> void:
 	status = "RECONNECTING" if _tries > 0 else "CONNECTING"
 	if message[0] in [P.Msg.JOIN, P.Msg.REJOIN]:
 		var code := str(message[1]["code"]).strip_edges()
-		shard = code[1].to_int() if code.length() > 1 else 0
+		shard = code.left(1).to_int()
 	client.connect_to(server, shard)
 	_later(REACH_TIME, func() -> void:
 		if client != null and client.player_id == 0:
@@ -156,16 +181,48 @@ func cut() -> void:
 	client.lost.emit()
 
 
+## The host starts the race, or over its results takes everybody back to the waiting room.
 func start() -> void:
 	if client != null:
 		client.send(P.Msg.START)
 
 
-## Changes our car or colour, or (host) the room's size and bots.
-func set_up(car: int, colour: int, max_players: int, flags: int) -> void:
-	if client == null:
-		return
-	client.send(P.Msg.SET, {"car": car, "colour": colour, "max": max_players, "flags": flags})
+## Changes some of what the room knows of us ("car", "colour", "state"), or as its host "max" and "flags".
+func tell(changes: Dictionary) -> void:
+	_mine.merge(changes, true)
+	_untold = true
+
+
+## The host's choice of the next race: a championship, or one race on `track` ("": a surprise).
+func pick(cup: bool, track := "") -> void:
+	if client != null:
+		client.send(P.Msg.PICK, {"cup": int(cup), "track": track})
+
+
+## Brings the pictures of these tracks, the first one first. Each is announced by `pictured`.
+func want_pictures(ids: Array) -> void:
+	var busy := not _pictures.is_empty()
+	var rest := _pictures.slice(1)
+	_pictures.resize(mini(_pictures.size(), 1))
+	for row: Dictionary in ids.map(track_row) + rest:
+		if not row.is_empty() and not row in _pictures:
+			_pictures.append(row)
+	if not busy and not _pictures.is_empty():
+		_next_picture()
+
+
+func _next_picture() -> void:
+	var row: Dictionary = _pictures[0]
+	var fetch := TrackFetch.new()
+	add_child(fetch)
+	fetch.done.connect(func(ok: bool) -> void:
+		fetch.queue_free()
+		if ok:
+			pictured.emit(row["id"])
+		_pictures.pop_front()
+		if not _pictures.is_empty():
+			_next_picture())
+	fetch.fetch.call_deferred(row.merged({"url": _track_url}), TrackFetch.PICTURE)
 
 
 func leave() -> void:
@@ -198,6 +255,7 @@ func _forget() -> void:
 	_end_race()
 	_seat = {}
 	_tries = 0
+	_untold = false
 	_waiting_grid = {}
 	_stop_fetch()
 
@@ -215,22 +273,21 @@ func _on_error(code: int, final: bool) -> void:
 	var why: String = MESSAGES.get(code, "SOMETHING WENT WRONG")
 	if code == P.Err.BAD_CODE and _entry[0] == P.Msg.REJOIN:
 		# our seat is no longer held: go back in as somebody new
-		_entry = [P.Msg.JOIN, {"code": _seat["code"], "car": _car, "colour": _colour}]
+		_entry = [P.Msg.JOIN, {"code": _seat["code"], "car": _mine["car"], "colour": _mine["colour"]}]
 		_seat = {}
 		client.send(_entry[0], _entry[1])
 	elif final or room().is_empty():
 		_drop("THE ROOM IS GONE" if code == P.Err.BAD_CODE and _tries > 0 else why)
 	else:
-		status = why
-		changed.emit()
+		refused.emit(why)
 
 
 func _on_room(info: Dictionary) -> void:
 	_seat = {"code": info["code"], "token": info["token"]}
-	for m: Dictionary in info["members"]:
-		if m["id"] == client.player_id:
-			_car = m["car"]
-			_colour = m["colour"]
+	if not _untold:
+		_mine.merge({"max": info["max"], "flags": info["flags"]}, true)
+		for key: String in ["car", "colour", "state"]:
+			_mine[key] = me()[key]
 	if _tries > 0 or status == "CONNECTING":
 		_tries = 0
 		status = ""
@@ -241,7 +298,14 @@ func _on_room(info: Dictionary) -> void:
 	changed.emit()
 
 
+func _on_tracks(url: String, rows: Array) -> void:
+	_track_url = url
+	tracks = rows
+	changed.emit()
+
+
 func _on_track(msg: Dictionary) -> void:
+	_mine["state"] = mini(_mine["state"], P.Seat.WAITING) # for another race one is asked again
 	_waiting_grid = {}
 	if msg["id"] == track_id and track_data != null:
 		_say_ready()
@@ -267,9 +331,11 @@ func _stop_fetch() -> void:
 
 
 func _loading(share: float) -> void:
-	var text := "LOADING THE TRACK   %d %%" % (int(share * 20.0) * 5)
+	var percent := int(share * 20.0) * 5
+	var text := "LOADING THE TRACK   %d %%" % percent
 	if text != status:
 		status = text
+		tell({"loaded": percent})
 		changed.emit()
 
 
@@ -288,6 +354,7 @@ func _on_fetched(ok: bool) -> void:
 
 
 func _say_ready() -> void:
+	tell({"loaded": 100 if track_data != null else 0})
 	client.send(P.Msg.TRACK_READY, {"id": track_id, "ok": 1 if track_data != null else 0})
 
 
@@ -354,6 +421,10 @@ func _process(_delta: float) -> void:
 	if client == null:
 		return
 	client.update()
+	if _untold and not room().is_empty() and Time.get_ticks_msec() - _told_at >= TELL_GAP:
+		_untold = false
+		_told_at = Time.get_ticks_msec()
+		client.send(P.Msg.SET, _mine)
 	if race != null and not _newest.is_empty():
 		race.snapshot(_newest, _bytes)
 	_newest = {}

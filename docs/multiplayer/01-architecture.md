@@ -12,10 +12,10 @@
 | Web | static files: track files and the join page | Caddy on the box, which also gets the certificate |
 
 There is **no database and no separate matchmaking service**. A room lives in one shard's memory; its code
-says which region and shard it is on. This keeps it cheap, and it grows by adding shards and boxes.
+says which shard it is on. This keeps it cheap, and it grows by adding shards.
 
 ```
-                         region "br" (one Lightsail box)
+                         one Lightsail box
  client ──UDP 7400+n──►  shard 0 │ shard 1        (headless Godot)
     │                          ▲ reads the pool
     │                      /srv/tracks  ◄── generator (python)
@@ -24,10 +24,9 @@ says which region and shard it is on. This keeps it cheap, and it grows by addin
 
 ## Room codes
 
-6 characters. Character 1 = region (`B` Brazil, `N` North America, `E` Europe, `L` local test),
-character 2 = shard digit, then 4 random characters from `ABCDEFGHJKMNPQRSTVWXYZ23456789`
-(no 0/O, 1/I/L, U). The client maps the region to a hostname from a small table and connects to
-port `7400 + shard`.
+Six digits, shown as `482 915`: easy to read out, and to type with a pad. The first is the shard, the other five
+are drawn. The client connects to port `7400 + shard`. Each shard has 100,000 codes, and an address may try 10 wrong
+ones a minute.
 
 ## Folder layout (inside the worktree)
 
@@ -35,8 +34,8 @@ port `7400 + shard`.
 game/scripts/sim/   car_state.gd input_frame.gd car_sim.gd race_sim.gd track_data.gd car_specs.gd
 game/scripts/net/   transport.gd enet_transport.gd protocol.gd codec.gd clock_sync.gd
                     prediction.gd net_client.gd track_fetch.gd net_stats.gd
-game/scripts/ui/screens/  online_screen.gd lobby_screen.gd
-game/server/        server_main.gd lobby_server.gd room.gd room_codes.gd config.gd
+game/scripts/ui/screens/  online_screen.gd online/ (one file for each step)
+game/server/        server_main.gd lobby_server.gd room.gd room_codes.gd cup.gd tracks.gd config.gd
 game/tests/         run_tests.gd sim/ net/ netbot.gd golden/
 net-lab/            setup-vps.sh deploy.sh status.sh build_game.py, prod/ (images), lab/ (tests)
 docs/multiplayer/   this plan
@@ -55,15 +54,17 @@ Host                     Shard                         Guest
  │◄──WELCOME──────────────│
  │─CREATE(max, name, car)►│ makes a code
  │◄──ROOM(code, roster)───│
- │        (host sends the link to a friend)
+ │        (host gives the code to a friend)
  │                        │◄──────HELLO, JOIN(code, name, car)────
  │◄──ROOM(roster)─────────│────────ROOM(roster)──────────────────►
 ```
 
 **Race**
 ```
-Host ─START──► shard: needs at least 2 humans; takes a track from the pool
-shard ─TRACK(id, sha256, size)─► all; each client downloads it if not cached ─TRACK_READY─►
+shard ─TRACKS(what is on offer)─► all
+Host ─PICK(a track, a surprise, or a championship)──► shard ─TRACK(id, sha256, size)─► all;
+      each client downloads it if not cached ─TRACK_READY─►
+Host ─START──► shard: needs at least 2 humans
 shard ─GRID(slots, seed, start_tick)─► all
 clients sync clocks and count down;  INPUT ►  ◄ SNAPSHOT at 30 Hz
 shard ─RESULTS─► all; the room returns to the lobby with the next track announced

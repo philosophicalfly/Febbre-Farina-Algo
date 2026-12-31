@@ -8,9 +8,9 @@
 </style>
 <h1>ROOM CODE</h1>
 <div id="code"></div>
-<p>In the game: ONLINE, JOIN WITH A CODE, type it.</p>
+<p>In the game: Online, Join room, type it.</p>
 <script>
   // only a well-formed code is ever shown
-  const code = (location.pathname.split("/j/")[1] || "").toUpperCase().match(/^[A-Z][0-9][23456789A-Z]{4}$/);
-  document.getElementById("code").textContent = code ? code[0] : "??????";
+  const code = (location.pathname.split("/j/")[1] || "").match(/^([0-9]{3})([0-9]{3})$/);
+  document.getElementById("code").textContent = code ? code[1] + " " + code[2] : "??? ???";
 </script>

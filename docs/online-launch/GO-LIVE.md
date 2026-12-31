@@ -90,13 +90,14 @@ Unpack the .zip first, then start the game. The builds are not signed by a paid 
 
 To race:
 
-1. One player chooses **Online**, then **Create room**. *Drivers* sets the size (up to 16); *Bots fill the grid* adds computer drivers.
-2. That player presses **Copy the code** and sends it, for example `B0K7QX`, by WhatsApp or Discord. There is also a page for each room that shows
-   its code in large letters: `https://play.example.com/j/B0K7QX`.
-3. The others choose **Online**, **Join with a code**, and type it.
-4. With at least two players in the room, the host presses **Start the race**. Every race has another track, and
-   everybody gets it from the server by themselves.
-5. After the results all are back in the same room for the next one. Who comes late watches, and drives in the next race.
+1. One player chooses **Online**, then **Create room**, then a single race or a championship of five, the track, and the car.
+2. In the waiting room that player presses **Copy code** and sends it, for example `482 915`, by WhatsApp or Discord. There is
+   also a page for each room that shows its code in large letters: `https://play.febbrefarina.com/j/482915`.
+3. The others choose **Online**, **Join room**, and type or paste it. The game goes on by itself at the sixth digit.
+4. With at least two players in the room, the host presses **Start race**. **Room options** sets the seats (up to 16) and
+   the bots. Everybody gets the track from the server by themselves.
+5. After the results all stay in the same room. The host chooses what comes next: another track, the same one again, or a new
+   championship. Who comes late watches, and drives in the next race.
 
 There is no list of public rooms: only people with the code get in. A room closes a minute after the last player has left.
 

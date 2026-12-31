@@ -95,7 +95,7 @@ func _process(_delta: float) -> bool:
 					sent += 1
 					link.say(P.Msg.PING, {"client_ms": i})
 					link.say(P.Msg.INPUT, {"tick": sent, "frames": PackedInt32Array([1, 2, 3])})
-					link.say(P.Msg.SET, {"car": i % P.CARS, "colour": 0, "max": 8, "flags": 0})
+					link.say(P.Msg.SET, {"car": i % P.CARS, "colour": 0, "max": 8, "flags": 0, "state": 1, "loaded": 0})
 		"steal":
 			for link in links:
 				if link.up:

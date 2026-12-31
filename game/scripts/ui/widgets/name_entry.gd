@@ -22,6 +22,7 @@ var _fresh := true ## the suggested name: the first letter typed replaces it
 var _grid: Array = [] ## rows of buttons
 var _done := false
 var title := "NAME THIS TRACK"
+var most := AlgoLib.NAME_MAX ## letters
 
 
 func _ready() -> void:
@@ -44,7 +45,7 @@ func _fit() -> void:
 
 
 func open(suggested: String) -> void:
-	_text = suggested.left(AlgoLib.NAME_MAX)
+	_text = suggested.left(most)
 	_label(title, UITheme.PAGE, UITheme.INK, Rect2(0, 100, 1920, 90))
 	var rule := ColorRect.new()
 	rule.color = UITheme.RED
@@ -132,7 +133,7 @@ func _type(c: String) -> void:
 	if _fresh:
 		_text = ""
 		_fresh = false
-	if _text.length() < AlgoLib.NAME_MAX:
+	if _text.length() < most:
 		_text += c
 	_show_text()
 
@@ -167,7 +168,7 @@ func _input(event: InputEvent) -> void:
 		elif key.keycode == KEY_BACKSPACE:
 			_delete()
 		elif key.keycode == KEY_V and key.is_command_or_control_pressed():
-			for c in DisplayServer.clipboard_get().strip_edges().to_upper().left(AlgoLib.NAME_MAX):
+			for c in DisplayServer.clipboard_get().strip_edges().to_upper().left(most):
 				if ROWS.any(func(row: String) -> bool: return c in row) or c == " ":
 					_type(c)
 		elif key.unicode >= 32 and key.unicode < 127:

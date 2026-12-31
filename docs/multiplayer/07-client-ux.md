@@ -1,54 +1,49 @@
 # 07. Game screens
 
-> The design as it was planned. In the game one file, `ui/screens/online_screen.gd`, holds the menu, lobby, results and
-> leave prompt; the lobby has COPY CODE, live pings and a download percentage, and a link that breaks reconnects by itself.
-
-**Goal:** everything works with a pad, in the game's existing look (`ui_theme.gd`, `ink_button.gd`,
-`hub_item.gd`), with no soft or cute touches.
+**Goal:** online feels like the rest of the game: a full screen for each decision, for friends with a code. Everything works
+with a pad only, with the keyboard only and with the mouse only.
 
 ## Flow
 
 ```
-Title ─ ONLINE ─┬─ CREATE ROOM ─ max players, bot fill, car, colour ─ LOBBY
-                └─ JOIN ─ type the code ─ car, colour ─ LOBBY
-LOBBY: big code and link · roster with ping · START (host) · LEAVE
-  └─ START ─ loading (download bar) ─ grid ─ countdown ─ race ─ results ─ LOBBY
+Online ── first time: YOUR NAME
+  ├─ CREATE ROOM ─► SINGLE RACE or CHAMPIONSHIP ─► TRACK ─► CAR ─► WAITING ROOM ─► race ─► RESULTS ─┐
+  │                                                                    ▲                            │
+  │                                                                    └── WHAT NEXT? (host) ◄──────┘
+  └─ JOIN ROOM ─► six digits ─► CAR ─► WAITING ROOM
 ```
 
-| Screen | File | Notes |
+`ui/screens/online_screen.gd` shows one step at a time and carries out what it asks for. The steps are in
+`ui/screens/online/`, each built on `step.gd`. None of them talks to the network: they read `net/online_session.gd`.
+
+| Step | File | What it does |
 |---|---|---|
-| Online menu | `ui/screens/online_screen.gd` | name (first visit), region (auto by ping), create or join |
-| Code entry | same, grid like `widgets/name_entry.gd` | only the 30 code characters; also accepts keyboard and paste |
-| Lobby | `ui/screens/lobby_screen.gd` | code at 96 px; "copy link"; host-only controls greyed for guests |
-| Car pick | reuse the existing car screen | as split-screen does |
-| HUD | `hud.gd` | ping and a warning icon, top corner; name tags reuse `_name_tag` |
-| Results | `results_screen.gd` | rows from `RESULTS`; "next race" countdown instead of Restart |
-| Pause | `pause_menu.gd` | online: "race goes on", resume or leave; no restart |
+| Home | `home.gd` | create or join, and the name |
+| Code | `join.gd` | six boxes and a number pad; keys and paste too; joins at the sixth digit |
+| Race type | `race_type.gd` | one race, or five with points |
+| Track | `track_pick.gd` | the server's tracks as cards, the one in focus large; or a surprise |
+| Championship | `cup_pick.gd` | the five tracks dealt; deal again |
+| Car | `garage_panel.gd` | the game's own garage |
+| Waiting room | `lobby.gd` | the code and Copy code, a card for each seat (`widgets/seat_card.gd`), the next race, the points |
+| Room options | `options.gd` | seats, bots |
+| Results | `results.gd` | the order, and the points in a championship; the host goes on when they like |
+| Podium | `widgets/podium.gd` | after the fifth race |
+| What next? | `next.gd` | the host, in the same room: next race, choose track, rematch, or a new championship |
 
-`title_screen.gd` gets an ONLINE hub item. `Game` gets `MODE_ONLINE` and `request_online(...)`;
-`main.gd` gets `_start_online_race(grid)`, built from the pieces of `_spawn_car` and `_spawn_race`
-(cars from the roster, each with an `ArcadeDriver` in "remote" mode that only displays `RaceSim` state).
+## Rules
 
-## Join links
+- One decision and one red button a screen. Back goes one step back.
+- The room is open from the moment it is created; its code is on every step, so friends can join meanwhile.
+- The host never has to wait for "ready": it only tells who is.
+- The focus survives an update from the server. A guest who comes in does not move it.
+- Nothing is lost by accident: leaving friends, or ending a championship that has begun, asks first.
+- A failure says what happened, next to where it happened.
 
-`https://join.example.com/j/CODE`: a static page that shows the code in large letters, offers
-`febbrefarina://join/CODE`, and later the Steam link. The game accepts `--join CODE` on the command line.
-On Batocera there is no URL handler, so there the code is typed.
+## Join page and command line
 
-## Messages shown to players
+`https://play.febbrefarina.com/j/482915` shows the code in large letters. The game accepts `--join 482915`.
 
-| Cause | Text |
-|---|---|
-| version mismatch | "Update the game to play online" |
-| bad code | "No room with that code" |
-| room full | "That room is full" |
-| server unreachable | "Cannot reach the server" with Retry |
-| host start with one player | "Waiting for one more driver" |
-| track download failed | "Could not load the track. Watching this race" |
+## Tests
 
-## Names
-1 to 16 characters from the name-entry set plus spaces; the server strips anything else. Steam names
-replace this later. No free-text chat in this round.
-
-**Done when:** testing/05 steps 1 to 6 work with a pad only. **Risk:** `main.gd` and `title_screen.gd`
-are under active change by another session; merge first.
+`tests/online_steps.gd` walks through every step in the real game with a pad's buttons, or with `--keyboard` the keys;
+`--shots DIR` saves a picture of each.

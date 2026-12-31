@@ -77,8 +77,8 @@ class Rig:
 func test_create_and_join(t) -> void:
 	var r := Rig.new()
 	var code := r.host(1)
-	t.ok(Codes.clean(code) == code and code.begins_with("L0"), "code shape: %s" % code)
-	r.join(2, code.to_lower())
+	t.ok(code.length() == 6 and code.is_valid_int() and code[0] == "0", "six digits, the shard first: %s" % code)
+	r.join(2, " %s-%s " % [code.left(3), code.right(3)])
 	t.ok(r.room(1)["members"].size() == 2 and r.room(2)["members"].size() == 2, "both see two members")
 	t.ok(r.room(2)["host_id"] == r.room(1)["host_id"], "one host")
 	t.ok(r.room(1)["token"] != r.room(2)["token"], "tokens are private")
@@ -91,7 +91,7 @@ func test_full_and_bad_code(t) -> void:
 	r.join(2, code)
 	r.join(3, code)
 	t.ok(r.error(3) == P.Err.ROOM_FULL, "third into a room of two")
-	r.join(4, "L0ZZZZ")
+	r.join(4, "099999")
 	t.ok(r.error(4) == P.Err.BAD_CODE, "unknown code")
 
 
@@ -155,9 +155,9 @@ func test_host_leaves_and_max(t) -> void:
 	var code := r.host(1, 4)
 	r.join(2, code)
 	r.join(3, code)
-	r.say(2, P.Msg.SET, {"car": 2, "colour": 2, "max": 2, "flags": 1})
+	r.say(2, P.Msg.SET, {"car": 2, "colour": 2, "max": 2, "flags": 1, "state": 1, "loaded": 0})
 	t.ok(r.room(2)["max"] == 4, "a guest cannot change the maximum")
-	r.say(1, P.Msg.SET, {"car": 2, "colour": 2, "max": 2, "flags": 1})
+	r.say(1, P.Msg.SET, {"car": 2, "colour": 2, "max": 2, "flags": 1, "state": 1, "loaded": 0})
 	t.ok(r.room(2)["max"] == 3, "maximum never below those present")
 	r.say(1, P.Msg.LEAVE)
 	t.ok(r.room(2)["members"].size() == 2 and r.room(2)["host_id"] == r.room(2)["members"][0]["id"], "next one is host")
@@ -191,7 +191,7 @@ func test_limits(t) -> void:
 	r.host(1)
 	r.enter(2)
 	for i in 12:
-		r.say(2, P.Msg.JOIN, {"code": "L0ZZZZ", "car": 0, "colour": 0})
+		r.say(2, P.Msg.JOIN, {"code": "099999", "car": 0, "colour": 0})
 	t.ok(r.error(2) == P.Err.RATE_LIMITED, "guessing codes is stopped")
 	for i in 30:
 		r.lobby.received(2, PackedByteArray([99, 1, 2]))
@@ -223,3 +223,139 @@ func test_server_full(t) -> void:
 	r.enter(5)
 	r.say(5, P.Msg.CREATE, {"max": 2, "car": 0, "colour": 0, "flags": 0})
 	t.ok(r.error(5) == P.Err.SERVER_FULL, "no third room")
+
+
+func test_codes(t) -> void:
+	var crypto := Crypto.new()
+	var taken := {}
+	for i in 500:
+		taken[Codes.make(7, taken, crypto)] = true
+	t.ok(taken.size() == 500 and taken.keys().all(func(c: String) -> bool: return Codes.clean(c) == c and c[0] == "7"), "500 codes of shard 7")
+	for junk: String in ["", "12345", "1234567", "12A456", "+12345", "１２３４５６"]:
+		t.ok(Codes.clean(junk) == "", "'%s' is no code" % junk)
+
+
+# ---------------------------------------------------------------- the choice of the race
+
+func test_tracks_are_listed(t) -> void:
+	var r := Rig.new()
+	r.host(1)
+	var rows: Array = r.last(1, P.Msg.TRACKS)["rows"]
+	t.ok(rows.size() == 5 and rows.all(func(row: Dictionary) -> bool: return row["offered"] == 1 and row["name"] != "" and row["metres"] > 500), "five tracks with name and length")
+
+
+func test_host_picks_the_track(t) -> void:
+	var r := Rig.new()
+	r.enter(1)
+	r.say(1, P.Msg.CREATE, {"max": 4, "car": 0, "colour": 0, "flags": P.FLAG_PICKING})
+	t.ok(r.last(1, P.Msg.TRACK).is_empty() and r.room(1)["track"] == "", "no track while the host is choosing")
+	r.join(2, r.room(1)["code"])
+	r.say(2, P.Msg.SET, {"car": 1, "colour": 1, "max": 4, "flags": 0, "state": P.Seat.READY, "loaded": 40})
+	t.ok(r.room(1)["members"][1]["state"] == P.Seat.READY and r.room(1)["members"][1]["loaded"] == 40, "a guest is ready")
+	r.say(2, P.Msg.PICK, {"cup": 0, "track": "wt_it_1"})
+	t.ok(r.error(2) == P.Err.NOT_HOST and r.room(2)["track"] == "", "a guest picks nothing")
+	r.say(1, P.Msg.PICK, {"cup": 0, "track": "wt_it_1"})
+	t.ok(r.last(2, P.Msg.TRACK)["id"] == "wt_it_1" and r.room(2)["track"] == "wt_it_1", "all are told the track")
+	t.ok(r.room(1)["members"][1]["state"] == P.Seat.WAITING and r.room(1)["members"][1]["loaded"] == 0, "and are asked again whether they are ready")
+	r.say(1, P.Msg.PICK, {"cup": 0, "track": "wt_xx_9"})
+	t.ok(r.error(1) == P.Err.TRACK_GONE and r.room(1)["track"] == "wt_it_1", "a track that is gone changes nothing")
+	r.say(1, P.Msg.PICK, {"cup": 0, "track": ""})
+	t.ok(r.room(1)["track"] != "", "a surprise")
+	r.say(1, P.Msg.START)
+	var was: String = r.room(1)["track"]
+	r.say(1, P.Msg.PICK, {"cup": 0, "track": "wt_br_1" if was != "wt_br_1" else "wt_it_1"})
+	t.ok(r.room(1)["track"] == was and r.lobby.rejected == 0, "too late once it has started")
+
+
+## The race of the room ends now, in the order of the grid.
+func _end_race(r: Rig, code: String, tick: int) -> void:
+	r.lobby.now += 60.0
+	r.loaded(1)
+	r.loaded(2)
+	r.lobby.race_tick(tick)
+	var race: RefCounted = r.lobby.rooms[code].race
+	race.results = range(race.drivers.size()).map(func(i: int) -> Dictionary: return {"slot": i, "time_ms": i, "best_ms": 1, "laps": 1, "flags": 1})
+	race.over = true
+	r.lobby.race_tick(tick + 1)
+	r.pump()
+
+
+func test_championship(t) -> void:
+	var r := Rig.new()
+	var code := r.host(1)
+	r.join(2, code)
+	r.say(1, P.Msg.SET, {"car": 0, "colour": 0, "max": 6, "flags": P.FLAG_BOT_FILL, "state": 1, "loaded": 0})
+	r.say(1, P.Msg.PICK, {"cup": 1, "track": ""})
+	var five: Array = r.room(2)["cup"].map(func(c: Dictionary) -> String: return c["id"])
+	t.ok(five.size() == 5 and five.all(func(id: String) -> bool: return five.count(id) == 1), "five different tracks")
+	t.ok(r.room(2)["table"].size() == 6 and r.room(2)["table"].all(func(row: Dictionary) -> bool: return row["points"] == 0), "six in the table")
+	var names := {}
+	var sum := {}
+	for k in 5:
+		t.ok(r.room(1)["track"] == five[k] and r.room(1)["round"] == k, "race %d is on its track" % (k + 1))
+		r.say(1, P.Msg.START)
+		_end_race(r, code, 10 + k * 100000)
+		var rows: Array = r.last(1, P.Msg.GRID)["rows"]
+		for i in rows.size():
+			names[rows[i]["name"]] = true
+			sum[rows[i]["name"]] = sum.get(rows[i]["name"], 0) + [25, 18, 15, 12, 9, 7][i]
+		t.ok(r.room(2)["table"].all(func(row: Dictionary) -> bool: return row["points"] == sum[row["name"]]), "points after race %d" % (k + 1))
+		if k == 4:
+			t.ok(r.room(2)["round"] == 5 and r.room(2)["cup"].size() == 5, "the last table is still told")
+		r.lobby.race_tick(10 + k * 100000 + 20 * 90)
+		r.pump()
+	t.ok(names.size() == 6, "the same six in every race")
+	t.ok(r.room(1)["phase"] == P.Phase.LOBBY and r.room(1)["cup"].is_empty() and r.room(1)["track"] != "", "after it, a single race again")
+
+
+func test_championship_comings_and_goings(t) -> void:
+	var r := Rig.new()
+	var code := r.host(1)
+	r.join(2, code)
+	r.say(1, P.Msg.PICK, {"cup": 1, "track": ""})
+	r.say(1, P.Msg.START)
+	_end_race(r, code, 10)
+	r.lobby.race_tick(20 * 90)
+	r.join(3, code)
+	var points := func(name: String) -> int:
+		for row: Dictionary in r.room(3)["table"]:
+			if row["name"] == name:
+				return row["points"]
+		return -1
+	t.ok(points.call("P3") == 0 and points.call("P1") + points.call("P2") == 43, "a late one starts from 0")
+	var had: int = points.call("P2")
+	var token: int = r.room(2)["token"]
+	r.drop(2)
+	r.enter(4)
+	r.say(4, P.Msg.REJOIN, {"code": code, "token": token})
+	t.ok(points.call("P2") == had, "one who comes back keeps the points")
+	r.say(1, P.Msg.LEAVE)
+	t.ok(points.call("P1") == -1 and r.room(3)["cup"].size() == 5 and r.room(3)["round"] == 1, "it goes on without its host")
+	r.say(4, P.Msg.START)
+	t.ok(r.room(3)["phase"] == P.Phase.LOADING and r.last(3, P.Msg.TRACK)["id"] == r.room(3)["cup"][1]["id"], "who is replaced")
+
+
+func test_on_and_on(t) -> void:
+	var r := Rig.new()
+	var code := r.host(1)
+	r.join(2, code)
+	var tracks: Array = []
+	for k in 8:
+		tracks.append(r.room(1)["track"])
+		r.say(1, P.Msg.START)
+		_end_race(r, code, 10 + k * 100000)
+		r.say(2, P.Msg.START)
+		t.ok(r.room(1)["phase"] == P.Phase.RESULTS, "a guest cannot hurry the others")
+		r.say(1, P.Msg.START)
+		t.ok(r.room(2)["phase"] == P.Phase.LOBBY and r.room(2)["members"].size() == 2, "the host goes on to the next, race %d" % (k + 1))
+	t.ok(range(1, 5).all(func(k: int) -> bool: return not tracks[k] in tracks.slice(0, k)), "five races, five tracks")
+	r.say(1, P.Msg.PICK, {"cup": 0, "track": tracks[-1]})
+	t.ok(r.room(2)["track"] == tracks[-1], "the same track once more")
+	for k in 2:
+		r.say(1, P.Msg.PICK, {"cup": 1, "track": ""})
+		t.ok(r.room(2)["cup"].size() == 5 and r.room(2)["round"] == 0, "championship %d" % (k + 1))
+		for race in 5:
+			r.say(1, P.Msg.START)
+			_end_race(r, code, 1000000 * (k + 1) + race * 100000)
+			r.say(1, P.Msg.START)
+		t.ok(r.room(2)["cup"].is_empty() and r.lobby.rejected == 0, "run to its end")

@@ -69,7 +69,7 @@ func _process(delta: float) -> bool:
 		1:
 			if t > 0.8:
 				_shot("1-menu")
-				_ok(main.ui.online.page == "menu", "online menu opens")
+				_ok(main.ui.online.page == "home", "online opens")
 				if not _has("--watch"):
 					online.open("TESTER", [3, {"max": 4, "car": 0, "colour": 0, "flags": 0}])
 				_next()
@@ -87,7 +87,7 @@ func _process(delta: float) -> bool:
 				_next()
 		3:
 			if online.room().get("members", []).size() >= 2 and t > 1.0:
-				_ok(main.ui.online.page == "lobby", "lobby shows the netbot")
+				_ok(main.ui.online.page == "car", "in the room, choosing a car")
 				_shot("2-lobby")
 				online.start()
 				_next()
@@ -138,9 +138,9 @@ func _process(delta: float) -> bool:
 				_shot("4-results")
 				_next()
 		7:
-			if game.state == game.State.MENU and main.ui.online.page == "lobby" and t > 3.0:
-				_ok(main._online_drivers.is_empty() and not online.racing, "back in the lobby, cars cleared")
-				_shot("5-lobby-again")
+			if game.state == game.State.MENU and main.ui.online.page in ["lobby", "next"] and t > 3.0:
+				_ok(main._online_drivers.is_empty() and not online.racing, "back in the room, cars cleared")
+				_shot("5-after")
 				online.leave()
 				_next()
 		8:

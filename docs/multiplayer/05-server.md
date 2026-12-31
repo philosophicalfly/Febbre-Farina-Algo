@@ -4,7 +4,7 @@
 
 ## Process
 
-`godot --headless --path server_project -s res://server/server_main.gd -- --port 7400 --shard 0 --region B --pool /srv/tracks`
+`godot --headless --path server_project -s res://server/server_main.gd -- --port 7400 --shard 0 --pool /srv/tracks`
 
 `server_main.gd` (a `SceneTree` script) takes its tick from the clock: service ENet until empty, step every
 racing room, send due snapshots, flush. It loops 500 times a second with a race on, 120 with players about, 20 alone. Lobbies do work only on messages. Configuration comes from
@@ -15,7 +15,7 @@ command-line flags or environment variables (`config.gd`).
 ```
 LOBBY ──START (host, ≥2 humans)──► LOADING ──all ready or 120 s──► COUNTDOWN ──go_tick──► RACING
   ▲                                   │ (players not ready become spectators)              │
-  └───────────── RESULTS (15 s) ◄────────────────────────────────────────────────────────┘
+  └── RESULTS (15 s, or until the host goes on) ◄────────────────────────────────────────────────────────┘
 ```
 
 | Rule | Value |
@@ -24,6 +24,8 @@ LOBBY ──START (host, ≥2 humans)──► LOADING ──all ready or 120 s�
 | minimum to start | 2 connected humans |
 | bot fill | off by default; fills to the maximum |
 | race end | all humans finished, or 30 s after the first finisher; rest ranked by projected time (today's `_close`) |
+| next race | the host picks a track, takes the one drawn (one the room has not raced), or starts a championship |
+| championship | `cup.gd`: five tracks, the same bots in all, points 25, 18, 15, 12, 9, 7, 5, 2. Who joins late starts from 0, who comes back keeps the points, a new host carries on |
 | host leaves | the longest-present player becomes host |
 | fewer than 2 humans mid-race | race continues; the next START again needs 2 |
 | empty room | closed after 60 s |
@@ -55,9 +57,8 @@ and out. No names or addresses in logs. The sign of life is a file each process 
 
 ## Growing
 
-1. More cores: there is one shard for each, and `CREATE` is sent to the quietest with `MOVE`. 2. A bigger box. 3. More boxes per region, each a region
-letter or shard range in the client's table (moved to a small JSON file fetched over HTTPS, so boxes can
-be added without a game update). A matchmaking service is added only when public matchmaking is wanted.
+1. More cores: there is one shard for each, and `CREATE` is sent to the quietest with `MOVE`. 2. A bigger box. 3. More boxes, each with a range of
+shards in a table on the client (a small JSON file fetched over HTTPS, so boxes can be added without a game update). A matchmaking service is added only when public matchmaking is wanted.
 
 ## Failure
 A shard crash ends its races; the service restarts it. Clients show "server lost" and return to the menu.

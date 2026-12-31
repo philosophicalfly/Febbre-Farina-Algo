@@ -13,6 +13,8 @@ class Member:
 	var colour := 0
 	var away_since := 0.0
 	var ping := 0
+	var state := P.Seat.CHOOSING
+	var loaded := 0 ## percent of the next track
 
 
 var code := ""
@@ -25,6 +27,7 @@ var empty_since := -1.0
 var touched := 0.0
 var track: Dictionary = {} ## the TRACK message of this race, or in the lobby of the next
 var race: RefCounted ## server/race.gd while one runs
+var cup: RefCounted ## server/cup.gd in a championship
 var ready := {} ## player id -> whether they could load the track; those not in it are at it still
 var awaited := {} ## player ids: those here at the start, for whom the loading waits
 var started_by := "" ## the network of the host who started the race
@@ -74,6 +77,26 @@ func snapshot_for(who: Member) -> Dictionary:
 	var rows: Array = []
 	for m in members:
 		rows.append({"id": m.id, "name": m.name, "car": m.car, "colour": m.colour,
-				"bits": P.BIT_AWAY if m.peer == 0 else 0, "ping": m.ping})
+				"bits": P.BIT_AWAY if m.peer == 0 else 0, "ping": m.ping,
+				"state": m.state, "loaded": m.loaded})
 	return {"code": code, "max": max_players, "flags": flags, "phase": phase, "host_id": host_id,
-			"token": who.token, "members": rows}
+			"token": who.token, "members": rows, "track": track.get("id", ""),
+			"round": cup.round_index if cup != null else 0,
+			"cup": cup.tracks.map(func(id: String) -> Dictionary: return {"id": id}) if cup != null else [],
+			"table": cup.table(members, bot_fill()) if cup != null else []}
+
+
+## How many cars bots fill the grid up to; 0: no bots.
+func bot_fill() -> int:
+	return max_players if flags & P.FLAG_BOT_FILL else 0
+
+
+## Nobody is ready any more: another race is coming.
+func unready() -> void:
+	for m in members:
+		m.state = mini(m.state, P.Seat.WAITING)
+
+
+## The tracks this room still needs.
+func track_ids() -> Array:
+	return [track.get("id", "")] + (cup.tracks if cup != null else [])

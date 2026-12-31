@@ -194,11 +194,11 @@ func test_c2_floods(t) -> void:
 	r.join(2, code)
 	r.inbox.clear()
 	for i in 300:
-		r.lobby.received(1, Codec.encode(P.Msg.SET, {"car": i % 5, "colour": 0, "max": 4, "flags": 0}))
+		r.lobby.received(1, Codec.encode(P.Msg.SET, {"car": i % 5, "colour": 0, "max": 4, "flags": 0, "state": 1, "loaded": 0}))
 	r.pump()
 	t.ok(r.inbox.get(2, []).size() <= 2, "300 changes reach the others as %d messages" % r.inbox.get(2, []).size())
 	for i in 3000:
-		r.lobby.received(1, Codec.encode(P.Msg.SET, {"car": 1, "colour": 0, "max": 4, "flags": 0}))
+		r.lobby.received(1, Codec.encode(P.Msg.SET, {"car": 1, "colour": 0, "max": 4, "flags": 0, "state": 1, "loaded": 0}))
 	t.ok(r.lobby.drops.has(1), "a flood of good messages disconnects")
 
 
@@ -289,7 +289,7 @@ func test_d1_nothing_grows_for_ever(t) -> void:
 	var r := Rig.new()
 	for i in 500:
 		r.enter(1, "10.1.%d.%d" % [i / 250, i % 250])
-		r.say(1, P.Msg.JOIN, {"code": "L0ZZZZ", "car": 0, "colour": 0})
+		r.say(1, P.Msg.JOIN, {"code": "099999", "car": 0, "colour": 0})
 		r.drop(1)
 	r.wait(61.0)
 	r.wait(61.0)
@@ -311,7 +311,7 @@ func test_f3_a_second_start_is_harmless(t) -> void:
 	r.join(2, code)
 	r.say(1, P.Msg.START)
 	r.say(1, P.Msg.START)
-	r.say(1, P.Msg.SET, {"car": 3, "colour": 0, "max": 4, "flags": 0})
+	r.say(1, P.Msg.SET, {"car": 3, "colour": 0, "max": 4, "flags": 0, "state": 1, "loaded": 0})
 	t.ok(r.error(1) == 0 and r.lobby.rejected == 0, "no error, no strike")
 
 

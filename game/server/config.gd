@@ -3,7 +3,6 @@ extends RefCounted
 
 var port := 7400 ## of shard 0; shard n listens on port + n
 var shard := 0
-var region := "L"
 var max_peers := 256
 var per_address := 20 ## connections; an IPv6 network of 64 bits counts as one address
 var races_per_address := 2

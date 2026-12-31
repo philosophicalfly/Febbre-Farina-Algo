@@ -12,7 +12,8 @@ const LAYOUT := {
 	P.Msg.CREATE: [["max", "u8"], ["car", "u8"], ["colour", "u8"], ["flags", "u8"]],
 	P.Msg.JOIN: [["code", "str"], ["car", "u8"], ["colour", "u8"]],
 	P.Msg.REJOIN: [["code", "str"], ["token", "u64"]],
-	P.Msg.SET: [["car", "u8"], ["colour", "u8"], ["max", "u8"], ["flags", "u8"]],
+	P.Msg.SET: [["car", "u8"], ["colour", "u8"], ["max", "u8"], ["flags", "u8"], ["state", "u8"], ["loaded", "u8"]],
+	P.Msg.PICK: [["cup", "u8"], ["track", "str"]],
 	P.Msg.START: [],
 	P.Msg.LEAVE: [],
 	P.Msg.BUILT: [],
@@ -22,11 +23,23 @@ const LAYOUT := {
 	P.Msg.PING: [["client_ms", "u32"]],
 	P.Msg.PONG: [["client_ms", "u32"], ["server_tick", "u32"], ["fraction", "u8"]],
 }
-const ROOM_HEAD := [["code", "str"], ["max", "u8"], ["flags", "u8"], ["phase", "u8"], ["host_id", "u32"], ["token", "u64"]]
-const MEMBER := [["id", "u32"], ["name", "str"], ["car", "u8"], ["colour", "u8"], ["bits", "u8"], ["ping", "u16"]]
+const ROOM_HEAD := [["code", "str"], ["max", "u8"], ["flags", "u8"], ["phase", "u8"], ["host_id", "u32"], ["token", "u64"],
+		["track", "str"], ["round", "u8"]]
+const MEMBER := [["id", "u32"], ["name", "str"], ["car", "u8"], ["colour", "u8"], ["bits", "u8"], ["ping", "u16"],
+		["state", "u8"], ["loaded", "u8"]]
+const CUP_TRACK := [["id", "str"]]
+const STANDING := [["id", "u32"], ["bot", "u8"], ["name", "str"], ["points", "u16"]]
+const TRACK_ROW := [["id", "str"], ["name", "str"], ["chip", "str"], ["style", "str"], ["laps", "u8"], ["metres", "u16"],
+		["top_sha", "str"], ["route_sha", "str"], ["offered", "u8"]]
+## The messages with lists: [the fields before them, [name of the list, its fields, most rows]...].
+const LISTS := {
+	P.Msg.ROOM: [ROOM_HEAD, ["members", MEMBER, P.MAX_PLAYERS], ["cup", CUP_TRACK, P.CUP_RACES], ["table", STANDING, P.MAX_PLAYERS]],
+	P.Msg.TRACKS: [[["url", "str"]], ["rows", TRACK_ROW, TRACKS_MAX]],
+}
 ## What a client may send; anything else is refused before it is even decoded.
-const FROM_CLIENT: Array[int] = [P.Msg.HELLO, P.Msg.CREATE, P.Msg.JOIN, P.Msg.REJOIN, P.Msg.SET, P.Msg.START, P.Msg.LEAVE,
+const FROM_CLIENT: Array[int] = [P.Msg.HELLO, P.Msg.CREATE, P.Msg.JOIN, P.Msg.REJOIN, P.Msg.SET, P.Msg.PICK, P.Msg.START, P.Msg.LEAVE,
 		P.Msg.TRACK_READY, P.Msg.BUILT, P.Msg.INPUT, P.Msg.PING]
+const TRACKS_MAX := 40
 const SIZE := {"u8": 1, "u16": 2, "u32": 4, "u64": 8}
 const STR_MAX_BYTES := 64
 
@@ -35,12 +48,13 @@ static func encode(type: int, msg: Dictionary = {}) -> PackedByteArray:
 	var out := PackedByteArray([type])
 	if Race.handles(type):
 		Race.put(out, type, msg)
-	elif type == P.Msg.ROOM:
-		_put(out, ROOM_HEAD, msg)
-		var members: Array = msg["members"]
-		out.append(members.size())
-		for m: Dictionary in members:
-			_put(out, MEMBER, m)
+	elif LISTS.has(type):
+		_put(out, LISTS[type][0], msg)
+		for list: Array in LISTS[type].slice(1):
+			var rows: Array = msg[list[0]]
+			out.append(rows.size())
+			for row: Dictionary in rows:
+				_put(out, list[1], row)
 	else:
 		_put(out, LAYOUT[type], msg)
 	return out
@@ -57,20 +71,21 @@ static func decode(data: PackedByteArray) -> Dictionary:
 		if not msg.is_empty():
 			msg["type"] = type
 		return msg
-	if type == P.Msg.ROOM:
-		if not _take(data, at, ROOM_HEAD, msg) or at[0] >= data.size():
+	if LISTS.has(type):
+		if not _take(data, at, LISTS[type][0], msg):
 			return {}
-		var n := data[at[0]]
-		at[0] += 1
-		if n > P.MAX_PLAYERS:
-			return {}
-		var members: Array = []
-		for i in n:
-			var m := {}
-			if not _take(data, at, MEMBER, m):
+		for list: Array in LISTS[type].slice(1):
+			if at[0] >= data.size() or data[at[0]] > list[2]:
 				return {}
-			members.append(m)
-		msg["members"] = members
+			var rows: Array = []
+			var count := data[at[0]]
+			at[0] += 1
+			for i in count:
+				var row := {}
+				if not _take(data, at, list[1], row):
+					return {}
+				rows.append(row)
+			msg[list[0]] = rows
 	elif not LAYOUT.has(type) or not _take(data, at, LAYOUT[type], msg):
 		return {}
 	if at[0] != data.size():

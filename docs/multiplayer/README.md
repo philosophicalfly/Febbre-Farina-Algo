@@ -65,7 +65,7 @@ one step, never one without the other. `docs/` and `net-lab/` sit at the reposit
 | reconciliation | rewinding to a snapshot and replaying inputs when the prediction was wrong |
 | lead | how many ticks the client runs ahead of the server |
 | slot | a car's index in the race (0 to 15), which also fixes the order of processing |
-| room | one lobby and its races, identified by a 6-character code |
+| room | one lobby and its races, identified by a six-digit code |
 | shard | one server process; a machine runs several |
 
 ## Status

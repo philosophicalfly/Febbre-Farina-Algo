@@ -11,6 +11,7 @@ signal progressed(share: float)
 
 const DIR := "user://net_tracks"
 const FILES := Wire.TRACK_FILES
+const PICTURE := ["_top.png", "_route.json"] ## what a card shows of a track
 const SIZE_MAX := 40 * 1024 * 1024 ## one file
 const CACHE_MAX := 300 * 1024 * 1024
 const TRIES := 3 ## a file
@@ -34,6 +35,10 @@ static func files(id: String, dir := DIR) -> Array:
 	return ["%s/%s.json" % [dir, id], "%s/%s.bin.gz" % [dir, id]]
 
 
+static func json_of(id: String, dir := DIR) -> String:
+	return files(id, dir)[0] if safe_id(id) else "res://assets/world/tracks/%s.json" % id
+
+
 ## The track, generated or of the World Tour; null when it is not here.
 static func read(id: String, dir := DIR) -> RefCounted:
 	return TrackData.load_files(files(id, dir)[0], files(id, dir)[1]) if safe_id(id) else TrackData.load_world(id)
@@ -52,10 +57,13 @@ func _ready() -> void:
 	add_child(_http)
 
 
-## `track` is the TRACK message. Answers with `done`.
-func fetch(track: Dictionary) -> void:
+## `track` is the TRACK message, or for its PICTURE alone a row of TRACKS with the "url". Answers with `done`.
+func fetch(track: Dictionary, parts: Array = FILES.keys()) -> void:
 	_track = track
 	var id := str(track["id"])
+	if not safe_id(id) and parts == PICTURE:
+		done.emit(true) # it ships with the game
+		return
 	if not safe_id(id):
 		var here := id.is_valid_filename() and FileAccess.file_exists("res://assets/world/tracks/%s.json" % id)
 		var game := get_node_or_null(^"/root/Game") if here else null
@@ -67,7 +75,7 @@ func fetch(track: Dictionary) -> void:
 			_forge.want([id])
 		return
 	DirAccess.make_dir_recursive_absolute(DIR)
-	_left = FILES.keys().filter(func(suffix: String) -> bool: return not _matches(id, suffix))
+	_left = parts.filter(func(suffix: String) -> bool: return not _matches(id, suffix))
 	_tries = 0
 	_next()
 

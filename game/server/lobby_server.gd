@@ -9,6 +9,7 @@ const Codes := preload("res://server/room_codes.gd")
 const Config := preload("res://server/config.gd")
 const Race := preload("res://server/race.gd")
 const Tracks := preload("res://server/tracks.gd")
+const Cup := preload("res://server/cup.gd")
 const Shards := preload("res://server/shards.gd")
 
 const LOAD_TICKS := 120 * P.TICK_RATE ## a track is some 10 MB: time for a slow link to fetch it
@@ -62,6 +63,7 @@ var tick_count := 0 ## the server's tick, set by race_tick
 var missed_inputs := 0.0 ## share, of the last race that ended
 var _next_id := 1
 var _crypto := Crypto.new()
+var _told_tracks := 0 ## the `edition` of the track list the rooms have
 var _recent := {} ## "kind|network" -> [times]
 var now := 0.0
 
@@ -166,6 +168,7 @@ func received(peer: int, data: PackedByteArray) -> void:
 		P.Msg.JOIN: _join(peer, p, msg)
 		P.Msg.REJOIN: _rejoin(peer, p, msg)
 		P.Msg.SET: _apply_settings(peer, p, msg)
+		P.Msg.PICK: _pick(peer, p, msg)
 		P.Msg.START: _start(peer, p)
 		P.Msg.LEAVE: _leave(peer, p)
 		P.Msg.PING: _pong(peer, msg)
@@ -230,12 +233,13 @@ func _create(peer: int, p: Peer, msg: Dictionary) -> void:
 		return
 	_note("create", p.network)
 	var room := Room.new()
-	room.code = Codes.make(config.region, config.shard, rooms, _crypto)
+	room.code = Codes.make(config.shard, rooms, _crypto)
 	room.max_players = msg["max"]
 	room.flags = msg["flags"] & P.FLAG_BOT_FILL
 	rooms[room.code] = room
 	_log("room", {"room": room.code, "max": room.max_players})
-	_name_track(room)
+	if not msg["flags"] & P.FLAG_PICKING:
+		_name_track(room)
 	_seat(peer, p, room, msg)
 	_catch_up(peer, room)
 
@@ -267,20 +271,60 @@ func _join(peer: int, p: Peer, msg: Dictionary) -> void:
 	_catch_up(peer, room)
 
 
-## The track of the room's next race. Its members fetch it while they wait for each other.
-func _name_track(room: Room) -> void:
+## The track of the room's next race: the championship's, `wish`, or else one it has not raced yet.
+## Its members fetch it while they wait for each other.
+func _name_track(room: Room, wish := "") -> void:
 	room.ready.clear()
-	room.track = tracks.pick(room.raced)
+	for m in room.members:
+		m.loaded = 0
+	if room.cup != null:
+		wish = room.cup.track()
+	room.track = tracks.message(wish) if wish != "" else tracks.pick(room.raced)
 	if not room.track.is_empty():
 		_send_all(room, P.Msg.TRACK, room.track)
 
 
+## The host chooses the next race: a championship of tracks drawn here, or one race on `track` ("": any).
+func _pick(peer: int, p: Peer, msg: Dictionary) -> void:
+	var room := p.room
+	if room == null:
+		_bad(peer, p)
+		return
+	if room.phase != P.Phase.LOBBY: # the race has just started
+		return
+	if room.by_peer(peer).id != room.host_id:
+		_error(peer, P.Err.NOT_HOST)
+		return
+	var cup: Cup
+	if msg["cup"]:
+		var five := tracks.deal(room.raced)
+		if five.size() < P.CUP_RACES:
+			_error(peer, P.Err.NO_TRACK)
+			return
+		var dice := RandomNumberGenerator.new()
+		dice.seed = _crypto.generate_random_bytes(4).decode_u32(0)
+		cup = Cup.new(five, dice)
+	elif msg["track"] != "" and not tracks.offers(msg["track"]):
+		_error(peer, P.Err.TRACK_GONE)
+		return
+	room.cup = cup
+	room.unready()
+	room.touched = now
+	_name_track(room, msg["track"])
+	_tell(room)
+
+
 ## Someone who comes in: the track to load, the race to watch or to drive on in.
 func _catch_up(peer: int, room: Room) -> void:
+	_send_tracks(peer, room)
 	if room.phase != P.Phase.RESULTS and not room.track.is_empty():
 		_send(peer, P.Msg.TRACK, room.track)
 	if room.phase == P.Phase.RACING:
 		_send(peer, P.Msg.GRID, room.race.grid_message())
+
+
+func _send_tracks(peer: int, room: Room) -> void:
+	_send(peer, P.Msg.TRACKS, {"url": config.track_url, "rows": tracks.list(room.track_ids(), config.laps)})
 
 
 ## The token is the seat's key: it is taken back even from a link that has not been missed yet.
@@ -349,12 +393,14 @@ func _seat(peer: int, p: Peer, room: Room, msg: Dictionary) -> void:
 ## A new car or colour counts from the next race; the room itself changes only in the lobby.
 func _apply_settings(peer: int, p: Peer, msg: Dictionary) -> void:
 	var room := p.room
-	if room == null or msg["car"] >= P.CARS or msg["colour"] >= P.COLOURS:
+	if room == null or msg["car"] >= P.CARS or msg["colour"] >= P.COLOURS or msg["state"] > P.Seat.READY or msg["loaded"] > 100:
 		_bad(peer, p)
 		return
 	var m := room.by_peer(peer)
 	m.car = msg["car"]
 	m.colour = msg["colour"]
+	m.state = msg["state"]
+	m.loaded = msg["loaded"]
 	if m.id == room.host_id and room.phase == P.Phase.LOBBY:
 		room.max_players = clampi(msg["max"], maxi(P.MIN_PLAYERS, room.members.size()), P.MAX_PLAYERS)
 		room.flags = msg["flags"] & P.FLAG_BOT_FILL
@@ -366,6 +412,9 @@ func _start(peer: int, p: Peer) -> void:
 	var room := p.room
 	if room == null:
 		_bad(peer, p)
+		return
+	if room.phase == P.Phase.RESULTS and room.by_peer(peer).id == room.host_id: # on with it
+		_to_lobby(room)
 		return
 	if room.phase != P.Phase.LOBBY: # pressed twice
 		return
@@ -413,9 +462,8 @@ func _begin(room: Room) -> void:
 		_to_lobby(room)
 		return
 	var race := Race.new()
-	var fill := room.max_players if room.flags & P.FLAG_BOT_FILL else 0
-	race.setup(tracks.data(room.track["id"]), humans, fill, config.laps,
-			_crypto.generate_random_bytes(4).decode_u32(0), tick_count)
+	race.setup(tracks.data(room.track["id"]), humans, room.bot_fill(), config.laps,
+			_crypto.generate_random_bytes(4).decode_u32(0), tick_count, room.cup.bots if room.cup != null else [])
 	room.race = race
 	room.phase = P.Phase.RACING
 	_send_all(room, P.Msg.GRID, race.grid_message())
@@ -427,8 +475,11 @@ func _to_lobby(room: Room) -> void:
 	room.race = null
 	room.phase = P.Phase.LOBBY
 	room.touched = now
-	_tell(room)
+	room.unready()
+	if room.cup != null and room.cup.over():
+		room.cup = null
 	_name_track(room)
+	_tell(room)
 
 
 func _leave(peer: int, p: Peer) -> void:
@@ -496,6 +547,8 @@ func _run_race(room: Room) -> void:
 		_send_all(room, P.Msg.GO, {"go": room.race.t0 + room.race.sim.go_tick})
 	if room.race.over:
 		missed_inputs = room.race.missed_share()
+		if room.cup != null:
+			room.cup.score(room.race)
 		_send_all(room, P.Msg.RESULTS, {"rows": room.race.results})
 		_log("finish", {"room": room.code, "seconds": room.race.sim.tick / P.TICK_RATE, "missed_inputs": snappedf(missed_inputs, 0.0001)})
 		room.phase = P.Phase.RESULTS
@@ -508,6 +561,12 @@ func _run_race(room: Room) -> void:
 func tick(time: float) -> void:
 	now = time
 	tracks.stock(rooms)
+	if tracks.edition != _told_tracks:
+		_told_tracks = tracks.edition
+		for room: Room in rooms.values():
+			for m in room.members:
+				if m.peer != 0:
+					_send_tracks(m.peer, room)
 	for key: String in _recent.keys():
 		_trim(key)
 	for peer: int in peers.keys():

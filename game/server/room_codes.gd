@@ -1,27 +1,22 @@
 extends RefCounted
-## 6-character room codes: region, shard, 4 random. No 0/O, 1/I/L or U.
+## Room codes, digits only so that they are easy to read out and type: the shard, then five drawn ones.
 
-const ALPHABET := "23456789ABCDEFGHJKMNPQRSTVWXYZ"
-const LENGTH := 6
+const LENGTH := preload("res://scripts/net/protocol.gd").CODE_LENGTH
+const DRAWN := 100000 ## how many codes a shard has
 
 
-static func make(region: String, shard: int, taken: Dictionary, crypto: Crypto) -> String:
+static func make(shard: int, taken: Dictionary, crypto: Crypto) -> String:
 	while true:
-		var code := region + str(shard)
-		for b in crypto.generate_random_bytes(LENGTH - 2):
-			code += ALPHABET[b % ALPHABET.length()]
+		var code := "%d%05d" % [shard, crypto.generate_random_bytes(4).decode_u32(0) % DRAWN]
 		if not taken.has(code):
 			return code
 	return ""
 
 
-## Upper case and trimmed; "" when it cannot be a code.
+## Without the spaces and dashes people write; "" when it cannot be a code.
 static func clean(text: String) -> String:
-	var code := text.strip_edges().to_upper()
-	if code.length() != LENGTH:
-		return ""
-	# the first two characters are the region letter and the shard digit
-	for i in range(2, LENGTH):
-		if ALPHABET.find(code[i]) < 0:
+	var code := text.replace(" ", "").replace("-", "")
+	for c in code:
+		if c < "0" or c > "9":
 			return ""
-	return code
+	return code if code.length() == LENGTH else ""

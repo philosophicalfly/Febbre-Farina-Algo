@@ -30,6 +30,13 @@ A full room downloading 12 MB each is about 200 MB per race, far more than the r
 4. Later, measure a stronger compression (the blob is raw float vertex data) and quantized vertices; a
    2 to 3 times reduction is likely but unmeasured.
 
+## What the host sees
+
+On entering a room each player gets the list of what is on offer (`TRACKS`): name, setting, style, laps, length. The
+server reads these from each track's own `.json`. A host who is choosing downloads the pictures (about 0.5 MB each), one
+at a time; the full track comes only when it is picked. A track that a room has picked, and all five of a running
+championship, stay in the server's memory after they leave the pool; their files stay for two hours.
+
 ## Delivery
 
 `TRACK` carries id, sizes, SHA-256 of both files and the base URL. The client (`track_fetch.gd`, Godot

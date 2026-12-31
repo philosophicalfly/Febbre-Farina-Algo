@@ -5,7 +5,7 @@
 ## Connection
 
 ENet, 2 channels. Channel 0 reliable ordered (lobby, results). Channel 1 `FLAG_UNSEQUENCED` (inputs,
-snapshots, ping). `VERSION = 5`. `RULES` is a fingerprint of the files both ends must share, kept as a constant because an
+snapshots, ping). `VERSION = 6`. `RULES` is a fingerprint of the files both ends must share, kept as a constant because an
 exported game has no source to hash; `tests/net/test_rules.gd` fails and names the new value when they change.
 On a public server all of it is DTLS, with the server's own certificate, which is built into the game.
 
@@ -17,12 +17,12 @@ Every message: `u8 type`, then the body. Strings: `u8 length` + UTF-8, names at 
 |---|---|---|---|
 | 1 | HELLO | c→s | u16 protocol, u32 rules, str name |
 | 2 | WELCOME | s→c | u32 player_id, u16 tick_rate, u16 snapshot_every |
-| 3 | CREATE | c→s | u8 max_players (2..16), u8 car, u8 colour, u8 flags (bot fill) |
+| 3 | CREATE | c→s | u8 max_players (2..16), u8 car, u8 colour, u8 flags (bot fill; the host picks the track first) |
 | 4 | JOIN | c→s | str code, u8 car, u8 colour |
 | 5 | REJOIN | c→s | str code, u64 token |
-| 6 | ROOM | s→c | str code, u8 max, u8 flags, u8 phase, u32 host_id, u64 your_token, u8 n, n × (u32 id, str name, u8 car, u8 colour, u8 ready/spectating bits, u16 ping_ms) |
-| 7 | SET | c→s | u8 car, u8 colour, u8 max, u8 flags (max and flags: host only) |
-| 8 | START | c→s | — (host only) |
+| 6 | ROOM | s→c | str code, u8 max, u8 flags, u8 phase, u32 host_id, u64 your_token, u8 n, n × (u32 id, str name, u8 car, u8 colour, u8 bits, u16 ping_ms, u8 state, u8 loaded %), str track, u8 round, the championship's tracks, its table of (u32 id, u8 bot, str name, u16 points) |
+| 7 | SET | c→s | u8 car, u8 colour, u8 max, u8 flags (max and flags: host only), u8 state (choosing, waiting, ready), u8 loaded % |
+| 8 | START | c→s | — (host only). Over the results: back to the lobby at once |
 | 9 | TRACK | s→c | str id, str url, the SHA-256 of its four files, u32 bytes of all together. Sent in the lobby already, for the next race |
 | 10 | TRACK_READY | c→s | u8 ok |
 | 11 | GRID | s→c | u32 go_tick, u64 seed, u8 laps, u8 n, n × (u8 slot, u32 player_id or 0 for a bot, u8 car, u8 colour, str name) |
@@ -32,9 +32,11 @@ Every message: `u8 type`, then the body. Strings: `u8 length` + UTF-8, names at 
 | 15 | BUILT | c→s | — (my cars and road stand) |
 | 16 | GO | s→c | u32 go_tick: all are built, or 20 s are over |
 | 17 | MOVE | s→c | u8 shard: create the room on that quieter server process |
+| 18 | TRACKS | s→c | str url, u8 n, n × (str id, name, chip, style, u8 laps, u16 metres, SHA-256 of picture and route, u8 offered). On entering, and when the pool changes |
+| 19 | PICK | c→s | u8 championship, str track, or "" for a surprise (host only, in the lobby) |
 
 Errors: 1 version mismatch, 2 bad code, 3 room full, 4 not host, 5 not enough players, 6 server full,
-7 rate limited, 8 track unavailable, 9 bad message, 10 busy (all races taken), 11 closing (an update), 12 idle.
+7 rate limited, 8 track unavailable, 9 bad message, 10 busy (all races taken), 11 closing (an update), 12 idle, 13 that track has left the pool.
 
 ## Race (channel 1)
 

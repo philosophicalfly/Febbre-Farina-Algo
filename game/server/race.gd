@@ -46,8 +46,18 @@ var step_us := PackedInt32Array() ## for the stats
 var _first_home := -1
 
 
-## `humans`: [{"id", "name", "car", "colour"}] in the order they joined.
-func setup(data: RefCounted, humans: Array, fill_to: int, lap_count: int, race_seed: int, now_tick: int) -> void:
+## Every bot of the roster in a drawn order, each with a car: [{"bot", "car", "colour"}].
+static func draw_bots(dice: RandomNumberGenerator) -> Array:
+	var out: Array = []
+	var roster := range(Bots.ROSTER.size())
+	while not roster.is_empty():
+		out.append({"bot": roster.pop_at(dice.randi_range(0, roster.size() - 1)),
+				"car": dice.randi_range(0, P.CARS - 1), "colour": dice.randi_range(0, P.COLOURS - 1)})
+	return out
+
+
+## `humans`: [{"id", "name", "car", "colour"}] in the order they joined. `regulars`: the bots, as draw_bots; else any.
+func setup(data: RefCounted, humans: Array, fill_to: int, lap_count: int, race_seed: int, now_tick: int, regulars: Array = []) -> void:
 	seed_value = race_seed
 	laps = lap_count if data.track.closed else 1
 	t0 = now_tick
@@ -67,13 +77,13 @@ func setup(data: RefCounted, humans: Array, fill_to: int, lap_count: int, race_s
 		d.car = h["car"]
 		d.colour = h["colour"]
 		drivers.append(d)
-	var roster := range(Bots.ROSTER.size())
-	while drivers.size() < fill_to and not roster.is_empty():
+	var bench := regulars if not regulars.is_empty() else draw_bots(dice)
+	for b: Dictionary in bench.slice(0, maxi(fill_to - drivers.size(), 0)):
 		var d := Driver.new()
-		d.bot = roster.pop_at(dice.randi_range(0, roster.size() - 1))
+		d.bot = b["bot"]
 		d.name = Bots.name_of(d.bot)
-		d.car = dice.randi_range(0, P.CARS - 1)
-		d.colour = dice.randi_range(0, P.COLOURS - 1)
+		d.car = b["car"]
+		d.colour = b["colour"]
 		drivers.append(d)
 	sim.setup(data, drivers.map(func(d: Driver) -> Dictionary: return {"car": d.car, "human": d.id != 0}), race_seed, HOLD + COUNTDOWN)
 	for i in drivers.size():

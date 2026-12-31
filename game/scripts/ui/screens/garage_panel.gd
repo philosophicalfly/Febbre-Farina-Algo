@@ -40,6 +40,7 @@ var _heading: Label
 var _race_button: Button
 ## Opened from a race page: a press on the strip confirms the car and goes back.
 var picking := false
+var go_text := "Race  ›" ## what the button that confirms it says
 var _room := GarageView.new(0) ## the workshop behind the cards
 var _shown := "" ## what stands in the room: car and colour
 var _sections: Array[Control] = []
@@ -92,7 +93,6 @@ func _ready() -> void:
 	_sections.append(car_info)
 
 	_race_button = InkButton.new()
-	_race_button.text = "Race  ›"
 	_race_button.theme_type_variation = &"PrimaryButton"
 	_race_button.press_sound = &"start"
 	_race_button.pressed.connect(func() -> void: confirmed.emit())
@@ -239,6 +239,7 @@ func enter(delay: float = 0.0) -> void:
 	get_viewport().disable_3d = true
 	_heading.text = "Choose the car" if picking else "Garage"
 	_race_button.visible = picking
+	_race_button.text = go_text
 	car_selector.set_selected(_car_index())
 	if not _cars.is_empty():
 		car_info.show_car(_cars[_car_index()])

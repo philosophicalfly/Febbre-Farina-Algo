@@ -17,6 +17,7 @@ signal failed(error: int, final: bool) ## final: the server closes the link
 signal lost ## the link is gone, or never came about
 signal moved(shard: int) ## that server process has more room for us
 signal track_named(track: Dictionary)
+signal tracks_listed(url: String, rows: Array)
 signal gridded(grid: Dictionary)
 signal going(go: int) ## the server tick of GO is settled
 signal snapshot(msg: Dictionary, size: int)
@@ -125,6 +126,8 @@ func _receive(msg: Dictionary, size := 0) -> void:
 			moved.emit(int(msg["shard"]))
 		P.Msg.TRACK:
 			track_named.emit(msg)
+		P.Msg.TRACKS:
+			tracks_listed.emit(msg["url"], msg["rows"])
 		P.Msg.GRID:
 			gridded.emit(msg)
 		P.Msg.GO:

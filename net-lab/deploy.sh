@@ -71,7 +71,7 @@ docker save "ff-server:$tag" "ff-tools:$tag" "ff-web:$tag" | gzip -1 | vps "gunz
   echo "TAG=$tag"
   echo "ACME_OPTION='${ACME_EMAIL:+email $ACME_EMAIL}'"
   echo "TLS_OPTION='${TLS_OPTION:-}'"
-  for name in DOMAIN REGION LAPS SHARDS MAX_RACING POOL SERVER_MEMORY; do echo "$name=${!name:-}"; done
+  for name in DOMAIN LAPS SHARDS MAX_RACING POOL SERVER_MEMORY; do echo "$name=${!name:-}"; done
 } | vps "cat > febbre/$tag/.env"
 vps "cat > febbre/$tag/compose.yml" < prod/compose.yml
 tar -c -C ../game server.crt -C ../net-lab server.key | vps "mkdir febbre/$tag/tls && tar -x -C febbre/$tag/tls && chmod 644 febbre/$tag/tls/*" # the container's own user reads them

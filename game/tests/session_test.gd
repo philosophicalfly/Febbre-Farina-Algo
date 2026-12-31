@@ -117,6 +117,20 @@ func _run() -> void:
 	_guest(code)
 	_ok(await _until(func() -> bool: return session.room()["members"].size() == 2), "a guest joins")
 
+	# the choice of the race, and what the room knows of us
+	_ok(await _until(func() -> bool: return session.tracks.size() == 5) and session.track_row("wt_jp_1").get("name", "") != "", "the tracks are listed")
+	session.pick(false, "wt_jp_1")
+	_ok(await _until(func() -> bool: return session.room()["track"] == "wt_jp_1" and session.track_id == "wt_jp_1"), "the host picks one")
+	for k in 30: # as fast as a carousel turns
+		session.tell({"car": k % P.CARS, "state": P.Seat.READY})
+		await process_frame
+	_ok(await _until(func() -> bool: return session.me()["car"] == 29 % P.CARS and session.me()["state"] == P.Seat.READY) and main.lobby.peers.values().all(
+			func(p: Lobby.Peer) -> bool: return p.over == 0), "a flood of changes arrives as its last one")
+	var seen: Array = []
+	session.pictured.connect(func(id: String) -> void: seen.append(id))
+	session.want_pictures(["wt_br_1", "nothing", "wt_it_1"])
+	_ok(await _until(func() -> bool: return seen == ["wt_br_1", "wt_it_1"]), "pictures come in turn")
+
 	# a race, and a link that dies in it without a word
 	session.race_ready.connect(func(_grid: Dictionary) -> void: session.drive())
 	session.start()
@@ -156,7 +170,7 @@ func _run() -> void:
 	session.open("TESTER", HOST)
 	_ok(await _until(func() -> bool: return told.size() == 2) and told[-1].begins_with("THE SERVER IS BEING UPDATED"), "also at the door")
 	main.lobby.draining = false
-	session.open("TESTER", [P.Msg.JOIN, {"code": "L0ZZZZ", "car": 0, "colour": 0}])
+	session.open("TESTER", [P.Msg.JOIN, {"code": "099999", "car": 0, "colour": 0}])
 	_ok(await _until(func() -> bool: return told.size() == 3) and told[-1] == "NO ROOM WITH THAT CODE", "a wrong code")
 	main.lobby.config.max_peers = 0
 	session.open("TESTER", HOST)
@@ -175,9 +189,9 @@ func _run() -> void:
 	# sent on to the other shard
 	var second := _serve(1)
 	main.lobby.shards = Elsewhere.new()
-	_ok(await _host(here) and second.lobby.rooms.size() == 1 and session.room()["code"][1] == "1", "a new room goes to the quieter shard")
+	_ok(await _host(here) and second.lobby.rooms.size() == 1 and session.room()["code"][0] == "1", "a new room goes to the quieter shard")
 	session.cut()
-	_ok(await _until(_in_room) and session.room()["code"][1] == "1", "and coming back finds it there")
+	_ok(await _until(_in_room) and session.room()["code"][0] == "1", "and coming back finds it there")
 	session.leave()
 	_ok(await _until(func() -> bool: return second.lobby.rooms.values()[0].members.is_empty(), 3.0), "leaving gives the seat up at once")
 
