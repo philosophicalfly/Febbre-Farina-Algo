@@ -3,7 +3,7 @@ import { Film } from "@/components/film";
 import { Shot } from "@/components/shot";
 import { PageEnd, PageHead } from "@/components/ui";
 import { Breadcrumbs, pageMeta } from "@/lib/seo";
-import { RELEASED, TAGLINE } from "@/lib/site";
+import { RELEASE, RELEASED, TAGLINE } from "@/lib/site";
 
 export const metadata: Metadata = pageMeta({
   title: "Press kit",
@@ -29,10 +29,10 @@ export default function Press() {
             <p>{TAGLINE}</p>
             <dl className="facts">
               <div><dt>Genre</dt><dd>Arcade racing</dd></div>
-              <div><dt>Systems</dt><dd>Windows, macOS, Linux and Batocera</dd></div>
-              <div><dt>Release</dt><dd>{RELEASED ? "Out now" : "To be announced"}</dd></div>
-              <div><dt>Players</dt><dd>One to four on one screen</dd></div>
-              <div><dt>Modes</dt><dd>World Tour, championship, quick race, time trial</dd></div>
+              <div><dt>Systems</dt><dd>Desktop (Windows, macOS, Linux and Batocera) and mobile</dd></div>
+              <div><dt>Release</dt><dd>{RELEASED ? "Out now" : RELEASE}</dd></div>
+              <div><dt>Players</dt><dd>One to four on one screen, up to sixteen cars online</dd></div>
+              <div><dt>Modes</dt><dd>World Tour, championship, quick race, time trial, online</dd></div>
               <div><dt>Engine</dt><dd>Godot 4.7, built on Sakura Rally by Summer Engine</dd></div>
             </dl>
           </div>

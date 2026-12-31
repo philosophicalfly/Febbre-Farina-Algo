@@ -70,6 +70,7 @@ a:hover { text-decoration-color: var(--red); }
 .band-first { padding-top: clamp(32px, 3.4vw, 48px); }
 .heading { display: grid; gap: 12px; margin-bottom: 32px; }
 .heading-row { grid-template-columns: 1fr auto; align-items: center; }
+.heading-row .lead { margin-top: 12px; }
 @media (max-width: 760px) { .heading-row { grid-template-columns: 1fr; justify-items: start; gap: 20px; } }
 .lead + .facts, p + .buttons { margin-top: 28px; }
 .after { margin-top: clamp(32px, 4vw, 48px); font-weight: 700; }

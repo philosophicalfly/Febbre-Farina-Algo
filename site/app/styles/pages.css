@@ -1,14 +1,14 @@
 /* First screen */
 .hero { position: relative; height: calc(100svh - var(--bar) - 20px); min-height: 560px; max-height: 1080px; overflow: hidden; background: #4c3e94; }
 .hero-picture, .hero-picture picture, .hero-picture picture img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
-/* logo in the sky, words on the road */
+/* logo in the sky, words on the road; on a phone they leave the car in sight */
 .hero-text { position: relative; display: flex; flex-direction: column; height: 100%; padding-block: clamp(24px, 6vh, 72px) clamp(28px, 6vh, 56px); pointer-events: none; }
 .hero-text > * { pointer-events: auto; }
 .hero-text h1 { margin-bottom: auto; }
 .hero-text h1 img { width: clamp(280px, 40vw, 560px); }
-.hero-text p { max-width: 32ch; margin-bottom: 24px; font-size: clamp(20px, 1.9vw, 25px); font-weight: 600; line-height: 1.4; color: #fff; }
-/* in a wide picture the kerb runs behind the sentence */
-@media (orientation: landscape) { .hero-text p { width: fit-content; max-width: calc(32ch + 56px); padding: 16px 28px; background: var(--panel); border-radius: 24px 2px; } }
+.hero-text p { width: fit-content; max-width: calc(32ch + 56px); margin-bottom: 24px; padding: 16px clamp(18px, 2vw, 28px); background: var(--panel); border-radius: 24px 2px; font-size: clamp(20px, 1.9vw, 25px); font-weight: 600; line-height: 1.4; color: #fff; }
+
+@media (max-width: 480px) { .hero-text p { padding-block: 12px; font-size: 17px; } }
 
 @media (max-height: 500px) and (orientation: landscape) {
   .hero { min-height: 300px; }
@@ -151,12 +151,15 @@
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 40px; }
 .trio > div { display: grid; grid-template-rows: auto auto 1fr; }
 .trio > div > img { width: 100%; border-radius: var(--cut); }
-.trio h2 { margin: 24px 0 8px; font-size: 26px; line-height: 1.15; }
+.trio :is(h2, h3) { margin: 24px 0 8px; font-size: 26px; line-height: 1.15; }
 .trio a { font-weight: 700; }
 @media (max-width: 900px) { .trio { grid-template-columns: 1fr; } }
 
 /* The game's car stereo: every light on it is amber */
 .radio { background: #26292e; border-radius: 14px; padding: 24px; box-shadow: inset 0 2px 0 #3d4249, inset 0 -3px 0 #15171a; }
+.radio-band { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 64px; align-items: center; }
+.radio-band .lead { margin-top: 12px; }
+@media (max-width: 900px) { .radio-band { grid-template-columns: 1fr; } }
 .radio-display { display: flex; align-items: baseline; gap: clamp(12px, 2vw, 20px); padding: 26px clamp(14px, 2vw, 24px); border-radius: 6px; background: #140d04; color: #ffae2b; font-weight: 700; }
 .radio-display strong { flex: 1; font: 400 clamp(20px, 3vw, 32px)/1.2 var(--title); }
 .radio-display span { font-variant-numeric: tabular-nums; }

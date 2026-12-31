@@ -8,7 +8,7 @@ const host =
 
 export const SITE_URL = host.replace(/\/$/, "");
 export const SITE_NAME = "Febbre Farina";
-export const TAGLINE = "An arcade racer with the volume up. Eleven Italian cars, fifteen rivals and one button for going sideways.";
+export const TAGLINE = "An arcade racer with the volume up. Ten Italian cars to start with, more to unlock, and one button for going sideways.";
 
 /** Test deploys of a branch stay out of search engines. */
 export const INDEXABLE =
@@ -17,7 +17,8 @@ export const INDEXABLE =
 export const DOWNLOAD_URL = process.env.NEXT_PUBLIC_DOWNLOAD_URL ?? "";
 export const NOTIFY_URL = process.env.NEXT_PUBLIC_NOTIFY_URL ?? "";
 export const RELEASED = DOWNLOAD_URL !== "";
-export const CTA = RELEASED ? "Download the game" : "Coming soon";
+export const RELEASE = "Early 2027";
+export const CTA = RELEASED ? "Download the game" : "Coming early 2027";
 
 export const NAV = [
   { href: "/world-tour/", label: "World Tour", note: "The globe and its first tracks" },

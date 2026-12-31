@@ -14,7 +14,7 @@ export const CONTROLS = [
 export const FAQ = [
   {
     q: "What is Febbre Farina?",
-    a: "An arcade racing game in the style of the nineties, with eleven Italian cars. You race fifteen rivals in a World Tour, a championship or a quick race, or drive alone against the clock.",
+    a: "An arcade racing game in the style of the nineties, with ten Italian cars to start with and more to unlock. You race fifteen rivals in a World Tour, a championship or a quick race, or drive alone against the clock.",
   },
   {
     q: "Can I play with friends on one screen?",
@@ -22,11 +22,15 @@ export const FAQ = [
   },
   {
     q: "Is there online multiplayer?",
-    a: "Not yet. Private rooms for up to sixteen cars are built and tested, but no public server is running. The game is complete without it.",
+    a: "Yes, when the game comes out. You open a private room, send your friends the code and race with up to sixteen cars, one race or a whole championship. Everything else works without internet.",
   },
   {
-    q: "What will it run on?",
-    a: "Windows, macOS and Linux, including Batocera boxes. It was made for a small PC with an Intel HD 620, an ordinary office graphics chip, so it does not ask for much.",
+    q: "When does it come out, and on what?",
+    a: "Early 2027 is the plan, for desktop and mobile. Desktop means Windows, macOS and Linux, including Batocera boxes. It was made for a small PC with an Intel HD 620, an ordinary office graphics chip, so it does not ask for much.",
+  },
+  {
+    q: "Are the tracks made by AI?",
+    a: "No. Outside the World Tour, tracks come from our own algorithm, tuned by hand. It works offline on your device, picks the best of many layouts and checks every track before you race it.",
   },
   {
     q: "Do I need a gamepad?",

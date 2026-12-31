@@ -67,6 +67,17 @@ async function cars() {
   }
 }
 
+/** The red silhouettes that pull the lanes between two pages (components/wipe.tsx). */
+async function silhouettes() {
+  for (const slug of ["elfa_gvt", "fido_cupola", "mascherati_racer"]) {
+    const shape = await sharp(path.join(GAME, "ui/cars/shapes", `${slug}_side.png`)).resize(960).ensureAlpha().toBuffer();
+    await sharp(shape)
+      .composite([{ input: { create: { width: 1, height: 1, channels: 4, background: "#e3141c" } }, tile: true, blend: "in" }])
+      .webp({ quality: 88 })
+      .toFile(path.join(PUBLIC, "models", `${slug}-side.webp`));
+  }
+}
+
 /** What stands and hangs around the road of the home page's 3D scene. */
 async function scenery() {
   const raw = path.join(tmpdir(), "febbre-scenery.glb");
@@ -135,6 +146,7 @@ async function pictures() {
 for (const dir of ["models", "world", "audio", "tips"]) await mkdir(path.join(PUBLIC, dir), { recursive: true });
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 await cars();
+await silhouettes();
 await scenery();
 await globe();
 await worldTour();

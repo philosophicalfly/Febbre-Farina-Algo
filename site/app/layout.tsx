@@ -30,7 +30,7 @@ export const viewport: Viewport = { themeColor: "#0c0e12", colorScheme: "dark" }
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${text.variable} ${title.variable}`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${text.variable} ${title.variable}`}>
       <body>
         <Header action={<MainAction />} />
         <main>{children}</main>

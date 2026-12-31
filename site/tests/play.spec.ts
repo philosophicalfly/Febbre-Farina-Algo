@@ -134,6 +134,33 @@ test("with reduced motion the road is a picture and the film waits", async ({ pa
   await expect(page.locator(".wipe")).toBeHidden();
 });
 
+test("three cars sweep the page away and bring the next one", async ({ page }) => {
+  await page.goto("/");
+  const wipe = page.locator(".wipe");
+  await expect(wipe).toBeHidden();
+  await page.locator(".menu").getByRole("link", { name: "Garage" }).click();
+  await expect(wipe).toBeVisible();
+  const lanes = await wipe.locator("div").evaluateAll((all) => all.map((lane) => lane.getAnimations()[0].effect!.getComputedTiming().duration));
+  expect(lanes).toEqual([420, 420, 420]);
+  expect(new URL(page.url()).pathname).toBe("/"); // it changes once the screen is covered
+  await expect(page).toHaveURL(/\/garage\/$/);
+  await expect(wipe).toBeHidden();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(wipe).toBeHidden();
+  await page.getByRole("link", { name: "How it makes them" }).click();
+  await expect(page).toHaveURL(/\/download\/#tracks$/);
+  await expect(page.getByRole("heading", { name: "Endless tracks, no AI" })).toBeInViewport();
+});
+
+test("a link to a part of the page scrolls there smoothly", async ({ page }) => {
+  await page.goto("/how-to-play/");
+  await page.locator(".jump").getByRole("link", { name: "Questions" }).click();
+  const start = await page.evaluate(() => scrollY);
+  await expect(page.getByRole("heading", { level: 2, name: "Questions" })).toBeInViewport();
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(start + 100); // still on its way at first
+});
+
 test("without WebGL the pictures stay", async ({ baseURL }) => {
   const browser = await chromium.launch({ args: ["--disable-gpu", "--disable-3d-apis"] });
   const page = await browser.newPage();

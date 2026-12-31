@@ -27,7 +27,7 @@ Environment variables, read when the site is built. Build again after a change.
 | Variable | What it does | When empty |
 |---|---|---|
 | `NEXT_PUBLIC_SITE_URL` | The site's address, `https://...`. Used for canonical links, share cards, sitemap and feed. | The address the host gives |
-| `NEXT_PUBLIC_DOWNLOAD_URL` | Where the game is downloaded. **Set this on release day:** every button changes from "Coming soon" to "Download the game". | "Coming soon" |
+| `NEXT_PUBLIC_DOWNLOAD_URL` | Where the game is downloaded. **Set this on release day:** every button changes from "Coming early 2027" to "Download the game". The date is `RELEASE` and `CTA` in `lib/site.ts`. | "Coming early 2027" |
 | `NEXT_PUBLIC_NOTIFY_URL` | Address of a form service that takes a POST with the field `email`. Shows the email form on the download page and a note on the privacy page. | No form |
 
 ## Where things are

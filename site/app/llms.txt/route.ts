@@ -1,8 +1,8 @@
 import { CARS, ENGINE_NAME } from "@/content/cars";
 import { CONTROLS, FAQ } from "@/content/game";
 import { absolute } from "@/lib/seo";
-import { DOWNLOAD_URL, RELEASED, SITE_NAME, TAGLINE } from "@/lib/site";
-import { OPEN } from "@/lib/world";
+import { DOWNLOAD_URL, RELEASE, RELEASED, SITE_NAME, TAGLINE } from "@/lib/site";
+import { COUNTRIES, OPEN } from "@/lib/world";
 
 export const dynamic = "force-static";
 
@@ -13,7 +13,7 @@ export function GET() {
 
 > ${TAGLINE}
 
-Status: ${RELEASED ? `released, download at ${DOWNLOAD_URL}` : "not released yet; there is no public download"}. Systems: Windows, macOS, Linux and Batocera. Players: one to four on one screen. Online play is not open yet. The project has no connection with any car maker.
+Status: ${RELEASED ? `released, download at ${DOWNLOAD_URL}` : `planned for ${RELEASE.toLowerCase()}; there is no public download yet`}. Systems: desktop (Windows, macOS, Linux and Batocera) and mobile. Cars: ten to start with, more to unlock. World Tour: ${COUNTRIES} countries. Players: one to four on one screen; online with friends, up to sixteen cars, from the release. Tracks outside the World Tour come from an offline algorithm, not from AI, and never run out. The project has no connection with any car maker.
 
 ## Pages
 

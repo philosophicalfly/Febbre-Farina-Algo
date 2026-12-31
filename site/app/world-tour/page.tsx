@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageEnd } from "@/components/ui";
 import { WorldPicker } from "@/components/world-picker";
 import { Breadcrumbs, pageMeta } from "@/lib/seo";
-import { LOCKED, OPEN } from "@/lib/world";
+import { COUNTRIES, LOCKED, OPEN } from "@/lib/world";
 
 export const metadata: Metadata = pageMeta({
   title: "World Tour, the racing career mode",
@@ -19,7 +19,7 @@ export default function WorldTour() {
         <div className="wrap">
           <div className="heading">
             <h1>World Tour</h1>
-            <p className="lead">Four countries to look at. The padlocks are for you to open.</p>
+            <p className="lead">{COUNTRIES} countries, three tracks in each. Four are here to look at. The padlocks are for you to open.</p>
           </div>
           <h2 className="sr-only">Pick a country on the globe</h2>
           <WorldPicker open={OPEN} locked={LOCKED} row />

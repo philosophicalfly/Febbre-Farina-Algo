@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Film } from "@/components/film";
 import { Garage } from "@/components/garage";
 import { HeroPicture } from "@/components/hero";
@@ -9,14 +10,14 @@ import { WorldPicker } from "@/components/world-picker";
 import { FILM } from "@/content/film";
 import { absolute, JsonLd, pageMeta } from "@/lib/seo";
 import { DOWNLOAD_URL, RELEASED, SITE_NAME, TAGLINE } from "@/lib/site";
-import { LOCKED, OPEN } from "@/lib/world";
+import { COUNTRIES, LOCKED, OPEN } from "@/lib/world";
 
 const title = "Febbre Farina: arcade racing game with split screen for four";
 
 export const metadata: Metadata = {
   ...pageMeta({
     title,
-    description: "A loud nineties-style arcade racer for Windows, macOS, Linux and Batocera. Eleven Italian cars, a World Tour, split screen and a drift button.",
+    description: "A loud nineties-style arcade racer coming early 2027 to desktop and mobile. Ten cars to start with, 21 countries, endless tracks and online races.",
     path: "/",
   }),
   title: { absolute: title },
@@ -48,7 +49,7 @@ export default function Home() {
         <HeroPicture />
         <div className="wrap hero-text">
           <h1><img src="/logo.webp" alt="Febbre Farina" width={1022} height={425} fetchPriority="high" /></h1>
-          <p>{TAGLINE}</p>
+          <p>An arcade racer for desktop and mobile. Ten cars to start with, more to unlock.</p>
           <div className="buttons">
             <MainAction big />
             <Button href="#film" big>Watch the film</Button>
@@ -61,15 +62,15 @@ export default function Home() {
         <div className="wrap">
           <h2 className="sr-only">Gameplay film</h2>
           <Film />
-          <p className="film-words">You start sixteenth. Fifteen rivals, three bottles of boost, and no help with the steering.</p>
+          <p className="film-words">You start sixteenth. Fifteen rivals, three bottles of boost, and no help with the steering. Drift through the hard corners, or you will be mowing the grass.</p>
         </div>
       </section>
 
       <section className="band band-sea">
         <div className="wrap">
           <div className="heading">
-            <h2>Race around the world</h2>
-            <p className="lead">Win a country and the next one opens. What waits behind the padlocks is yours to find out.</p>
+            <h2>Race through {COUNTRIES} countries</h2>
+            <p className="lead">Three tracks in each. Win a country and the next one opens. What waits behind the padlocks is yours to find out.</p>
           </div>
           <WorldPicker open={OPEN} locked={LOCKED}><Button href="/world-tour/">See the World Tour</Button></WorldPicker>
         </div>
@@ -78,7 +79,10 @@ export default function Home() {
       <section className="band band-shop">
         <div className="wrap">
           <div className="heading heading-row">
-            <h2>Pick one of eleven Italian cars</h2>
+            <div>
+              <h2>Start with ten cars, unlock more</h2>
+              <p className="lead">All Italian at heart, all yours to paint. New ones unlock as you play.</p>
+            </div>
             <Button href="/garage/">Open the garage</Button>
           </div>
           <Garage row={false} />
@@ -88,20 +92,30 @@ export default function Home() {
       <section className="band band-night">
         <div className="wrap trio">
           <div>
-            <Shot id="split" alt="Two players racing on one screen, cut along a diagonal" sizes="(max-width: 900px) 92vw, 400px" />
+            <Shot id="four" alt="Four players racing on one screen, a quarter each" sizes="(max-width: 900px) 92vw, 400px" />
             <h2>Four players, one screen</h2>
-            <p>Split it across, down the middle, or along a diagonal nobody asked for.</p>
+            <p>A quarter each. With two of you, split it across, down the middle, or along a diagonal nobody asked for.</p>
           </div>
           <div>
-            <Radio />
-            <h2>A radio worth turning up</h2>
-            <p>Songs made for the game.</p>
+            <Shot id="grand-prix" sizes="(max-width: 900px) 92vw, 400px" />
+            <h2>Online with friends</h2>
+            <p>Open a room, send the code and race with up to sixteen cars, one race or a whole championship.</p>
           </div>
           <div>
             <Shot id="redwoods" sizes="(max-width: 900px) 92vw, 400px" />
-            <h2>Tracks drawn as you play</h2>
-            <p>Outside the World Tour, the game makes its own circuits, from redwood roads to neon beaches.</p>
+            <h2>Tracks without end</h2>
+            <p>The game keeps making new circuits, offline and without AI. <Link href="/download/#tracks">How it makes them</Link></p>
           </div>
+        </div>
+      </section>
+
+      <section className="band band-road">
+        <div className="wrap radio-band">
+          <div>
+            <h2>A radio worth turning up</h2>
+            <p className="lead">Songs made for the game. Press play.</p>
+          </div>
+          <Radio />
         </div>
       </section>
       <PageEnd href="/how-to-play/" title="Learn to play">Try the start in your browser: five lamps, one throttle.</PageEnd>

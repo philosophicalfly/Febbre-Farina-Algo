@@ -10,6 +10,7 @@ const ABOUT: Record<string, string> = {
 /** The countries the site shows, each with one of its tracks. */
 export const OPEN = data.open.map((c) => ({ ...c, about: ABOUT[c.slug], distance: `${c.laps} laps of ${c.km} km` }));
 export const LOCKED = data.locked;
+export const COUNTRIES = OPEN.length + LOCKED.length;
 
 export type Country = (typeof OPEN)[number];
 export type Pin = (typeof LOCKED)[number];

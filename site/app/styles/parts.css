@@ -52,7 +52,7 @@
 .btn-hold { touch-action: none; -webkit-touch-callout: none; }
 .buttons { display: flex; flex-wrap: wrap; gap: 16px 12px; }
 @media (max-width: 480px) {
-  .btn-big { --tall: 54px; padding-inline: clamp(14px, 4.6vw, 20px); font-size: clamp(16px, 4.6vw, 18px); }
+  .btn-big { --tall: 54px; padding-inline: clamp(10px, 3.4vw, 20px); font-size: clamp(15px, 4.1vw, 18px); }
   .buttons { gap: 14px 6px; }
 }
 
@@ -133,19 +133,32 @@ details[open] > summary::after { transform: translateY(3px) rotate(-135deg); }
   .footer-small { grid-column: 1; }
 }
 
-/* The wipe between two pages */
-.wipe { display: none; }
-@media (prefers-reduced-motion: no-preference) {
-  .wipe {
-    display: block; position: fixed; inset: 0 -30vh; z-index: 20; background: var(--red); pointer-events: none;
-    clip-path: polygon(0 0, 100% 0, 97% 10%, 100% 20%, 97% 30%, 100% 40%, 97% 50%, 100% 60%, 97% 70%, 100% 80%, 97% 90%, 100% 100%, 0 100%, 3% 90%, 0 80%, 3% 70%, 0 60%, 3% 50%, 0 40%, 3% 30%, 0 20%, 3% 10%);
-    animation: wipe 0.5s cubic-bezier(0.6, 0, 0.4, 1) forwards;
-  }
+/* The sweep between two pages: three lanes, each with its car at the front. Shut, the cars are past the edge. */
+.wipe { position: fixed; inset: 0; z-index: 20; overflow: hidden; pointer-events: none; --lane: calc(100lvh / 3); --slant: calc(var(--lane) * 0.26); --car: clamp(220px, 40vw, 620px); }
+.wipe-rest { visibility: hidden; }
+.wipe div { position: absolute; left: calc(-1 * var(--slant)); display: flex; align-items: center; justify-content: flex-end; width: calc(100vw + 2 * var(--slant) + var(--car)); height: calc(var(--lane) + 1px); padding-right: var(--slant); animation-duration: 0.42s; animation-timing-function: linear; animation-fill-mode: both; }
+.wipe div::before { content: ""; position: absolute; inset: 0; background: var(--night); transform: skewX(var(--lean)); }
+.wipe div + div::before { border-top: 4px solid var(--red); }
+.wipe div:nth-child(1) { animation-delay: 0.05s; }
+.wipe div:nth-child(2) { top: var(--lane); }
+.wipe div:nth-child(3) { top: calc(2 * var(--lane)); animation-delay: 0.1s; }
+.wipe img { position: relative; width: var(--car); }
+/* speed lines behind the car */
+.wipe div::after { content: ""; position: absolute; right: calc(var(--slant) + var(--car) + 16px); width: 40vw; height: calc(var(--car) * 0.14); background: linear-gradient(var(--red) 0 0) 100% 0 / 60% 4px, linear-gradient(var(--red) 0 0) 100% 50% / 100% 4px, linear-gradient(var(--red) 0 0) 100% 100% / 45% 4px; background-repeat: no-repeat; }
+.wipe-shut div { animation-name: lane-shut; }
+.wipe-open div { animation-name: lane-open; }
+@keyframes lane-shut { from { transform: translateX(-100%); } }
+@keyframes lane-open { to { transform: translateX(100%); } }
+/* for those who asked for less motion, a short fade */
+@media (prefers-reduced-motion: reduce) {
+  .wipe div:nth-child(n) { animation-duration: 0.18s; animation-delay: 0s; }
+  .wipe div:nth-child(n)::before { border: 0; }
+  .wipe img, .wipe div::after { display: none; }
+  .wipe-shut div { animation-name: fade-in; }
+  .wipe-open div { animation-name: fade-out; }
 }
-@keyframes wipe {
-  from { transform: translateX(0); }
-  to { transform: translateX(110%); visibility: hidden; }
-}
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes fade-out { to { opacity: 0; } }
 
 /* 3D stages: the picture stands behind until the scene is drawn */
 .stage { position: absolute; inset: 0; }
