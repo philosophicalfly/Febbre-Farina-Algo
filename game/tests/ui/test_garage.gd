@@ -10,6 +10,7 @@ func test_nothing_hangs_before_the_windows(t) -> void:
 	for variant in 2:
 		var shop: Control = GarageView.new(variant)
 		t.root.add_child(shop)
+		shop.furnish()
 		var windows: Array[Rect2] = []
 		for x: float in shop._windows():
 			windows.append(Rect2(Vector2(x, 3.3) - WINDOW * 0.5, WINDOW).grow(-0.02))
@@ -44,3 +45,13 @@ func test_the_fan_turns(t) -> void:
 		shop._process(0.05)
 		t.ok(not blades.global_basis.is_equal_approx(was), "shop %d: it turns" % variant)
 		shop.free()
+
+
+## Nobody sits in the cars that are being mended.
+func test_parked_cars_are_empty(t) -> void:
+	var game: Node = t.root.get_node("Game")
+	var shop: Control = GarageView.new(0)
+	t.root.add_child(shop)
+	shop.show_car(game.CARS[0], game.paint_of(game.CARS[0]).values())
+	t.ok(shop.view.find_children("*", "Pilot", true, false).size() == 1, "one driver, in the car on the rollers")
+	shop.free()

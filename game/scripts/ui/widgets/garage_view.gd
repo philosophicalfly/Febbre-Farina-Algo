@@ -75,13 +75,18 @@ func _ready() -> void:
 	view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(view)
 	move_child(view, 0)
-	_build_room()
-	_set_quality()
 	Game.settings_changed.connect(_set_quality)
 	view.add_child(camera)
 	camera.keep_aspect = Camera3D.KEEP_WIDTH
 	resized.connect(_aim)
 	_aim()
+
+
+## The room itself, built when its first car comes in: the game starts sooner without it.
+func furnish() -> void:
+	if view.get_child_count() == 1: # the camera
+		_build_room()
+		_set_quality()
 
 
 func _set_quality() -> void:
@@ -118,6 +123,7 @@ func _aim() -> void:
 ## Stands `entry` (an entry of Game.CARS) in the room, painted `paint` ([primary, secondary]). It
 ## is simply there: the `others` are built behind it, hidden, in their order, so that a change is instant.
 func show_car(entry: Dictionary, paint: Array, others: Array = []) -> void:
+	furnish()
 	var id := str(entry["id"])
 	var next := _holder(entry, paint)
 	if _paints[id] != paint:
@@ -338,16 +344,7 @@ func _far_side(room: Node3D, wood: Color, rng: RandomNumberGenerator) -> void:
 		_box(Vector3(0.08, 0.95, 0.6), Color("34363d"), Vector3(-2.2 + k * 0.63, 0.475, FRONT - 0.4), room)
 	# cars waiting their turn
 	for c: Array in ([[-6.0, 4], [1.2 if variant == 0 else -1.2, 6]] if detail >= 1.0 else []):
-		var entry: Dictionary = Game.CARS[int(c[1])]
-		var other := _car_of(entry)
-		var holder := Node3D.new()
-		holder.position = Vector3(float(c[0]), 0.0, FRONT - 2.0) # outside the camera's walk
-		holder.rotation.y = PI * 0.5 + 0.06 * float(c[1])
-		var keep := Node3D.new() # not a direct Car child of the holder: it stays still
-		holder.add_child(keep)
-		keep.add_child(other)
-		room.add_child(holder)
-		_dress(other, Game.paint_of(entry).values())
+		_spare_car(int(c[1]), Vector3(float(c[0]), 0.0, FRONT - 2.0), PI * 0.5 + 0.06 * float(c[1]), room) # outside the camera's walk
 	_tyres(Vector3(7.8, 0.0, FRONT - 1.2), 6, room)
 	_tyres(Vector3(9.0, 0.0, FRONT - 1.7), 4, room)
 	for d: Array in [[10.2, 9.0, Color("23326b")], [10.4, 8.1, Color("c4141c")], [-10.4, 9.6, Color("1f5236")]]:
@@ -379,8 +376,8 @@ func _made_of(color: Color) -> Stuff:
 	return Stuff.WOOD if color.h > 0.05 and color.h < 0.12 and color.s < 0.8 and color.v < 0.6 else Stuff.PAINT
 
 
-## A part of the room; _bake gives it its place in the one mesh.
-func _add(mesh: Mesh, color: Color, at: Vector3, parent: Node3D, rot := Vector3.ZERO, glow := false) -> MeshInstance3D:
+## A part of the room, `mesh` stretched by `by`; _bake gives it its place in the one mesh.
+func _add(mesh: Mesh, by: Vector3, color: Color, at: Vector3, parent: Node3D, rot := Vector3.ZERO, glow := false) -> MeshInstance3D:
 	var stuff := _stuff
 	if glow and stuff != Stuff.EVENING:
 		stuff = Stuff.GLOW
@@ -392,6 +389,7 @@ func _add(mesh: Mesh, color: Color, at: Vector3, parent: Node3D, rot := Vector3.
 	mi.mesh = mesh
 	mi.position = at
 	mi.rotation = rot
+	mi.scale = by
 	mi.set_meta(&"paint", paint)
 	parent.add_child(mi)
 	return mi
@@ -399,40 +397,29 @@ func _add(mesh: Mesh, color: Color, at: Vector3, parent: Node3D, rot := Vector3.
 
 func _box(size_m: Vector3, color: Color, at: Vector3, parent: Node3D, rot := Vector3.ZERO, glow := false) -> MeshInstance3D:
 	if minf(size_m.x, minf(size_m.y, size_m.z)) >= 0.1 and detail >= 1.0 and not glow:
-		return _add(WorkshopMesh.worn_box(size_m), color, at, parent, rot)
-	var m := BoxMesh.new()
-	m.size = size_m
-	return _add(m, color, at, parent, rot, glow)
+		return _add(WorkshopMesh.worn_box(size_m), Vector3.ONE, color, at, parent, rot)
+	return _add(WorkshopMesh.shape(WorkshopMesh.Shape.BOX), size_m, color, at, parent, rot, glow)
 
 
 func _rod(a: Vector3, b: Vector3, radius: float, color: Color, parent: Node3D) -> void:
-	var m := CylinderMesh.new()
-	m.top_radius = radius
-	m.bottom_radius = radius
-	m.height = a.distance_to(b)
-	m.radial_segments = _seg(24)
-	var mi := _add(m, color, (a + b) * 0.5, parent)
-	var up := (b - a).normalized()
+	var rod := WorkshopMesh.shape(WorkshopMesh.Shape.CYLINDER, _seg(24), 4)
+	_span(_add(rod, Vector3(radius, a.distance_to(b), radius), color, (a + b) * 0.5, parent), b - a)
+
+
+## Turns a part that stands upright to point along `way`.
+func _span(part: MeshInstance3D, way: Vector3) -> void:
+	var up := way.normalized()
 	var side := up.cross(Vector3.RIGHT if absf(up.x) < 0.9 else Vector3.FORWARD).normalized()
-	mi.basis = Basis(side, up, side.cross(up))
+	part.basis = Basis(side, up, side.cross(up)) * Basis.from_scale(part.scale)
 
 
 func _ball(radius: float, color: Color, at: Vector3, parent: Node3D) -> void:
-	var m := SphereMesh.new()
-	m.radius = radius
-	m.height = radius * 2.0
-	m.radial_segments = _seg(40)
-	m.rings = _seg(20) / 2
-	_add(m, color, at, parent)
+	_add(WorkshopMesh.shape(WorkshopMesh.Shape.BALL, _seg(40), _seg(20) / 2), Vector3.ONE * radius, color, at, parent)
 
 
 func _ring(inner: float, outer: float, color: Color, at: Vector3, parent: Node3D, rot := Vector3.ZERO) -> void:
-	var m := TorusMesh.new()
-	m.inner_radius = inner
-	m.outer_radius = outer
-	m.rings = _seg(64)
-	m.ring_segments = _seg(24) / 2 if detail < 1.0 else 24
-	_add(m, color, at, parent, rot)
+	var ring := WorkshopMesh.shape(WorkshopMesh.Shape.RING, _seg(64), _seg(24) / 2 if detail < 1.0 else 24, inner / outer)
+	_add(ring, Vector3.ONE * outer, color, at, parent, rot)
 
 
 func _text(text: String, at: Vector3, size_px: int, color: Color, parent: Node3D) -> void:
@@ -450,22 +437,13 @@ func _text(text: String, at: Vector3, size_px: int, color: Color, parent: Node3D
 # ---------------------------------------------------------------- people
 
 func _capsule(radius: float, height: float, color: Color, at: Vector3, parent: Node3D, rot := Vector3.ZERO) -> MeshInstance3D:
-	var m := CapsuleMesh.new()
-	m.radius = radius
-	m.height = height
-	m.radial_segments = _seg(48)
-	m.rings = _seg(16) / 2
-	return _add(m, color, at, parent, rot)
+	var capsule := WorkshopMesh.shape(WorkshopMesh.Shape.CAPSULE, _seg(48), _seg(16) / 2, height / radius)
+	return _add(capsule, Vector3.ONE * radius, color, at, parent, rot)
 
 
 func _cyl(top: float, bottom: float, height: float, color: Color, at: Vector3, parent: Node3D, rot := Vector3.ZERO, glow := false) -> MeshInstance3D:
-	var m := CylinderMesh.new()
-	m.top_radius = top
-	m.bottom_radius = bottom
-	m.height = height
-	m.radial_segments = _seg(56)
-	m.rings = 1
-	return _add(m, color, at, parent, rot, glow)
+	var cylinder := WorkshopMesh.shape(WorkshopMesh.Shape.CYLINDER, _seg(56), 1, top / bottom)
+	return _add(cylinder, Vector3(bottom, height, bottom), color, at, parent, rot, glow)
 
 
 ## A limb as two tapered tubes with a round joint: shoulder or hip, elbow or knee, hand or foot.
@@ -477,10 +455,7 @@ func _limb(a: Vector3, b: Vector3, c: Vector3, r: float, upper: Color, lower: Co
 
 
 func _tube(a: Vector3, b: Vector3, ra: float, rb: float, color: Color, parent: Node3D) -> void:
-	var mi := _cyl(rb, ra, a.distance_to(b), color, (a + b) * 0.5, parent)
-	var up := (b - a).normalized()
-	var side := up.cross(Vector3.RIGHT if absf(up.x) < 0.9 else Vector3.FORWARD).normalized()
-	mi.basis = Basis(side, up, side.cross(up))
+	_span(_cyl(rb, ra, a.distance_to(b), color, (a + b) * 0.5, parent), b - a)
 
 
 ## A mechanic in blue overalls and cap, facing +z. `pose`: "stand" (spanner in hand), "lean"
@@ -510,10 +485,10 @@ func _mechanic(at: Vector3, pose: String, face: float, parent: Node3D) -> void:
 	body.position.y = hip
 	body.rotation.x = 0.55 if pose == "lean" else (0.2 if pose == "kneel" else 0.04)
 	man.add_child(body)
-	_cyl(0.235, 0.225, 0.2, blue, Vector3(0, 0.08, 0), body).scale.z = 0.72
-	_cyl(0.245, 0.245, 0.07, boot, Vector3(0, 0.17, 0), body).scale.z = 0.74 # belt
+	_cyl(0.235, 0.225, 0.2, blue, Vector3(0, 0.08, 0), body).scale.z *= 0.72
+	_cyl(0.245, 0.245, 0.07, boot, Vector3(0, 0.17, 0), body).scale.z *= 0.74 # belt
 	_box(Vector3(0.09, 0.06, 0.02), Color("b9bdc8"), Vector3(0, 0.17, 0.18), body)
-	_cyl(0.33, 0.23, 0.46, blue, Vector3(0, 0.43, 0), body).scale.z = 0.66 # chest
+	_cyl(0.33, 0.23, 0.46, blue, Vector3(0, 0.43, 0), body).scale.z *= 0.66 # chest
 	_capsule(0.15, 0.7, blue, Vector3(0, 0.64, 0), body, Vector3(0, 0, PI * 0.5)) # shoulders
 	_box(Vector3(0.022, 0.5, 0.012), Color("b9bdc8"), Vector3(0, 0.44, 0.185), body) # zip
 	_box(Vector3(0.15, 0.11, 0.015), dark, Vector3(-0.14, 0.53, 0.19), body) # pocket
@@ -552,7 +527,7 @@ func _mechanic(at: Vector3, pose: String, face: float, parent: Node3D) -> void:
 	_ball(0.172, Color("2a1c14"), Vector3(0, 0.02, -0.022), head) # hair
 	_cyl(0.135, 0.185, 0.11, blue, Vector3(0, 0.135, -0.005), head)
 	_ball(0.028, dark, Vector3(0, 0.195, -0.005), head)
-	_cyl(0.12, 0.12, 0.022, dark, Vector3(0, 0.095, 0.16), head).scale.z = 0.75 # peak
+	_cyl(0.12, 0.12, 0.022, dark, Vector3(0, 0.095, 0.16), head).scale.z *= 0.75 # peak
 	_stuff = Stuff.AUTO
 
 
@@ -583,8 +558,8 @@ func _drum(at: Vector3, color: Color, parent: Node3D) -> void:
 		_ball(0.014, Color("b9bdc8"), at + Vector3(cos(TAU * k / 10.0) * 0.305, 0.985, sin(TAU * k / 10.0) * 0.305), parent)
 
 
-func _spare_car(at: Vector3, yaw: float, parent: Node3D) -> void:
-	var entry: Dictionary = Game.CARS[8 if variant == 0 else 3]
+func _spare_car(which: int, at: Vector3, yaw: float, parent: Node3D) -> void:
+	var entry: Dictionary = Game.CARS[which]
 	var other := _car_of(entry)
 	var holder := Node3D.new()
 	holder.position = at
@@ -592,6 +567,7 @@ func _spare_car(at: Vector3, yaw: float, parent: Node3D) -> void:
 	holder.add_child(other)
 	parent.add_child(holder)
 	_dress(other, Game.paint_of(entry).values())
+	other.find_child("Pilot", true, false).free() # it waits to be mended
 
 
 # ---------------------------------------------------------------- the room
@@ -704,7 +680,7 @@ func _build_room() -> void:
 			_rod(Vector3(lift_x + side, 1.45, lift_z), Vector3(lift_x + side * 0.45, 1.45, lift_z + k), 0.06, steel, room)
 	_box(Vector3(3.2, 0.14, 0.2), red, Vector3(lift_x, 3.35, lift_z), room)
 	if detail >= 1.0: # one car a room is enough where four rooms are drawn at once
-		_spare_car(Vector3(lift_x, 1.5, lift_z), 0.35 * mirror + PI * 0.5 * mirror, room)
+		_spare_car(8 if variant == 0 else 3, Vector3(lift_x, 1.5, lift_z), 0.35 * mirror + PI * 0.5 * mirror, room)
 
 	# workbench along the far wall, with vice, boxes and cans
 	var bench_x := -9.1 * mirror

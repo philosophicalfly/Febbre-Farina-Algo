@@ -3,6 +3,52 @@ extends RefCounted
 ## meta "paint" holds its colour and, in the alpha, what it is made of.
 
 
+enum Shape { BOX, CYLINDER, BALL, RING, CAPSULE }
+
+## [shape, segments, rings, ratio] -> its mesh. A part's corners must be read back from the graphics card, a third of a
+## millisecond each time, so the shop's thousand parts are a few shapes made once and stretched. Meta "arrays" has them.
+static var _shapes: Dictionary = {}
+
+
+## A shape of size 1 (radius 1 if it is round). `ratio`: a cylinder's top to its foot, a ring's hole to its rim, a
+## capsule's height to its radius.
+static func shape(kind: Shape, segments := 0, rings := 1, ratio := 1.0) -> Mesh:
+	var key := [kind, segments, rings, ratio]
+	if not _shapes.has(key):
+		var mesh: PrimitiveMesh
+		match kind:
+			Shape.BOX:
+				mesh = BoxMesh.new()
+			Shape.CYLINDER:
+				mesh = CylinderMesh.new()
+				mesh.height = 1.0
+				mesh.bottom_radius = 1.0
+				mesh.top_radius = ratio
+				mesh.radial_segments = segments
+				mesh.rings = rings
+			Shape.BALL:
+				mesh = SphereMesh.new()
+				mesh.radius = 1.0
+				mesh.height = 2.0
+				mesh.radial_segments = segments
+				mesh.rings = rings
+			Shape.RING:
+				mesh = TorusMesh.new()
+				mesh.inner_radius = ratio
+				mesh.outer_radius = 1.0
+				mesh.rings = segments
+				mesh.ring_segments = rings
+			Shape.CAPSULE:
+				mesh = CapsuleMesh.new()
+				mesh.radius = 1.0
+				mesh.height = ratio
+				mesh.radial_segments = segments
+				mesh.rings = rings
+		mesh.set_meta(&"arrays", mesh.get_mesh_arrays())
+		_shapes[key] = mesh
+	return _shapes[key]
+
+
 ## A box whose edges are worn round and so catch the light.
 static func worn_box(size_m: Vector3) -> ArrayMesh:
 	var by := minf(size_m[size_m.min_axis_index()] * 0.2, 0.03)
@@ -45,6 +91,7 @@ static func worn_box(size_m: Vector3) -> ArrayMesh:
 	arrays[Mesh.ARRAY_INDEX] = index
 	var out_mesh := ArrayMesh.new()
 	out_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	out_mesh.set_meta(&"arrays", arrays)
 	return out_mesh
 
 
@@ -55,7 +102,7 @@ static func joined(parts: Array, into: Transform3D) -> ArrayMesh:
 	var colours := PackedColorArray()
 	var index := PackedInt32Array()
 	for part: MeshInstance3D in parts:
-		var arrays := part.mesh.surface_get_arrays(0)
+		var arrays: Array = part.mesh.get_meta(&"arrays")
 		var place := into * part.global_transform
 		var first := verts.size()
 		verts.append_array(place * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array))
