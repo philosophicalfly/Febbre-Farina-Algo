@@ -1,11 +1,9 @@
 extends SceneTree
-## Can the game be won? Races against the fifteen rivals of a difficulty, the slowest on pole and the
-## player last, in the best car of the older rows or the one named with --car, driven by a stand-in:
-## "gas" leaves the line on the limiter and never boosts, "good" leaves it on
-## the right revs and boosts, "pro" also drives the cleaner line and gets the bottle every lap. A player
-## tries again, so "good" and "pro" race each PLAN of spending their boosts and the best one counts.
-##   godot --headless --path game -s res://tests/bench_rivals.gd -- [--shard K/N] [--car ID] [track ids ...]
-## One line a track, level and player: place, sectors held (the best of the race) of the track's.
+## How hard are the rivals, and do they race each other? Races of sixteen on each difficulty, the slowest rival on pole
+## and the player last, driven by a stand-in: "gas" leaves the line on the limiter and never boosts, "good" leaves it on
+## the right revs and boosts here and there, "pro" also drives the cleaner line and gets the bottle every lap.
+##   godot --headless --path game -s res://tests/bench_rivals.gd -- [--shard K/N] [--races N] [--cars ID,ID] [--levels easy,hard] [track ids ...]
+## One line a race: the player's place, then what the rivals did among themselves (_field).
 const TestSim := preload("res://tests/sim/test_sim.gd")
 const Brain := preload("res://scripts/ai/rival_brain.gd")
 const Specs := preload("res://scripts/sim/car_specs.gd")
@@ -13,134 +11,112 @@ const CarSim := preload("res://scripts/sim/car_sim.gd")
 const Bots := preload("res://scripts/sim/bots.gd")
 ## [skill, revs at GO, bottles a lap]
 const PLAYERS := {"gas": [0.7, 9000.0, 0], "good": [0.85, 6500.0, 0], "pro": [0.92, 6500.0, 1]}
-const RUNS := {"normal": ["gas", "good"], "hard": ["good", "pro"]}
-## [s between boosts, laps driven before the first, one a sector]
-const PLANS := [[0.2, 0, false], [2.0, 0, false], [6.0, 0, false], [0.2, 1, false], [2.0, 1, false], [0.2, 0, true], [0.2, 1, true]]
-## ... and then places picked at random: what a player finds who keeps trying on one track.
-const TRIES := 30
-
-var car := _best_car() ## the player's, an entry of Specs.CARS
+const RUNS := {"easy": ["gas", "good"], "normal": ["gas", "good", "pro"], "hard": ["good", "pro"]}
+const CLUMP := 40.0 ## metres of road: the most rivals ever found on so much of it at once
 
 
 func _initialize() -> void:
-	var args := Array(OS.get_cmdline_user_args())
-	var shard := [0, 1]
-	if args.has("--shard"):
-		var at := args.find("--shard")
-		shard = Array(str(args[at + 1]).split("/")).map(func(t: String) -> int: return int(t))
-		args = args.slice(0, at) + args.slice(at + 2)
-	if args.has("--car"):
-		var at := args.find("--car")
-		car = Specs.CARS.filter(func(c: Array) -> bool: return c[0] == args[at + 1])[0]
-		args = args.slice(0, at) + args.slice(at + 2)
-	if args.is_empty():
+	var asked := {"--shard": "0/1", "--races": "3", "--cars": "mascherati_racer", "--levels": "easy,normal,hard"}
+	var tracks: Array = []
+	var args := OS.get_cmdline_user_args()
+	var at := 0
+	while at < args.size():
+		if asked.has(args[at]):
+			asked[args[at]] = args[at + 1]
+			at += 1
+		else:
+			tracks.append(args[at])
+		at += 1
+	if tracks.is_empty():
 		for file in DirAccess.get_files_at("res://assets/world/tracks"):
-			if file.begins_with("wt_") and file.ends_with(".json") and not file.ends_with("_route.json"):
-				args.append(file.get_basename())
-		args.sort()
-	for i in range(shard[0], args.size(), shard[1]):
-		for level: String in RUNS:
+			if file.ends_with(".road.gz"):
+				tracks.append(file.trim_suffix(".road.gz"))
+	var todo: Array = []
+	for id: String in tracks:
+		for level: String in asked["--levels"].split(","):
 			for player: String in RUNS[level]:
-				var best := [99, -1, 0] # place, sectors held, of (the first race beats it)
-				var tries: Array = [PLANS[0]] if player == "gas" else PLANS + range(TRIES)
-				for plan: Variant in tries:
-					var got := _race(str(args[i]), level, player, plan)
-					# winning comes first, then the sectors
-					if int(got[0] == 1) * 10 + got[1] > int(best[0] == 1) * 10 + best[1]:
-						best = got
-					if best[0] == 1 and best[1] == best[2]:
-						break
-				print("R %s %s %s place %d sectors %d/%d" % [args[i], level, player, best[0], best[1], best[2]])
+				for car: String in asked["--cars"].split(","):
+					for k in int(asked["--races"]):
+						todo.append([id, level, player, car, k])
+	var shard := Array(str(asked["--shard"]).split("/")).map(func(t: String) -> int: return int(t))
+	for i in range(shard[0], todo.size(), shard[1]):
+		print("R %s %s %s %s %s" % [todo[i][0], todo[i][1], todo[i][2], todo[i][3], _race.callv(todo[i])])
 	quit()
 
 
-func _best_car() -> Array:
-	var best: Array = Specs.CARS[0]
-	for c: Array in Specs.CARS.slice(0, Specs.V8_FROM):
-		if float(c[1]) * float(c[2]) > float(best[1]) * float(best[2]):
-			best = c
-	return best
+## Race `k` of its kind: the same every time it is run.
+func _race(id: String, level: String, player: String, car_id: String, k: int) -> String:
+	var card: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/world/tracks/%s.json" % id))["card"]
+	var sim: RefCounted = TestSim.bot_race(id, 16, hash(id) + k, int(card.get("laps", 2)))
+	var car: int = Specs.CARS.find(Specs.CARS.filter(func(c: Array) -> bool: return c[0] == car_id)[0])
+	var how: Array = PLAYERS[player]
+	for i in 15:
+		_seat(sim, i, level, 14 - i, car)
+	var me: Brain = sim.brains[15]
+	var st: RefCounted = sim.cars[15]
+	me.top = Specs.top(car)
+	me.pull = Specs.accel(car)
+	me.skill = how[0]
+	me.burst = 0
+	me.start_top = 0.0
+	me.lane = 0.0
+	me.laps = sim.rules.laps
+	me.setup(st)
+	me._wait = 0.0 if player != "gas" else 0.3
+	me._saver = false # none of a rival's own habits
+	st.nitro = 0 if player == "gas" else 3
+	st.rev = how[1]
+	for i in 16:
+		sim.cars[i].can_skid = false
+		sim.humans[i] = false # the bottle is counted below
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([id, k])
+	var spots: Array = range(st.nitro + how[2] * sim.rules.laps).map(func(_i: int) -> float: return dice.randf() * sim.rules.laps * sim.rules.length)
+	spots.sort() # metres into the race at which the player boosts
+	var none := PackedInt32Array()
+	var mine: RefCounted = sim.rules.entries[15]
+	var lap := 0
+	var seen: Array = [] # the rivals' distances, once a second
+	for tick in 90 * 600:
+		me._cool = 0.0 if not spots.is_empty() and mine.dist >= spots[0] and _open_road(sim.data.track, st.s) else 1.0
+		var was: float = st.nitro_left
+		sim.step(none)
+		if st.nitro_left > was:
+			spots.pop_front()
+		if mine.laps_done > lap:
+			lap = mine.laps_done
+			st.nitro += how[2]
+		if tick % 90 == 0 and sim.rules.finishers == 0:
+			seen.append(range(15).map(func(i: int) -> float: return sim.rules.entries[i].dist))
+		if sim.rules.finishers == 16:
+			break
+	return "place %d %s" % [sim.rules.order().find(15) + 1, _field(sim, seen)]
+
+
+func _seat(sim: RefCounted, i: int, level: String, rank: int, players_car: int) -> void:
+	sim.brains[i] = Bots.brain(Brain, level, rank, sim.cars[i], sim.race_seed + i, Bots.lane(i), sim.rules.laps, Specs.rival_pace([players_car]))
+
+
+## order: how well the finish follows the rivals' strength, 1 when it does exactly. passes: a rival. clump: the most of
+## them on CLUMP metres of road, on average after the first third. spread: seconds from the first to the last.
+func _field(sim: RefCounted, seen: Array) -> String:
+	var ranks := sim.rules.order().filter(func(i: int) -> bool: return i < 15).map(func(i: int) -> int: return 14 - i) as Array
+	var off := 0.0
+	for place in 15:
+		off += pow(place - ranks[place], 2)
+	var passes := 0
+	var clump := 0.0
+	var from := seen.size() / 3
+	for t in range(1, seen.size()):
+		for a in 15:
+			for b in a:
+				passes += int((seen[t][a] > seen[t][b]) != (seen[t - 1][a] > seen[t - 1][b]))
+		if t >= from:
+			clump += seen[t].map(func(d: float) -> int: return seen[t].filter(func(o: float) -> bool: return o >= d and o < d + CLUMP).size()).max()
+	var times: Array = range(15).map(func(i: int) -> float: return sim.rules.entries[i].finish_time / 90.0)
+	return "order %.2f passes %.1f clump %.1f spread %.1f" % [1.0 - 6.0 * off / (15 * (15 * 15 - 1)), passes / 15.0, clump / (seen.size() - from), times.max() - times.min()]
 
 
 ## No hard corner for the length of a boost.
 func _open_road(t: RefCounted, s: float) -> bool:
-	for k in 12:
-		var at := s + k * 24.0
-		if absf(t.forward_at_abs(at).signed_angle_to(t.forward_at_abs(at + 24.0), Vector3.UP)) / 24.0 > 1.0 / CarSim.HARD_FROM:
-			return false
-	return true
-
-
-## `plan`: one of PLANS, or a number that draws the places of a random one.
-func _race(id: String, level: String, player: String, plan: Variant) -> Array:
-	var card: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/world/tracks/%s.json" % id))["card"]
-	# (another try is another race: the rivals roll new dice)
-	var sim: RefCounted = TestSim.bot_race(id, 16, hash(id) + (plan if plan is int else 0), int(card.get("laps", 2)))
-	var span: Array = Bots.DIFFICULTY[level]
-	var how: Array = PLAYERS[player]
-	var pace := Specs.rival_pace([Specs.CARS.find(car)])
-	for i in 16:
-		var brain: Brain = sim.brains[i]
-		sim.cars[i].can_skid = false
-		sim.humans[i] = false # the bottle is counted below
-		if i == 15:
-			brain.top = car[1]
-			brain.pull = car[2]
-			brain.skill = how[0]
-			brain.burst = 0
-			brain.start_top = 0.0
-			brain.lane = 0.0
-		else:
-			var rank := 14 - i # the strongest rival is the last of them
-			brain.top = lerpf(span[0], span[1], rank / 14.0)
-			brain.start_top = span[0]
-			brain.skill = Brain.skill_for(brain.top)
-			brain.field_pace = pace
-			brain.burst = 2 if rank < Bots.FIGHTERS else 1
-			brain.lane = (rank % 3 - 1) * 4.5
-			brain.pull = Brain.PULL
-		brain.laps = sim.rules.laps
-		brain.setup(sim.cars[i])
-	var me: Brain = sim.brains[15]
-	var st: RefCounted = sim.cars[15]
-	me._wait = 0.0 if player != "gas" else 0.3
-	# (none of a rival's own habits)
-	me._saver = false
-	st.nitro = 0 if player == "gas" else 3
-	st.rev = how[1]
-	var none := PackedInt32Array()
-	var lap := 0
-	var boosted := {} # sectors a boost has been spent in
-	var was := 0.0
-	var mine: RefCounted = sim.rules.entries[15]
-	var spots: Array = [] # metres into the race at which a random plan boosts
-	if plan is int:
-		var dice := RandomNumberGenerator.new()
-		dice.seed = plan
-		for i in 3 + how[2] * sim.rules.laps:
-			spots.append(dice.randf() * sim.rules.laps * sim.rules.length)
-		spots.sort()
-	for tick in 90 * 600:
-		# a player does not throw a boost away into a hairpin
-		if plan is int:
-			var due: bool = not spots.is_empty() and mine.dist >= spots[0] and st.nitro_left <= 0.0
-			me._cool = 0.0 if due else 1.0
-		else:
-			var now: bool = _open_road(sim.data.track, st.s) and mine.laps_done >= mini(plan[1], sim.rules.laps - 1) \
-					and not (plan[2] and boosted.has(mine.next_cp))
-			me._cool = minf(me._cool, plan[0]) if now else maxf(me._cool, 0.2)
-		sim.step(none)
-		if st.nitro_left > was:
-			boosted[mine.next_cp] = true
-			spots.pop_front()
-		was = st.nitro_left
-		if mine.laps_done > lap:
-			lap = mine.laps_done
-			st.nitro += how[2]
-		if mine.finished:
-			break
-	var held := 0
-	for k in sim.rules.checkpoints.size():
-		var took: int = mine.best_sectors.get(k, 1 << 30)
-		held += int(sim.rules.entries.all(func(e: RefCounted) -> bool: return e.best_sectors.get(k, took) >= took))
-	return [sim.rules.order().find(15) + 1, held, sim.rules.checkpoints.size()]
+	return range(12).all(func(k: int) -> bool: return absf(CarSim.bend_at(t, s + k * 24.0)) < 1.0 / CarSim.HARD_FROM)
