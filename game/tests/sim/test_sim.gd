@@ -54,8 +54,6 @@ func test_tables_match_the_game(t) -> void:
 	t.ok(load("res://scripts/world/theme_world.gd").get_script_constant_map()["POLE_KIND"] == CarSim.POLE_KIND, "pole kind")
 
 
-## Two bottles in the same places for all: what one player takes is still there for the next, also after
-## a prediction is taken back.
 func test_rivals_keep_up_with_a_v8(t) -> void:
 	var v8 := range(Specs.V8_FROM, Specs.CARS.size())
 	t.ok(Specs.rival_pace([0, 9]) == 1.0, "old cars meet the rivals as they are")
@@ -66,6 +64,8 @@ func test_rivals_keep_up_with_a_v8(t) -> void:
 	t.ok(tops[-1] / tops[-2] < 1.02, "no older car runs away from the others")
 
 
+## Two bottles in the same places for all: what one player takes is still there for the next, also after
+## a prediction is taken back.
 func test_bottles_are_for_everyone(t) -> void:
 	var sim := RaceSim.new()
 	var player := {"car": 0, "human": true}

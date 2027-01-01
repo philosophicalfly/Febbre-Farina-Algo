@@ -10,6 +10,7 @@ const Race := preload("res://server/race.gd")
 const RaceWire := preload("res://scripts/net/race_wire.gd")
 const RaceClient := preload("res://scripts/net/race_client.gd")
 const TrackData := preload("res://scripts/sim/track_data.gd")
+const Specs := preload("res://scripts/sim/car_specs.gd")
 
 
 func test_messages(t) -> void:
@@ -63,3 +64,21 @@ func test_messages(t) -> void:
 		if out.has("cars") and out["cars"].size() > 16:
 			bad += 1
 	t.ok(bad == 0, "junk accepted")
+
+
+## Every car can be picked online, and one V8 among the drivers makes the server's rivals faster; the client guesses the same.
+func test_rivals_know_the_v8(t) -> void:
+	t.ok(P.CARS == Specs.CARS.size(), "P.CARS is the number of cars")
+	var data := TrackData.load_world("wt_it_1")
+	var starts: Array = []
+	for car: int in [0, Specs.V8_FROM]:
+		var humans := [{"id": 1, "name": "A", "car": 0, "colour": 0}, {"id": 2, "name": "B", "car": car, "colour": 0}]
+		var race := Race.new()
+		race.setup(data, humans, 16, 2, 7, 0)
+		var mine := RaceClient.new()
+		mine.begin(race.grid_message(), data, 1)
+		for i in 16:
+			if race.drivers[i].bot != 255:
+				t.ok(is_equal_approx(race.sim.cars[i].top_mult, mine.sim.cars[i].top_mult), "rival %d starts alike on both ends" % i)
+		starts.append(race.sim.cars[15].top_mult)
+	t.ok(is_equal_approx(starts[1] / starts[0], Specs.rival_pace([Specs.V8_FROM])), "one V8 raises the rivals")

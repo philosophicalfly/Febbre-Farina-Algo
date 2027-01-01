@@ -10,6 +10,7 @@ const CarState := preload("res://scripts/sim/car_state.gd")
 const Frame := preload("res://scripts/sim/input_frame.gd")
 const Bots := preload("res://scripts/sim/bots.gd")
 const Brain := preload("res://scripts/ai/rival_brain.gd")
+const Specs := preload("res://scripts/sim/car_specs.gd")
 
 const SEND_FRAMES := 12 ## each INPUT packet repeats the last so many ticks
 const SEND_EVERY := 3 ## ticks between packets (30 Hz)
@@ -64,12 +65,14 @@ func begin(grid: Dictionary, data: RefCounted, player_id: int) -> void:
 	_remote.resize(rows.size())
 	_remote.fill(Frame.STILL)
 	offsets.clear()
+	var drivers := rows.filter(func(r: Dictionary) -> bool: return r["bot"] == Bots.NONE)
+	var pace := Specs.rival_pace(drivers.map(func(r: Dictionary) -> int: return r["car"]))
 	_brains.clear()
 	for i in rows.size():
 		offsets.append(Vector3.ZERO)
 		_brains.append(null)
 		if rows[i]["bot"] < Bots.COUNT:
-			_brains[i] = Bots.brain(Brain, Bots.LEVELS[grid["bots"]], rows[i]["bot"], sim.cars[i], grid["seed"] + i, Bots.lane(i), laps)
+			_brains[i] = Bots.brain(Brain, Bots.LEVELS[grid["bots"]], rows[i]["bot"], sim.cars[i], grid["seed"] + i, Bots.lane(i), laps, pace)
 			_brains[i].start_top = 0.0 # the server moves its cap
 	_history.clear()
 	applied = -1

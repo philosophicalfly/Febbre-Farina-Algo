@@ -1,7 +1,7 @@
 extends RefCounted
 ## Message ids and limits shared by client and server (docs/multiplayer/03-protocol.md).
 
-const VERSION := 7
+const VERSION := 8
 ## Fingerprint of everything both ends must compute alike (tests/net/test_rules.gd works it out and
 ## says what to write here). A number and not a hash taken at run time: an exported game has no sources.
 const RULES := 0xB07D079E
@@ -26,7 +26,7 @@ enum Seat { CHOOSING, WAITING, READY } ## what a member is doing in the lobby
 const MIN_PLAYERS := 2
 const MAX_PLAYERS := 16
 const NAME_MAX := 16
-const CARS := 11
+const CARS := 18
 const CODE_LENGTH := 6 ## digits of a room code: the server process, then five drawn ones
 const CUP_RACES := 5
 const COLOURS := 6 ## the "paints" of each car (autoload/game.gd)

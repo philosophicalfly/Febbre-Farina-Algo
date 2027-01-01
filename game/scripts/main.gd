@@ -24,6 +24,7 @@ const RenderSize := preload("res://scripts/game/render_size.gd")
 const Pointer := preload("res://scripts/ui/widgets/pointer.gd")
 const UITheme := preload("res://scripts/ui/ui_theme.gd")
 const CarSim := preload("res://scripts/sim/car_sim.gd")
+const CarSpecs := preload("res://scripts/sim/car_specs.gd")
 const Celebration := preload("res://scripts/ui/widgets/celebration.gd")
 const INTRO_TIME := 3.4
 const BARS_LEAD := 1.2 ## seconds before the end of the intro at which the letterbox opens
@@ -702,6 +703,7 @@ func _spawn_race(route: String) -> void:
 	race.humans = [car]
 	race.add(car, {"name": names[0], "team": you["name"],
 			"player": true, "car_id": you["id"], "colors": [car.livery_primary, car.livery_secondary]})
+	var pace := CarSpecs.rival_pace(range(humans).map(func(k: int) -> int: return Game.CARS.find(_car_of(k))))
 	for g in grid.size():
 		var r: Dictionary = grid[g]
 		race.add(rivals[g], {"name": r["name"], "team": r["team"], "player": false,
@@ -714,8 +716,8 @@ func _spawn_race(route: String) -> void:
 		driver.accel_mult = float(spec["accel"])
 		driver.exhausts = spec["exhaust"]
 		driver.brain = RivalBrain.new()
-		driver.brain.top = float(r["top"])
-		driver.brain.start_top = float(grid[0]["top"])
+		driver.brain.top = float(r["top"]) * pace
+		driver.brain.start_top = float(grid[0]["top"]) * pace
 		driver.brain.skill = RivalBrain.skill_for(float(r["top"]))
 		driver.brain.burst = 2 if g < Game.Bots.FIGHTERS else 1
 		driver.brain.laps = Game.laps_of(map.route_id)

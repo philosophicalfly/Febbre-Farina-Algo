@@ -8,6 +8,7 @@ const Wire := preload("res://scripts/net/race_wire.gd")
 const RaceSim := preload("res://scripts/sim/race_sim.gd")
 const Frame := preload("res://scripts/sim/input_frame.gd")
 const Bots := preload("res://scripts/sim/bots.gd")
+const Specs := preload("res://scripts/sim/car_specs.gd")
 const Brain := preload("res://scripts/ai/rival_brain.gd")
 
 const COUNTDOWN := 4 * P.TICK_RATE ## from the moment every driver's scene stands
@@ -95,9 +96,10 @@ func setup(data: RefCounted, humans: Array, bots: String, lap_count: int, race_s
 		d.colour = b["colour"]
 		drivers.append(d)
 	sim.setup(data, drivers.map(func(d: Driver) -> Dictionary: return {"car": d.car, "human": d.id != 0}), race_seed, HOLD + COUNTDOWN)
+	var pace := Specs.rival_pace(humans.map(func(h: Dictionary) -> int: return h["car"]))
 	for i in drivers.size():
 		if drivers[i].bot != Bots.NONE:
-			sim.brains[i] = Bots.brain(Brain, level, drivers[i].bot, sim.cars[i], race_seed + i, Bots.lane(i), laps)
+			sim.brains[i] = Bots.brain(Brain, level, drivers[i].bot, sim.cars[i], race_seed + i, Bots.lane(i), laps, pace)
 	sim.every = Bots.THINK_EVERY
 	sim.judge(laps)
 

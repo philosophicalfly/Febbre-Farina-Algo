@@ -279,8 +279,8 @@ Eighteen Italian cars, one list (`Game.CARS`), a row per `engine` in the car pic
 because online messages name a car by its index).
 
 The **8 CYL row is a faster class** (`CarSpecs.V8_FROM` on). When a player drives one, every rival's cap
-is raised by `CarSpecs.rival_pace` (the average `top` of that row), offline and online. The fastest car of a
-player decides. The other rows are close together: keep the best within 2 % of the next.
+is raised by `CarSpecs.rival_pace` (the average `top` of that row), offline and online. One V8 among
+the players is enough. The other rows are close together: keep the best within 2 % of the next.
 
 | id | car | engine | factory colour |
 |---|---|---|---|
