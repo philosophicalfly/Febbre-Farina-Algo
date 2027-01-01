@@ -86,3 +86,18 @@ func test_the_wind_and_the_turns_move_the_hair(t) -> void:
 	var right := _blown(t, "cavallari_f04", 50.0, -0.5)
 	t.ok(left.x > 0.1 and right.x < -0.1, "a turn throws it outwards: %s, %s" % [left, right])
 	t.ok(left.length() < 0.35, "only lightly in a closed car")
+
+
+## A rival's own body is hidden under its merged mesh: its driver is not.
+func test_rivals_have_a_driver_too(t) -> void:
+	var car := _car(t, "elfa_gvt")
+	var own := Pilot.seat_any(car, 3)
+	var at := car.global_transform.affine_inverse() * own._head.global_transform
+	own.free()
+	PaceBot.flatten([car] as Array[Car])
+	var pilot := Pilot.seat_any(car, 3)
+	t.ok(_meshes(pilot)[0].is_visible_in_tree(), "the driver of a rival is seen")
+	t.ok((car.global_transform.affine_inverse() * pilot._head.global_transform).is_equal_approx(at), "and sits where a player does")
+	Pilot.seat_any(car, 4)
+	t.ok(car.find_children("Pilot*", "", true, false).size() == 1, "alone")
+	car.free()

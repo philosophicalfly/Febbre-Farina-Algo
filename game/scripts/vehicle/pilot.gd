@@ -49,14 +49,17 @@ var _rate := Vector3.ZERO
 ## Seats somebody in `car`, in place of whoever was there. The same `who` is the same person.
 static func seat(car: Car, who: int, woman: bool) -> Pilot:
 	var body := (car.get_node(^"Visuals") as CarVisuals).body
-	var before := body.get_node_or_null(^"Pilot")
-	if before != null:
+	for before: Node in car.find_children("Pilot", "Pilot", true, false):
 		before.free()
 	var pilot := Pilot.new()
 	pilot.name = "Pilot"
 	pilot._car = car
 	pilot._dress(car.scene_file_path.get_file().trim_prefix("car_").trim_suffix(".tscn"), who, woman)
-	body.add_child(pilot)
+	if body.visible:
+		body.add_child(pilot)
+	else: # a rival's, hidden under its merged mesh (PaceBot.flatten)
+		pilot.transform = car.global_transform.affine_inverse() * body.global_transform
+		car.add_child(pilot)
 	return pilot
 
 
