@@ -19,6 +19,7 @@ extends Camera3D
 ## coming the same time ahead.
 const SLOPE_AHEAD: PackedFloat32Array = [6.0, 12.0, 18.0, 26.0, 36.0]
 const SLOPE_AHEAD_SPEED := 25.0
+const CarSim := preload("res://scripts/sim/car_sim.gd")
 ## The car's angle to the road (radians) up to which the view takes only `steer_share` of it, and from
 ## which it takes all: a real slide or a turn round.
 const ROAD_ANGLE := Vector2(0.2, 0.8)
@@ -74,6 +75,14 @@ var look_back_held := Callable()
 ## Smoothing time (s) of the rig's slope (critically damped).
 @export var slope_smooth_time: float = 0.45
 
+@export_group("Lean")
+## The most the view rolls into a corner (degrees), reached at this sideways pull (m/s^2).
+@export var lean_max_deg: float = 3.0
+@export var lean_full_pull: float = 30.0
+## What a slide adds: this share of the angle between the nose and the way the car goes.
+@export var lean_slide: float = 0.03
+@export var lean_rate: float = 4.0
+
 @export_group("Lens")
 @export var fov_min: float = 66.0
 @export var fov_max: float = 84.0
@@ -94,6 +103,7 @@ var road: Track
 
 var _yaw_dir: Vector3 = Vector3.FORWARD
 var _height: float = 0.0
+var _lean: float = 0.0 ## the view's roll into the corner (radians, + to the left)
 var _dist_extra: float = 0.0
 var _trauma: float = 0.0
 var _rumble: float = 0.0
@@ -229,9 +239,12 @@ func _chase(car: RigidBody3D, xf: Transform3D, vel: Vector3, speed: float, delta
 		_prev_speed = speed
 		_slope = slope_target
 		_slope_rate = 0.0
+		_lean = 0.0
 	else:
 		var angle := _yaw_dir.signed_angle_to(desired, Vector3.UP)
-		_yaw_dir = _yaw_dir.rotated(Vector3.UP, angle * (1.0 - exp(-yaw_rate * delta))).normalized()
+		var turned := angle * (1.0 - exp(-yaw_rate * delta))
+		_yaw_dir = _yaw_dir.rotated(Vector3.UP, turned).normalized()
+		_lean = lerpf(_lean, _lean_target(car, car_fwd, flat_vel, turned / maxf(delta, 1e-4)), 1.0 - exp(-lean_rate * delta))
 		_height = lerpf(_height, xf.origin.y, 1.0 - exp(-height_rate * delta))
 		# Pull back slightly under acceleration, close in under braking.
 		var accel := (speed - _prev_speed) / maxf(delta, 1e-4)
@@ -258,7 +271,15 @@ func _chase(car: RigidBody3D, xf: Transform3D, vel: Vector3, speed: float, delta
 	var pos := _avoid_terrain(xf.origin + Vector3.UP * 1.1, desired_pos)
 	look_at_point += pos - desired_pos if not back else Vector3.ZERO
 	var basis := Basis.looking_at((look_at_point - pos).normalized(), Vector3.UP)
-	return Transform3D(basis, pos)
+	return Transform3D(basis * Basis(Vector3.BACK, -_lean if back else _lean), pos)
+
+
+## The lean for a view that turns at `turn` (rad/s, + to the left) with a car pointing along `nose` and moving at `vel`.
+func _lean_target(car: RigidBody3D, nose: Vector3, vel: Vector3, turn: float) -> float:
+	if car.has_meta(&"cam_dir") or vel.length() < 3.0:
+		return 0.0
+	var slide := clampf(vel.signed_angle_to(nose, Vector3.UP), -CarSim.MAX_YAW, CarSim.MAX_YAW)
+	return deg_to_rad(lean_max_deg) * clampf(turn * vel.length() / lean_full_pull, -1.0, 1.0) + slide * lean_slide
 
 
 ## `way`, the car's own, turned most of the way to the road's while it is on the road and roughly along it.

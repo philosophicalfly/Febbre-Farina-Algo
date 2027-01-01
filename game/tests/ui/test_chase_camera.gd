@@ -48,6 +48,45 @@ func _widest(angles: PackedFloat32Array) -> float:
 	return rad_to_deg(most)
 
 
+## The camera's roll (degrees, + anticlockwise), frame by frame, `back` looking behind, on a road that turns by `bend` (1/m) from 100 m on.
+func _rolls(bend: float, back := false, crash := false) -> PackedFloat32Array:
+	var track := _road(func(s: float) -> float: return maxf(s - 100.0, 0.0) * bend)
+	var camera := ChaseCamera.new()
+	camera.road = track
+	camera.look_back_held = func() -> bool: return back
+	var car := RigidBody3D.new()
+	var out := PackedFloat32Array()
+	var s := 20.0
+	for k in int(8.0 / STEP):
+		s += 50.0 * STEP
+		var here := track.position_at_abs(s)
+		var nose := (track.position_at_abs(s + 2.0) - here).normalized()
+		if crash:
+			car.set_meta(&"cam_dir", nose)
+		var view := camera._chase(car, Transform3D(Basis.looking_at(nose, Vector3.UP), here), nose * 50.0, 50.0, STEP).basis
+		camera._needs_snap = false
+		out.append(rad_to_deg(view.x.y))
+	camera.free()
+	car.free()
+	return out
+
+
+## Into a left corner the camera leans left, so that the world tips clockwise, and into a right one the other way.
+func test_it_leans_into_the_corners(t) -> void:
+	var left := _rolls(-1.0 / 90.0)
+	var right := _rolls(1.0 / 90.0)
+	t.ok(left[-1] > 2.0 and left[-1] < 4.5, "left corner: %.1f degrees" % left[-1])
+	t.ok(absf(right[-1] + left[-1]) < 0.1, "right corner: %.1f" % right[-1])
+	t.ok(absf(left[60]) < 0.05, "a straight: %.2f" % left[60])
+	t.ok(absf(_rolls(-1.0 / 400.0)[-1]) < left[-1] * 0.5, "a wide curve leans less")
+	var jump := 0.0
+	for k in range(1, left.size()):
+		jump = maxf(jump, absf(left[k] - left[k - 1]))
+	t.ok(jump < 0.25, "smoothly: %.2f degrees a frame at most" % jump)
+	t.ok(absf(_rolls(-1.0 / 90.0, true)[-1] + left[-1]) < 0.2, "looking back the same lean is seen the other way round")
+	t.ok(absf(_rolls(-1.0 / 90.0, false, true)[-1]) < 0.05, "none in a crash")
+
+
 func test_a_touch_of_steering_leaves_the_horizon(t) -> void:
 	var straight := _road(func(_s: float) -> float: return 0.0)
 	var weave := func(time: float) -> float: return deg_to_rad(6.0) * sin(time * TAU * 0.8)
