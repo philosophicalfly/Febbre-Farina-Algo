@@ -5,7 +5,7 @@
 ## Connection
 
 ENet, 2 channels. Channel 0 reliable ordered (lobby, results). Channel 1 `FLAG_UNSEQUENCED` (inputs,
-snapshots, ping). `VERSION = 8`. `RULES` is a fingerprint of the files both ends must share, kept as a constant because an
+snapshots, ping). `VERSION = 9`. `RULES` is a fingerprint of the files both ends must share, kept as a constant because an
 exported game has no source to hash; `tests/net/test_rules.gd` fails and names the new value when they change.
 On a public server all of it is DTLS, with the server's own certificate, which is built into the game.
 
@@ -17,8 +17,8 @@ Every message: `u8 type`, then the body. Strings: `u8 length` + UTF-8, names at 
 |---|---|---|---|
 | 1 | HELLO | c→s | u16 protocol, u32 version of the game (`version.txt`), u32 rules, str name. All three must be the server's own |
 | 2 | WELCOME | s→c | u32 player_id, u16 tick_rate, u16 snapshot_every |
-| 3 | CREATE | c→s | u8 bots (off, easy, normal, hard), u8 car, u8 colour, u8 flags (sent on by another shard; the host picks the track first) |
-| 4 | JOIN | c→s | str code, u8 car, u8 colour |
+| 3 | CREATE | c→s | u8 bots (off, easy, normal, hard), u8 car, u8 colour, u8 flags (sent on by another shard; the host picks the track first), u8 gems (amethysts, 255 when all cars are open: the owner's decide which cars the bots may drive) |
+| 4 | JOIN | c→s | str code, u8 car, u8 colour, u8 gems (for when this player becomes the owner) |
 | 5 | REJOIN | c→s | str code, u64 token |
 | 6 | ROOM | s→c | str code, u8 bots, u8 phase, u32 host_id, u64 your_token, u8 n, n × (u32 id, str name, u8 car, u8 colour, u8 bits (away, idle), u16 ping_ms, u8 state, u8 loaded %), str track, u8 round, the championship's tracks, its table of (u32 id, u8 bot, str name, u16 points) |
 | 7 | SET | c→s | u8 car, u8 colour, u8 bots (host only), u8 state (choosing, waiting, ready), u8 loaded % |

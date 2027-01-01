@@ -17,6 +17,7 @@ UPHOLSTERY = ("#9a6a3c", "#c2b08a", "#7d1f22", "#5d6470", "#2f4668", "#3a3a40") 
 SEATS = ((0.50, 0.42, 0.050, True), (0.46, 0.46, 0.015, True), (0.52, 0.40, 0.070, False))
 DRIVER = -0.36  # left-hand drive
 FLOOR = 0.42
+LOW = 0.29  # from the roof to the headrests: the driver's head is seen over them from behind
 WHEEL_R = 0.175
 WHEEL_TILT = math.radians(68)
 REACH = (0.46, 0.52)  # from the seat to the steering wheel, for arms that are neither folded nor stretched
@@ -117,10 +118,10 @@ def fittings(sh, half):
     at = places(sh)
     front = at["seat"]
     for x in (DRIVER, -DRIVER):
-        seat(bm, x, front, spec["humps"][0][3] - 0.02 if "open" in spec else roof(front - 0.15) - 0.115, at["cushion"], look)
+        seat(bm, x, front, spec["humps"][0][3] - 0.02 if "open" in spec else roof(front - 0.15) - LOW, at["cushion"], look)
     back = doors[2] + 0.12 if len(doors) > 2 else doors[1] - 0.52
     if spec.get("seats") != 2 and back > cabin_ends(spec)[0] + 0.45:
-        bench(bm, back, min(roof(back - 0.12) - 0.14, 1.12), 0.58)
+        bench(bm, back, min(roof(back - 0.12) - 0.22, 1.00), 0.58)
     if "bulkhead" in spec:
         y = spec["bulkhead"]
         slab(bm, [((0, y, FLOOR), 1.50, 0.03), ((0, y, sh.top(y)), 1.46, 0.03), ((0, y, roof(y) - 0.045), 1.02, 0.03)], "Dash")

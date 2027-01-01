@@ -113,7 +113,10 @@ is set. Do not tune handling there.
   (`drift_dir`, also sent online). The opposite arrow only widens the arc. Tyre marks, smoke and
   noise follow the slide, not the button.
   `DRIFT_BITE` 1.48 and `SLIDE` 5.4: the car turns about as hard as with grip while sliding
-  sideways (owner asked twice for less turn and more slide).
+  sideways (owner asked twice for less turn and more slide). It stands `DRIFT_ANGLE` 34° across the road, and
+  the angle and the extra steering take `DRIFT_IN` 0.4 s to build up (owner, 1 Jan 2027).
+- **The camera leans** a few degrees into every corner, a little more in a drift: to the left it rolls
+  counterclockwise (`chase_camera.gd`). Each split view has its own.
 - **One-player HUD** (owner's layout): track/round top left, time/lap and then position (numbers
   only) top right, sector times top centre, map bottom left with boost on its right, rev counter
   bottom right with speed on its left. Every item keeps the same margin (`hud.gd: EDGE`). The cards
@@ -320,6 +323,12 @@ are slanted tabs over the car row (`widgets/paint_tabs.gd`). Materials named `Pa
 - Interiors come from `tools/febbre/italian_interior.py`: `hollow` opens the body under the cabin,
   `cut_windows` cuts the side windows, `fittings` adds seats, dashboard and wheel in a style of the
   car's own. The seats' colour (`Seat`) is picked at random per car in `car_look.gd`. No wipers.
+  The headrests are `LOW`, so that the driver is seen from behind.
+- **Somebody drives every car** (`scripts/vehicle/pilot.gd`, `shaders/pilot.gdshader`, models from
+  `tools/febbre/build_drivers.py`): men and women of several skin tones, hair colours and cuts, each body fitted to the
+  car's seat, roof and wheel. A rival looks like their name and stays the same through a championship;
+  players are drawn at random each race. Hair moves on a spring: lightly in a closed car, streaming in the open Bizarro,
+  the only car with long loose ponytails. Parked and mended cars are empty.
 - Window panes use the material `Window` (`shaders/car_glass.gdshader`: dark, see-through, reflecting
   the sky). `Glass` is only for smoked lamp covers and badges.
 - Black dividing lines are slim: `LINE` 0.6 and `FRAME` 0.019 in `build_italians.py`.
@@ -380,6 +389,12 @@ are slanted tabs over the car row (`widgets/paint_tabs.gd`). Materials named `Pa
 Cars are chosen everywhere with `widgets/car_selector.gd`: one endless carousel per engine (5 cyl, 6 cyl),
 one row in view, the next ones only a faded edge above or below; long names shrink to fit.
 Each car has a `drive` (FWD/RWD) used by the garage dynamometer and car info only.
+
+### Locked cars
+The last five V8s are locked, in the order of `sim/car_specs.gd`: every third amethyst of the World Tour opens one. A locked
+car can be looked at but not driven. The bots drive every open car and the next locked one (`CarSpecs.bot_cars`); online
+the room owner's amethysts count. Options > Developer > Cars opens them all or goes back to what was earned. Resetting
+the World Tour takes the amethysts, and so locks them again.
 
 ## 7. Sound
 ### Engines
@@ -482,7 +497,7 @@ on the second visit (this happened to the track cards).
 - Car screen: comes **after** the track choice and is shared with the Garage. Left / right: car
   (carousel); up / down: the 5 or 6 cylinder row; L1 / R1 (Q / E): colour (split screen: the arrows
   player uses comma / full stop). The garage is a workshop with its own 3D world
-  (`ui/widgets/garage_view.gd`): the car on a dynamometer with its driven wheels turning, four full
+  (`ui/widgets/garage_view.gd`, built when a garage is first opened, not at the start): the car on a dynamometer with its driven wheels turning, four full
   walls, and the **right stick moves the camera** round the shop. On a built-in graphics chip over 900
   lines (`Quality.big_for_chip`) it drops its lamps and anti-aliasing to hold 60. The room is one mesh
   (`shaders/workshop.gdshader`: a vertex colour's alpha says what a thing is made of). The mirror in the floor, the car's
@@ -530,13 +545,17 @@ What costs most: per-car work each tick (roadside junk is looked up in buckets) 
 (the rev counter caches its face: redrawn whole, two of them cost split Medium the 60). Re-measure
 after changes.
 
-Opening: `scripts/ui/screens/splash.gd`, once at launch (3 s, any button skips; tests and `--join` go without). It plays
+Opening: the game starts with `scenes/daleo.tscn` (`scripts/ui/screens/daleo.gd`), the maker's logo on black. Behind it
+the game and the opening load in threads and get ready; it stays 3 s or as long as that takes, and a button skips it only
+once all is ready. The engine's boot picture is its first moment (`tools/build/daleo_boot.gd`, needs a window: run it again
+when the logo's pose or light changes). `--join` goes straight to the game.
+Then `scripts/ui/screens/splash.gd` (3 s, any button skips; tests go without) plays
 `splash_chase.gd`, a small 3D scene of its own with the game's cars on a sunset coast road: four shots, the last of which
 comes to rest as the title picture, where the logo lands. `tools/build/splash_art.gd` (needs a window) builds the coast
-(`assets/ui/splash/coast.res`), its sky, the engine's boot picture (the bare sky) and, from the last moment of the opening,
+(`assets/ui/splash/coast.res`) and, from the last moment of the opening,
 the loading picture (`assets/ui/splash.png`). Run the tool again when one of its cars or the last shot changes.
 The Race and Time Trial cards of Quick Play (`scripts/ui/widgets/mode_art.gd`) run live on the same coast
-(`widgets/coast_stage.gd`): the opening's pack, and one car with a stopwatch.
+(`widgets/coast_stage.gd`, `widgets/cruise.gd`): calm shots through a long lens, level and without shake (owner's wish).
 Then `python3 tools/febbre/build_art.py [gameplay.png]` writes the logo and
 `/userdata/roms/ports/images/febbre-farina-{cover,logo,screenshot}.png`.
 Change the gamelist through EmulationStation, not by editing while it runs:
@@ -632,7 +651,7 @@ From `game/`, with a Python that has numpy and Pillow:
 - After a change to a recipe, a model or the builder: raise `WORLD_BUILD` in `scripts/world/algo_lib.gd`, so that
   players' machines build again.
 - Shipped files: `python3 tools/febbre/world/build_world.py [--only 1.1,8.1]`, then
-  record the golden runs again (`tests/golden/record.gd`) and rewrite the documents (`tools/febbre/world/docs.py`).
+  record the golden runs again (`tests/golden/record.gd`; its driver steers in the 1/127 steps the server receives) and rewrite the documents (`tools/febbre/world/docs.py`).
 - Globe: `python3 -I tools/febbre/world/build_globe.py <Natural Earth countries geojson>`.
 - Race every track with the AI: `godot --headless --path . --fixed-fps 60 -s res://tools/febbre/world/drive.gd`.
 - Look at what was built: `godot --path . -s res://tools/febbre/world/shots.gd -- <out dir> [items] [low|high] [ids]`.
