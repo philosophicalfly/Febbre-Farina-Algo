@@ -281,6 +281,7 @@ because online messages name a car by its index).
 The **8 CYL row is a faster class** (`CarSpecs.V8_FROM` on). When a player drives one, every rival's cap
 is raised by `CarSpecs.rival_pace` (the average `top` of that row), offline and online. One V8 among
 the players is enough. The other rows are close together: keep the best within 2 % of the next.
+After a change run `tests/bench_rivals.gd -- --car ID` for the row's slowest and fastest car.
 
 | id | car | engine | factory colour |
 |---|---|---|---|
@@ -304,7 +305,7 @@ the players is enough. The other rows are close together: keep the best within 2
 | cavallari_f04 | Cavallari F04 | V8 | red |
 
 Each `Game.CARS` entry has: `engine`, `paints` (its own six colours, launch colours first), `top`, `accel` (multipliers,
-0.94 to 1.12; the same numbers in `sim/car_specs.gd`), `exhaust`, `scene`, `stats` (garage bars only, one scale for all cars). Colour 0 is the
+0.94 to 1.1; the same numbers in `sim/car_specs.gd`), `exhaust`, `scene`, `stats` (garage bars only, one scale for all cars). Colour 0 is the
 factory paint; the rivals and the garage pictures wear it. The colours have no names in the game: they
 are slanted tabs over the car row (`widgets/paint_tabs.gd`). Materials named `Paint` / `Paint2` get recoloured.
 
