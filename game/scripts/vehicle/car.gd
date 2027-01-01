@@ -18,7 +18,9 @@ const WHEEL_RADIUS := 0.33
 ## the wheel design's repeat per frame, 2 PI x 60 / (3 x repeats). Repeats: 4, 5, 6, 7, 14 and 28.
 const SHOWN_SPIN := {"car_fido_cupola": 31.0, "car_elfa_gvt": 25.0, "car_fido_bravata": 25.0, "car_lanza_cappa": 25.0,
 		"car_fido_maretta": 25.0, "car_elfa_561": 25.0, "car_rino_ginevra": 25.0, "car_elfa_zs": 21.0,
-		"car_mascherati_racer": 18.0, "car_mascherati_merat": 9.0, "car_elfa_gvt6": 21.0}
+		"car_mascherati_racer": 18.0, "car_mascherati_merat": 9.0, "car_elfa_gvt6": 21.0,
+		"car_lanza_256": 25.0, "car_mascherati_catorode": 15.0, "car_mascherati_nordi": 18.0, "car_tomatti_tiger": 12.0,
+		"car_cavallari_f535": 25.0, "car_bizarro_2000": 6.0, "car_cavallari_f04": 25.0}
 const WHEEL_WIDTH := 0.24
 const WHEELBASE := 2.55
 const TRACK_HALF := 0.78

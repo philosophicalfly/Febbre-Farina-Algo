@@ -1,5 +1,5 @@
 extends Control
-## The only way to pick a car, everywhere: one endless carousel per engine. The chosen car stands in
+## The only way to pick a car, everywhere: one endless carousel per engine, slowest car first. The chosen car stands in
 ## the middle, the others slide past it on either side. Only the chosen row is shown: the edges of the
 ## rows above and below fade away, and the arrows by its name say which way there are more. Focused:
 ## left / right turns the row, up / down changes row (past the first or last row the press moves the
@@ -16,7 +16,7 @@ const THUMB_DIR := "res://assets/ui/cars/"
 const CARD := Vector2(236, 156)
 const THUMB := Vector2(203, 98)
 const STEP := 246.0
-const ROW_NAMES := {"i5": "5 CYL", "v6": "6 CYL"}
+const ROW_NAMES := {"i5": "5 CYL", "v6": "6 CYL", "v8": "8 CYL"}
 const GAP := 8.0
 const TAB := Vector2(100, 38) ## a tab of the engine switch
 const PEEK := 50.0 ## what is left above and below the row, where the next ones fade away
@@ -58,6 +58,10 @@ func setup(cars: Array, index: int) -> void:
 			engines.append(engine)
 			_rows.append(PackedInt32Array())
 		_rows[engines.find(engine)].append(i)
+	for r in _rows.size():
+		var row := Array(_rows[r])
+		row.sort_custom(func(a: int, b: int) -> bool: return [cars[a]["top"], cars[a]["accel"]] < [cars[b]["top"], cars[b]["accel"]])
+		_rows[r] = PackedInt32Array(row)
 	_target.resize(_rows.size())
 	_target.fill(0)
 	_pos.resize(_rows.size())

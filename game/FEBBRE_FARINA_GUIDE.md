@@ -274,7 +274,13 @@ many seeds), run `python3 tests/tools/test_generator.py` (fast parts equal the p
 or above the ground), look at the card pictures, then drive them in the game.
 
 ## 6. Cars
-Eleven Italian cars, one list (`Game.CARS`), no classes.
+Eighteen Italian cars, one list (`Game.CARS`), a row per `engine` in the car picker
+(`widgets/car_selector.gd` sorts each row by `top`, slowest first; the list itself keeps its order,
+because online messages name a car by its index).
+
+The **8 CYL row is a faster class** (`CarSpecs.V8_FROM` on). When a player drives one, every rival's cap
+is raised by `CarSpecs.rival_pace` (the average `top` of that row), offline and online. The fastest car of a
+player decides. The other rows are close together: keep the best within 2 % of the next.
 
 | id | car | engine | factory colour |
 |---|---|---|---|
@@ -289,9 +295,16 @@ Eleven Italian cars, one list (`Game.CARS`), no classes.
 | elfa_gvt6 | Elfa GVT6 | V6 | silver |
 | mascherati_racer | Mascherati Racer | V6 | red |
 | elfa_zs | Elfa ZS | V6 | red |
+| lanza_256 | Lanza 256 | V8 | dark red |
+| mascherati_catorode | Mascherati Catorode | V8 | dark blue |
+| mascherati_nordi | Mascherati Nordi | V8 | red |
+| tomatti_tiger | Tomatti Tiger | V8 | orange |
+| cavallari_f535 | Cavallari F535 | V8 | yellow |
+| bizarro_2000 | Bizarro 2000 (open) | V8 | red |
+| cavallari_f04 | Cavallari F04 | V8 | red |
 
 Each `Game.CARS` entry has: `engine`, `paints` (its own six colours, launch colours first), `top`, `accel` (multipliers,
-about ±5 %), `exhaust`, `scene`, `stats` (garage bars only). Colour 0 is the
+0.94 to 1.12; the same numbers in `sim/car_specs.gd`), `exhaust`, `scene`, `stats` (garage bars only, one scale for all cars). Colour 0 is the
 factory paint; the rivals and the garage pictures wear it. The colours have no names in the game: they
 are slanted tabs over the car row (`widgets/paint_tabs.gd`). Materials named `Paint` / `Paint2` get recoloured.
 
@@ -319,8 +332,10 @@ are slanted tabs over the car row (`widgets/paint_tabs.gd`). Materials named `Pa
   `(points, material, depth, mirrored)` in head-on metres.
 - `round` gives a car one smooth front: bonnet, nose and flanks are three surfaces joined by true arcs
   (`Shape.outside`), and the front of the mesh is moved onto them (`Shape.mould`). Without it a fold runs over the
-  lamps. Used by the Cupola, GVT, Bravata, Maretta and 561. Round off lamp outlines with `soft()`. Renders named
+  lamps. Used by most cars. Round off lamp outlines with `soft()`. Renders named
   `*_clay.png` show the bare metal: check them for dents.
+- `cut_side` presses a duct into both flanks. `sails` lets the rear pillars run on beside a sunken engine lid
+  (F535, Tiger). `open` leaves only the windscreen and opens the cockpit, `humps` adds the fairings behind the seats (Bizarro).
 - `cut_front` / `cut_rear` cut real openings (grilles, intakes). A part that lies wholly inside one is
   measured from the opening's floor, any other part from the body.
 - Lamps that turn a corner go in `front_wrap` / `rear_wrap`: there x runs along the body from the

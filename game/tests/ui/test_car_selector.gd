@@ -4,8 +4,9 @@ extends RefCounted
 const CarSelector := preload("res://scripts/ui/widgets/car_selector.gd")
 const Celebration := preload("res://scripts/ui/widgets/celebration.gd")
 
-const CARS := [{"id": "a", "engine": "i5"}, {"id": "b", "engine": "v6"}, {"id": "c", "engine": "i5"},
-		{"id": "d", "engine": "v6"}, {"id": "e", "engine": "v6"}]
+const CARS := [{"id": "a", "engine": "i5", "top": 1.0, "accel": 1.0}, {"id": "b", "engine": "v6", "top": 1.0, "accel": 1.0},
+		{"id": "c", "engine": "i5", "top": 1.1, "accel": 1.0}, {"id": "d", "engine": "v6", "top": 1.1, "accel": 1.0},
+		{"id": "e", "engine": "v6", "top": 1.2, "accel": 1.0}]
 
 
 func test_every_car_has_its_silhouettes(t: SceneTree) -> void:
@@ -35,6 +36,25 @@ func test_rows(t: SceneTree) -> void:
 	t.ok(s.selected == 3, "a car chosen elsewhere is shown")
 	s.step(1)
 	t.ok(s.selected == 4, "and its row turns from there")
+	s.free()
+
+
+## Walks each row once round, from its first car.
+func test_rows_run_from_the_slowest_to_the_fastest(t: SceneTree) -> void:
+	var game := t.root.get_node(^"Game")
+	var s := CarSelector.new()
+	s.setup(game.CARS, 0)
+	var seen := 0
+	for r in s._rows.size():
+		var engine: String = game.CARS[s._rows[r][0]]["engine"]
+		t.ok(CarSelector.ROW_NAMES.has(engine), "%s names its row" % engine)
+		for k in s._rows[r].size():
+			seen += 1
+			if k > 0:
+				var a: Dictionary = game.CARS[s._rows[r][k - 1]]
+				var b: Dictionary = game.CARS[s._rows[r][k]]
+				t.ok([a["top"], a["accel"]] <= [b["top"], b["accel"]], "%s stands before %s" % [a["id"], b["id"]])
+	t.ok(s._rows.size() == 3 and seen == game.CARS.size(), "every car stands in one of three rows")
 	s.free()
 
 

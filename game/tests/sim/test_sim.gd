@@ -56,6 +56,16 @@ func test_tables_match_the_game(t) -> void:
 
 ## Two bottles in the same places for all: what one player takes is still there for the next, also after
 ## a prediction is taken back.
+func test_rivals_keep_up_with_a_v8(t) -> void:
+	var v8 := range(Specs.V8_FROM, Specs.CARS.size())
+	t.ok(Specs.rival_pace([0, 9]) == 1.0, "old cars meet the rivals as they are")
+	for i: int in v8:
+		t.ok(Specs.rival_pace([0, i]) > 1.05, "one %s on the grid, and the rivals are faster" % Specs.CARS[i][0])
+	var tops := range(Specs.V8_FROM).map(func(i: int) -> float: return Specs.top(i))
+	tops.sort()
+	t.ok(tops[-1] / tops[-2] < 1.02, "no older car runs away from the others")
+
+
 func test_bottles_are_for_everyone(t) -> void:
 	var sim := RaceSim.new()
 	var player := {"car": 0, "human": true}

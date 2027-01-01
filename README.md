@@ -1,6 +1,6 @@
 # Febbre Farina
 
-90s-style arcade racing in eleven Italian cars: a World Tour of 21 countries and 63 tracks, championship, quick
+90s-style arcade racing in eighteen Italian cars: a World Tour of 21 countries and 63 tracks, championship, quick
 race, time trial and online, for one to four players on a screen. Outside the World Tour the
 circuits are generated on the machine (Python 3 with numpy and Pillow), and you can save and name them. Made for Batocera (Intel HD 620, 1280x720).
 
