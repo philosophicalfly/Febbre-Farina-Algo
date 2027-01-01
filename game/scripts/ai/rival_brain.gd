@@ -130,7 +130,7 @@ func think(dt: float, t: Road, cars: Array) -> void:
 			if road > sqrt(safe * safe + 2.0 * CarSim.BRAKE * 0.7 * ahead):
 				throttle = 0.0
 				brake = 1.0
-	var here := t.forward_at_abs(s).signed_angle_to(t.forward_at_abs(s + 24.0), Vector3.UP) / 24.0
+	var here := CarSim.bend_at(t, s)
 	var coming := t.forward_at_abs(s + 30.0).signed_angle_to(t.forward_at_abs(s + 90.0), Vector3.UP) / 60.0
 	var half := t.half_width(t.index_at_abs(s))
 	# towards the inside of the bend, else its own lane

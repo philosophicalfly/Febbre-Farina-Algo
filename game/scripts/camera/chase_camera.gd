@@ -76,9 +76,8 @@ var look_back_held := Callable()
 @export var slope_smooth_time: float = 0.45
 
 @export_group("Lean")
-## The most the view rolls into a corner (degrees), reached at this sideways pull (m/s^2).
+## The most the view rolls into a corner (degrees): only into a hard one, and only while the player steers into it.
 @export var lean_max_deg: float = 3.0
-@export var lean_full_pull: float = 30.0
 ## What a slide adds: this share of the angle between the nose and the way the car goes.
 @export var lean_slide: float = 0.03
 @export var lean_rate: float = 4.0
@@ -242,9 +241,8 @@ func _chase(car: RigidBody3D, xf: Transform3D, vel: Vector3, speed: float, delta
 		_lean = 0.0
 	else:
 		var angle := _yaw_dir.signed_angle_to(desired, Vector3.UP)
-		var turned := angle * (1.0 - exp(-yaw_rate * delta))
-		_yaw_dir = _yaw_dir.rotated(Vector3.UP, turned).normalized()
-		_lean = lerpf(_lean, _lean_target(car, car_fwd, flat_vel, turned / maxf(delta, 1e-4)), 1.0 - exp(-lean_rate * delta))
+		_yaw_dir = _yaw_dir.rotated(Vector3.UP, angle * (1.0 - exp(-yaw_rate * delta))).normalized()
+		_lean = lerpf(_lean, _lean_target(car, xf.origin, car_fwd, flat_vel), 1.0 - exp(-lean_rate * delta))
 		_height = lerpf(_height, xf.origin.y, 1.0 - exp(-height_rate * delta))
 		# Pull back slightly under acceleration, close in under braking.
 		var accel := (speed - _prev_speed) / maxf(delta, 1e-4)
@@ -274,12 +272,16 @@ func _chase(car: RigidBody3D, xf: Transform3D, vel: Vector3, speed: float, delta
 	return Transform3D(basis * Basis(Vector3.BACK, -_lean if back else _lean), pos)
 
 
-## The lean for a view that turns at `turn` (rad/s, + to the left) with a car pointing along `nose` and moving at `vel`.
-func _lean_target(car: RigidBody3D, nose: Vector3, vel: Vector3, turn: float) -> float:
-	if car.has_meta(&"cam_dir") or vel.length() < 3.0:
+## The lean for a car at `pos` pointing along `nose` and moving at `vel`.
+func _lean_target(car: RigidBody3D, pos: Vector3, nose: Vector3, vel: Vector3) -> float:
+	var track := _resolve_road()
+	if track == null or car.has_meta(&"cam_dir") or vel.length() < 3.0:
 		return 0.0
-	var slide := clampf(vel.signed_angle_to(nose, Vector3.UP), -CarSim.MAX_YAW, CarSim.MAX_YAW)
-	return deg_to_rad(lean_max_deg) * clampf(turn * vel.length() / lean_full_pull, -1.0, 1.0) + slide * lean_slide
+	_road_idx = track.nearest(pos, _road_idx)
+	var bend := CarSim.bend_at(track, track.abs_s(_road_idx, pos))
+	var into := clampf(-float(car.get(&"input_steer")) * signf(bend), 0.0, 1.0)
+	var slide := minf(absf(vel.signed_angle_to(nose, Vector3.UP)), CarSim.MAX_YAW)
+	return signf(bend) * CarSim.hardness(absf(bend)) * into * (deg_to_rad(lean_max_deg) + slide * lean_slide) * _on_road(track, pos)
 
 
 ## `way`, the car's own, turned most of the way to the road's while it is on the road and roughly along it.

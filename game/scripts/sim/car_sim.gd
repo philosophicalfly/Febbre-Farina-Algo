@@ -110,6 +110,16 @@ static func unstick(st: CarState) -> void:
 	st.drift_from = 0.0
 
 
+## The curvature (1/m) of the road just ahead of `s`, + to the left.
+static func bend_at(t: Road, s: float) -> float:
+	return t.forward_at_abs(s).signed_angle_to(t.forward_at_abs(s + 24.0), Vector3.UP) / 24.0
+
+
+## 1 in a hard corner, 0 in one that is taken flat out.
+static func hardness(sharp: float) -> float:
+	return smoothstep(1.0 / HARD_FROM, 1.0 / HARD_FULL, sharp)
+
+
 ## How well a car handles on the road at `s`: 1 on a paved one.
 static func hold_at(t: Road, s: float) -> float:
 	return LOOSE_HOLD if t.surface(t.index_at_abs(s)) in LOOSE else 1.0
@@ -168,8 +178,7 @@ static func drive(st: CarState, thr: float, brk: float, turn: float, drift_butto
 	var half := t.half_width(t.index_at_abs(st.s))
 	var offroad := absf(st.lat) > half + 0.6
 	# the road's bend just ahead: + turns left
-	var here_fwd := t.forward_at_abs(st.s)
-	var bend := here_fwd.signed_angle_to(t.forward_at_abs(st.s + 24.0), Vector3.UP) / 24.0
+	var bend := bend_at(t, st.s)
 	var sharp := absf(bend)
 	var hold := hold_at(t, st.s)
 	st.steer = move_toward(st.steer, turn, (9.0 if absf(turn) > absf(st.steer) else 12.0) * dt)
@@ -289,8 +298,7 @@ static func go_wide(v: float, sharp: float) -> float:
 ## The extra a hard corner throws a car wide that is taken too fast; holding the wheel does not
 ## stop it, slowing down or drifting does.
 static func understeer(v: float, sharp: float, drifting: bool, hold: float = 1.0) -> float:
-	var hard := smoothstep(1.0 / HARD_FROM, 1.0 / HARD_FULL, sharp)
-	return clampf((v * v * sharp - (DRIFT_LIMIT if drifting else GRIP_LIMIT) * hold) * 0.9, 0.0, 28.0) * hard
+	return clampf((v * v * sharp - (DRIFT_LIMIT if drifting else GRIP_LIMIT) * hold) * 0.9, 0.0, 28.0) * hardness(sharp)
 
 
 ## Roadside things near the car. `near` holds {"s", "lat", "kind", "down_until" (tick)}. Appends to

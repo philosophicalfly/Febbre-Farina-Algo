@@ -4,6 +4,10 @@ extends RefCounted
 const STEP := 1.0 / 60.0
 
 
+class Steered extends RigidBody3D:
+	var input_steer := 0.0
+
+
 ## A road of 2 m samples whose heading at `s` metres is `heading` (radians).
 func _road(heading: Callable) -> Track:
 	var rows := PackedFloat32Array()
@@ -24,7 +28,7 @@ func _follow(track: Track, speed: float, wobble: Callable, seconds: float) -> Pa
 	var camera := ChaseCamera.new()
 	camera.road = track
 	camera.look_back_held = func() -> bool: return false
-	var car := RigidBody3D.new()
+	var car := Steered.new()
 	var out := PackedFloat32Array()
 	var s := 20.0
 	for k in int(seconds / STEP):
@@ -48,13 +52,15 @@ func _widest(angles: PackedFloat32Array) -> float:
 	return rad_to_deg(most)
 
 
-## The camera's roll (degrees, + anticlockwise), frame by frame, `back` looking behind, on a road that turns by `bend` (1/m) from 100 m on.
-func _rolls(bend: float, back := false, crash := false) -> PackedFloat32Array:
+## The camera's roll (degrees, + anticlockwise), frame by frame, `back` looking behind, on a road that turns by `bend`
+## (1/m) from 100 m on, with the wheel held at `steer` (+ right) all the way.
+func _rolls(bend: float, steer: float, back := false, crash := false) -> PackedFloat32Array:
 	var track := _road(func(s: float) -> float: return maxf(s - 100.0, 0.0) * bend)
 	var camera := ChaseCamera.new()
 	camera.road = track
 	camera.look_back_held = func() -> bool: return back
-	var car := RigidBody3D.new()
+	var car := Steered.new()
+	car.input_steer = steer
 	var out := PackedFloat32Array()
 	var s := 20.0
 	for k in int(8.0 / STEP):
@@ -71,20 +77,25 @@ func _rolls(bend: float, back := false, crash := false) -> PackedFloat32Array:
 	return out
 
 
-## Into a left corner the camera leans left, so that the world tips clockwise, and into a right one the other way.
-func test_it_leans_into_the_corners(t) -> void:
-	var left := _rolls(-1.0 / 90.0)
-	var right := _rolls(1.0 / 90.0)
+## Into a hard left corner the camera leans left, so that the world tips clockwise, and into a right one the other way.
+func test_it_leans_into_the_hard_corners(t) -> void:
+	var left := _rolls(-1.0 / 60.0, -1.0)
+	var right := _rolls(1.0 / 60.0, 1.0)
 	t.ok(left[-1] > 2.0 and left[-1] < 4.5, "left corner: %.1f degrees" % left[-1])
 	t.ok(absf(right[-1] + left[-1]) < 0.1, "right corner: %.1f" % right[-1])
-	t.ok(absf(left[60]) < 0.05, "a straight: %.2f" % left[60])
-	t.ok(absf(_rolls(-1.0 / 400.0)[-1]) < left[-1] * 0.5, "a wide curve leans less")
+	t.ok(absf(left[60]) < 0.05, "a straight, with the wheel held: %.2f" % left[60])
 	var jump := 0.0
 	for k in range(1, left.size()):
 		jump = maxf(jump, absf(left[k] - left[k - 1]))
 	t.ok(jump < 0.25, "smoothly: %.2f degrees a frame at most" % jump)
-	t.ok(absf(_rolls(-1.0 / 90.0, true)[-1] + left[-1]) < 0.2, "looking back the same lean is seen the other way round")
-	t.ok(absf(_rolls(-1.0 / 90.0, false, true)[-1]) < 0.05, "none in a crash")
+	t.ok(absf(_rolls(-1.0 / 60.0, -1.0, true)[-1] + left[-1]) < 0.2, "looking back the same lean is seen the other way round")
+
+
+func test_it_stays_level_otherwise(t) -> void:
+	for how: Array in [["a hard corner nobody steers into", -1.0 / 60.0, 0.0, false], ["steering out of one", -1.0 / 60.0, 1.0, false],
+			["a gentle bend", -1.0 / 110.0, -1.0, false], ["a crash", -1.0 / 60.0, -1.0, true]]:
+		var most := Array(_rolls(how[1], how[2], false, how[3])).reduce(func(a: float, b: float) -> float: return maxf(a, absf(b)), 0.0) as float
+		t.ok(most < 0.05, "%s: %.2f degrees" % [how[0], most])
 
 
 func test_a_touch_of_steering_leaves_the_horizon(t) -> void:
