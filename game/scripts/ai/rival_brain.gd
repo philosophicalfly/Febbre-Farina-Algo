@@ -17,6 +17,8 @@ var skill := 0.95
 ## Its cap, as a share of a car's top speed (Game.rival_field).
 var top := 1.0
 var pull := PULL
+## How much faster the whole field runs (CarSpecs.rival_pace); `skill` does not follow it.
+var field_pace := 1.0
 ## The cap everyone starts on, eased down to `top` over the first EASE share of the race (0: none).
 var start_top := 0.0
 const EASE := 0.33
@@ -72,7 +74,7 @@ func setup(state: CarState) -> void:
 	_rest = dice.randf_range(0.6, 1.6)
 	_wave = dice.randf() * TAU
 	lane += dice.randf_range(-1.4, 1.4)
-	st.top_mult = start_top if start_top > 0.0 else top
+	st.top_mult = (start_top if start_top > 0.0 else top) * field_pace
 	st.accel_mult = pull
 	st.nitro = CHARGES
 
@@ -112,7 +114,7 @@ func think(dt: float, t: Road, cars: Array) -> void:
 	var v := st.v
 	if start_top > 0.0:
 		_covered += v * CarSim.PACE * dt
-		var cap := lerpf(start_top, top, clampf(_covered / (t.length * laps * EASE), 0.0, 1.0))
+		var cap := lerpf(start_top, top, clampf(_covered / (t.length * laps * EASE), 0.0, 1.0)) * field_pace
 		st.top_mult = cap + sin(_covered / t.length * TAU + _wave) * PACE_WAVE
 	throttle = 1.0
 	brake = 0.0

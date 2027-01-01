@@ -178,7 +178,7 @@ func _stage() -> void:
 	if key == _shown:
 		return
 	_shown = key
-	_room.show_car(entry, game.paint_of(entry, tint).values())
+	_room.show_car(entry, game.paint_of(entry, tint).values(), car_selector.nearest())
 
 
 ## The help line, for the controller or the keyboard, whichever there is.

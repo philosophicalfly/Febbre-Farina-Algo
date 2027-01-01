@@ -10,6 +10,7 @@ const Race := preload("res://server/race.gd")
 const RaceWire := preload("res://scripts/net/race_wire.gd")
 const RaceClient := preload("res://scripts/net/race_client.gd")
 const TrackData := preload("res://scripts/sim/track_data.gd")
+const Bots := preload("res://scripts/sim/bots.gd")
 const Specs := preload("res://scripts/sim/car_specs.gd")
 
 
@@ -78,7 +79,7 @@ func test_rivals_know_the_v8(t) -> void:
 		var mine := RaceClient.new()
 		mine.begin(race.grid_message(), data, 1)
 		for i in 16:
-			if race.drivers[i].bot != 255:
+			if race.drivers[i].bot != Bots.NONE:
 				t.ok(is_equal_approx(race.sim.cars[i].top_mult, mine.sim.cars[i].top_mult), "rival %d starts alike on both ends" % i)
 		starts.append(race.sim.cars[15].top_mult)
 	t.ok(is_equal_approx(starts[1] / starts[0], Specs.rival_pace([Specs.V8_FROM])), "one V8 raises the rivals")

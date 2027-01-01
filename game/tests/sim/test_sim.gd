@@ -51,13 +51,13 @@ func test_tables_match_the_game(t) -> void:
 	t.ok(cars.size() == Specs.CARS.size(), "car count")
 	for i in mini(cars.size(), Specs.CARS.size()):
 		t.ok(Specs.CARS[i] == [cars[i]["id"], cars[i]["top"], cars[i]["accel"]], "car %d is %s" % [i, cars[i]["id"]])
+		t.ok((cars[i]["engine"] == "v8") == (i >= Specs.V8_FROM), "%s is in its class" % cars[i]["id"])
 	t.ok(load("res://scripts/world/theme_world.gd").get_script_constant_map()["POLE_KIND"] == CarSim.POLE_KIND, "pole kind")
 
 
 func test_rivals_keep_up_with_a_v8(t) -> void:
-	var v8 := range(Specs.V8_FROM, Specs.CARS.size())
 	t.ok(Specs.rival_pace([0, 9]) == 1.0, "old cars meet the rivals as they are")
-	for i: int in v8:
+	for i in range(Specs.V8_FROM, Specs.CARS.size()):
 		t.ok(Specs.rival_pace([0, i]) > 1.05, "one %s on the grid, and the rivals are faster" % Specs.CARS[i][0])
 	var tops := range(Specs.V8_FROM).map(func(i: int) -> float: return Specs.top(i))
 	tops.sort()

@@ -62,8 +62,8 @@ static func brain(brain_script: GDScript, level: String, rank: int, state: RefCo
 	var b: RefCounted = brain_script.new()
 	b.top = share(level, rank)
 	b.skill = brain_script.skill_for(b.top)
-	b.top *= pace
-	b.start_top = DIFFICULTY[level][0] * pace
+	b.start_top = DIFFICULTY[level][0]
+	b.field_pace = pace
 	b.burst = 2 if rank < FIGHTERS else 1
 	b.laps = laps
 	b.lane = lane

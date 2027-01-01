@@ -39,6 +39,13 @@ func test_rows(t: SceneTree) -> void:
 	s.free()
 
 
+func test_the_nearest_cars_come_first(t: SceneTree) -> void:
+	var s := CarSelector.new()
+	s.setup(CARS, 3)
+	t.ok(s.nearest() == [CARS[4], CARS[1], CARS[0], CARS[2]], "one step right, one left, then the other row")
+	s.free()
+
+
 ## Walks each row once round, from its first car.
 func test_rows_run_from_the_slowest_to_the_fastest(t: SceneTree) -> void:
 	var game := t.root.get_node(^"Game")

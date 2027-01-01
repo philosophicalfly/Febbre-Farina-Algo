@@ -127,9 +127,9 @@ func close() -> void:
 func _show(i: int) -> void:
 	var game := UIApi.game()
 	var entry: Dictionary = game.CARS[_index[i]]
-	_rooms[i].show_car(entry, game.paint_of(entry, _colour[i]).values())
-	_tabs[i].show_paints(entry["paints"], _colour[i])
 	_strips[i].set_selected(_index[i])
+	_rooms[i].show_car(entry, game.paint_of(entry, _colour[i]).values(), _strips[i].nearest())
+	_tabs[i].show_paints(entry["paints"], _colour[i])
 	_overlay[i].queue_redraw()
 
 

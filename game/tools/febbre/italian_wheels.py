@@ -9,6 +9,16 @@ from car_kit import add_cylinder, loft
 # 1 for the normal models; 2 for the High preset (set by build_italians.py)
 HI = 1
 
+# the plain-armed wheels: number of arms, and (radius, half width) along one
+ARMS = {
+    "star": (5, ((0.040, 0.042), (0.110, 0.033), (0.192, 0.023))),                      # Lanza 256
+    "bolted": (5, ((0.040, 0.042), (0.110, 0.033), (0.192, 0.023))),                    # Cavallari F04: in a riveted ring
+    "fivearm": (5, ((0.040, 0.030), (0.085, 0.019), (0.140, 0.016), (0.192, 0.026))),   # Cavallari F535: waisted
+    "eight": (8, ((0.045, 0.011), (0.192, 0.021))),                                     # Mascherati Catorode
+    "ten": (10, ((0.045, 0.010), (0.192, 0.013))),                                      # Tomatti Tiger
+    "wires": (20, ((0.045, 0.0055), (0.192, 0.0085))),                                  # Bizarro 2000: in a bolted lip
+}
+
 
 
 def spoke(bm, a, inner, outer, w0, w1, mat="Rim", twist=0.0):
@@ -108,24 +118,14 @@ def spokes(style):
             dots(bm, 12, 0.139, 0.025, 0.093, "Trim", 0.0, 14)
             dots(bm, 6, 0.090, 0.017, 0.093, "Trim", math.pi / 6, 12)
             dots(bm, 24, 0.178, 0.0055, 0.093, "Trim", 0.0, 8)
-        elif style in ("star", "bolted"):  # Lanza 256, Cavallari F04: a broad five-pointed star
-            for i in range(5):
-                blade(bm, [(0.040, five(i), 0.042), (0.110, five(i), 0.033), (0.192, five(i), 0.023)])
-            if style == "bolted":  # in a riveted ring
+        elif style in ARMS:
+            n, arm = ARMS[style]
+            for i in range(n):
+                blade(bm, [(r, five(i, n), w) for r, w in arm])
+            if style == "bolted":
                 dots(bm, 25, 0.178, 0.007, 0.101, "Rim", segs=8)
-        elif style == "fivearm":  # Cavallari F535: five slim arms, waisted in the middle
-            for i in range(5):
-                blade(bm, [(0.040, five(i), 0.030), (0.085, five(i), 0.019), (0.140, five(i), 0.016), (0.192, five(i), 0.026)])
-        elif style == "eight":  # Mascherati Catorode: eight arms widening outwards
-            for i in range(8):
-                blade(bm, [(0.045, five(i, 8), 0.011), (0.192, five(i, 8), 0.021)])
-        elif style == "ten":  # Tomatti Tiger: ten straight arms, deep between them
-            for i in range(10):
-                blade(bm, [(0.045, five(i, 10), 0.010), (0.192, five(i, 10), 0.013)])
-        elif style == "wires":  # Bizarro 2000: twenty thin arms in a bolted lip
-            for i in range(20):
-                blade(bm, [(0.045, five(i, 20), 0.0055), (0.192, five(i, 20), 0.0085)])
-            dots(bm, 30, 0.184, 0.0055, 0.101, "Trim", segs=8)
+            elif style == "wires":
+                dots(bm, 30, 0.184, 0.0055, 0.101, "Trim", segs=8)
         else:
             raise ValueError("unknown wheel " + style)
         # centre cap and wheel bolts, in front of the face

@@ -716,8 +716,9 @@ func _spawn_race(route: String) -> void:
 		driver.accel_mult = float(spec["accel"])
 		driver.exhausts = spec["exhaust"]
 		driver.brain = RivalBrain.new()
-		driver.brain.top = float(r["top"]) * pace
-		driver.brain.start_top = float(grid[0]["top"]) * pace
+		driver.brain.top = float(r["top"])
+		driver.brain.start_top = float(grid[0]["top"])
+		driver.brain.field_pace = pace
 		driver.brain.skill = RivalBrain.skill_for(float(r["top"]))
 		driver.brain.burst = 2 if g < Game.Bots.FIGHTERS else 1
 		driver.brain.laps = Game.laps_of(map.route_id)

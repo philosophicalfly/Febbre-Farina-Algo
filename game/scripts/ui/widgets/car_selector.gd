@@ -125,6 +125,18 @@ func change_row(dir: int) -> bool:
 	return true
 
 
+## Every other car, the soonest reached first: this row either way, then the other rows from where they stand.
+func nearest() -> Array:
+	var out: Array = []
+	var row := _rows[_row]
+	for k in range(1, row.size()):
+		out.append(row[posmod(_target[_row] + (k + 1) / 2 * (1 if k % 2 else -1), row.size())])
+	for r in _rows.size():
+		for k in _rows[r].size() if r != _row else 0:
+			out.append(_rows[r][posmod(_target[r] + k, _rows[r].size())])
+	return out.map(func(i: int) -> Dictionary: return _cars[i])
+
+
 ## Chooses row `r`, turned `turn` places.
 func _pick(r: int, turn: int) -> void:
 	_row = r

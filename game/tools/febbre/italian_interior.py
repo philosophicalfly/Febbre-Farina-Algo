@@ -98,6 +98,9 @@ def fittings(sh, half):
     back = doors[2] + 0.12 if len(doors) > 2 else doors[1] - 0.52
     if spec.get("seats") != 2 and back > cabin_ends(spec)[0] + 0.45:
         bench(bm, back, min(roof(back - 0.12) - 0.14, 1.12), 0.58)
+    if "bulkhead" in spec:
+        y = spec["bulkhead"]
+        slab(bm, [((0, y, FLOOR), 1.50, 0.03), ((0, y, sh.top(y)), 1.46, 0.03), ((0, y, roof(y) - 0.045), 1.02, 0.03)], "Dash")
 
     # the dashboard runs into the base of the windscreen, with a hood over the dials
     wide = 2 * min(half(cowl - 0.35), 0.76) - 0.06
@@ -150,8 +153,8 @@ def hollow(bm, sh, half):
             f.normal_flip()
 
 
-def score(bm, pts):
-    """Cuts an outline (y, z) into the faces of both flanks, without opening them."""
+def score(bm, pts, inside):
+    """Cuts an outline (y, z) into the faces of both flanks, without opening them, and gives those within."""
     for (ay, az), (by, bz) in zip(pts, pts[1:] + pts[:1]):
         low, high = (min(ay, by), min(az, bz)), (max(ay, by), max(az, bz))
         near = []
@@ -161,14 +164,13 @@ def score(bm, pts):
                 near.append(f)
         geom = near + list({e for f in near for e in f.edges}) + list({v for f in near for v in f.verts})
         bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=(0, ay, az), plane_no=(0, az - bz, by - ay))
+    return [f for f in bm.faces if abs(f.normal.x) > 0.3 and inside(f.calc_center_median().yz, pts)]
 
 
 def cut_windows(bm, outlines, inside):
     """Real openings in the cabin's flanks, one per side window outline (y, z)."""
     for pts in outlines:
-        score(bm, pts)
-        holes = [f for f in bm.faces if abs(f.normal.x) > 0.3 and inside(f.calc_center_median().yz, pts)]
-        bmesh.ops.delete(bm, geom=holes, context="FACES")
+        bmesh.ops.delete(bm, geom=score(bm, pts, inside), context="FACES")
 
 
 def line(bm, sh):

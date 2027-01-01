@@ -116,8 +116,8 @@ func _aim() -> void:
 
 
 ## Stands `entry` (an entry of Game.CARS) in the room, painted `paint` ([primary, secondary]). It
-## is simply there: the others are built behind it, hidden, so that a change is instant.
-func show_car(entry: Dictionary, paint: Array) -> void:
+## is simply there: the `others` are built behind it, hidden, in their order, so that a change is instant.
+func show_car(entry: Dictionary, paint: Array, others: Array = []) -> void:
 	var id := str(entry["id"])
 	var next := _holder(entry, paint)
 	if _paints[id] != paint:
@@ -129,15 +129,7 @@ func show_car(entry: Dictionary, paint: Array) -> void:
 	_stand(car, true)
 	_reflect(next)
 	_drive = str(entry.get("drive", "FWD"))
-	if _cars.size() + _waiting.size() < Game.CARS.size():
-		# nearest first: the ones a step or two either way
-		var at := Game.CARS.find(entry)
-		var n := Game.CARS.size()
-		_waiting.clear()
-		for k in range(1, n):
-			var other: Dictionary = Game.CARS[posmod(at + ((k + 1) / 2) * (1 if k % 2 else -1), n)]
-			if not _cars.has(str(other["id"])) and not other in _waiting:
-				_waiting.append(other)
+	_waiting = others.filter(func(other: Dictionary) -> bool: return not _cars.has(str(other["id"])))
 
 
 func _stand(holder: Node3D, on: bool) -> void:
@@ -219,8 +211,7 @@ func _process(delta: float) -> void:
 		return
 	if not _waiting.is_empty() and Engine.get_process_frames() % 3 == 0:
 		var entry: Dictionary = _waiting.pop_front()
-		if not _cars.has(str(entry["id"])):
-			_holder(entry, Game.paint_of(entry).values())
+		_holder(entry, Game.paint_of(entry).values())
 	_angle = wrapf(_angle + ROLL * delta / maxf(Engine.time_scale, 0.001), 0.0, TAU)
 	for w: Variant in (car.get_child(0) as Car).wheels:
 		if _driven(w.is_front):

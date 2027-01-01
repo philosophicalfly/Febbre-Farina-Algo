@@ -40,6 +40,7 @@ y forward of mid-wheelbase (axles at +1.27 / -1.28), z above ground.
   handles       False for a car whose door handles are among its side_parts, or hidden
   sails         the rear pillars run on to the tail: (y, z) of the glass and the engine lid between them
   seats         2: no bench in the back
+  bulkhead      y of a wall between the cabin and an engine under glass
   open          no roof: y where the cockpit ends behind the seats
   humps         the fairings behind those seats (humps in build_italians.py)
   wing_cowl     a wing at the foot of the windscreen, as wing_rear
@@ -728,7 +729,7 @@ _f04_duct = [(0.585, 0.318), (0.755, 0.318), (0.745, 0.255), (0.700, 0.225), (0.
 _f04_lamp = [(0.455, 2.030), (0.600, 1.985), (0.735, 1.890), (0.775, 1.785), (0.480, 1.840)]
 _f04_mesh = sym([(0.0, 0.785), (0.800, 0.770), (0.835, 0.745), (0.850, 0.555), (0.825, 0.530), (0.0, 0.525)])
 CARS["cavallari_f04"] = dict(
-    paint="#c8101a", wheel="bolted", wheelbase=2.45, width=0.965, cabin=(0.76, 0.52), track=(0.825, 0.845), tyre=(1.15, 1.55), arch=(0.375, 0.395), handles=False, seats=2,
+    paint="#c8101a", wheel="bolted", wheelbase=2.45, width=0.965, cabin=(0.76, 0.52), track=(0.825, 0.845), tyre=(1.15, 1.55), arch=(0.375, 0.395), handles=False, seats=2, bulkhead=-0.66,
     nose=[(0.120, 2.060), (0.128, 2.150), (0.155, 2.155), (0.180, 2.095), (0.215, 2.085), (0.340, 2.095), (0.370, 2.085), (0.410, 2.040), (0.455, 1.970), (0.505, 1.890)],
     sweep_f=(0.22, 2.5), nose_w=0.84, round=(0.05, 0.15, 0.045), skirt=0.166,
     tail=[(0.19, -2.03), (0.28, -2.070), (0.50, -2.085), (0.80, -2.060), (0.845, -2.00)],
@@ -922,6 +923,7 @@ CARS["mascherati_catorode"] = dict(
 # ------------------------------------------------------------------ Lanza 256
 # measured on the factory drawing: 4590 long, 1750 wide, 1410 high
 _256_grille = [(0.0, 0.748), (0.398, 0.744), (0.405, 0.731), (0.368, 0.578), (0.355, 0.570), (0.0, 0.567)]
+_256_half = [(0.030, 0.566), (0.018, 0.700), (0.046, 0.734), (0.386, 0.732), (0.354, 0.570)]  # one side of the split grille
 _256_lower = sym([(0.0, 0.362), (0.295, 0.362), (0.272, 0.270), (0.0, 0.268)])
 CARS["lanza_256"] = dict(
     paint="#6d1020", wheel="star", wheelbase=2.66, width=0.870, cabin=(0.805, 0.580), arch=(0.395, 0.385),
@@ -945,9 +947,9 @@ CARS["lanza_256"] = dict(
     cut_front=[(_256_lower, 0.040, False)],
     front=(
         # the chrome framed grille, split in two under the shield
-        M("Chrome", 0.016, _256_grille) + P("Rubber", 0.020, [(0.030, 0.566), (0.018, 0.700), (0.046, 0.734), (0.386, 0.732), (0.354, 0.570)], True)
-        + bars("Chrome", 0.025, [(0.030, 0.566), (0.018, 0.700), (0.046, 0.734), (0.386, 0.732), (0.354, 0.570)], 6, 0.006, both=True)
-        + bars("Trim", 0.025, [(0.030, 0.566), (0.018, 0.700), (0.046, 0.734), (0.386, 0.732), (0.354, 0.570)], 7, 0.006, True, True)
+        M("Chrome", 0.016, _256_grille) + P("Rubber", 0.020, _256_half, True)
+        + bars("Chrome", 0.025, _256_half, 6, 0.006, both=True)
+        + bars("Trim", 0.025, _256_half, 7, 0.006, True, True)
         + M("Chrome", 0.030, [(0.0, 0.745), (0.032, 0.738), (0.030, 0.700), (0.0, 0.675)]) + M("Glass", 0.034, [(0.0, 0.738), (0.024, 0.732), (0.023, 0.703), (0.0, 0.685)])
         + P("Accent", 0.031, box(-0.330, 0.590, -0.270, 0.620, 0.004))
         + mesh(_256_lower, 9, 5, "Trim", 0.030, thick=0.006) + plate(0.450, depth=0.034)
@@ -984,6 +986,7 @@ CARS["lanza_256"] = dict(
 # ------------------------------------------------------------------ Cavallari F535
 # measured on the factory drawing: 4250 long, 980 front overhang, 1170 high
 _f535_mouth = sym([(0.0, 0.458), (0.440, 0.458), (0.478, 0.452), (0.494, 0.436), (0.486, 0.405), (0.455, 0.370), (0.405, 0.342), (0.330, 0.325), (0.200, 0.313), (0.0, 0.308)])
+_f535_tail = ((0.082, "Trim"), (0.073, "TailLight"), (0.044, "Trim"), (0.038, "Chrome"), (0.033, "TailLight"))  # rings
 _f535_lamp = box(0.555, 0.380, 0.850, 0.460, 0.028)
 _f535_slot = sym([(0.0, 0.402), (0.640, 0.402), (0.680, 0.415), (0.655, 0.372), (0.0, 0.368)])
 CARS["cavallari_f535"] = dict(
@@ -1029,8 +1032,8 @@ CARS["cavallari_f535"] = dict(
         + P("HeadLight", 0.010, box(0.566, 0.391, 0.712, 0.449, 0.018), True) + P("Accent", 0.010, box(0.716, 0.391, 0.839, 0.449, 0.018), True)
     ),
     rear=(
-        rings(0.745, 0.690, ((0.082, "Trim"), (0.073, "TailLight"), (0.044, "Trim"), (0.038, "Chrome"), (0.033, "TailLight")), 0.006, True)
-        + rings(0.580, 0.690, ((0.082, "Trim"), (0.073, "TailLight"), (0.044, "Trim"), (0.038, "Chrome"), (0.033, "TailLight")), 0.006, True)
+        rings(0.745, 0.690, _f535_tail, 0.006, True)
+        + rings(0.580, 0.690, _f535_tail, 0.006, True)
         + P("Rubber", 0.004, sym([(0.0, 0.835), (0.640, 0.825), (0.740, 0.800), (0.640, 0.788), (0.0, 0.792)]))
         + P("Chrome", 0.008, oval(0.0, 0.690, 0.016, 0.036)) + plate(0.500)
     ),
@@ -1134,7 +1137,7 @@ CARS["bizarro_2000"] = dict(
                 (-0.775, 0.300), (-0.700, 0.240), (-0.450, 0.232), (0.0, 0.245), (0.500, 0.265)], (0.0, 0.165), "Paint")],
     lines=[("Trim", 0.022, 0.004, [(0.800, 0.715), (1.08, 0.712)])],
     side_parts=(
-        P("Rubber", -0.118, _biz_intake) + [(pts, mat, d, False) for pts, mat, d, _ in bars("Chrome", -0.108, _biz_intake, 9, 0.006, True)]
+        P("Rubber", -0.118, _biz_intake) + bars("Trim", -0.108, _biz_intake, 9, 0.006, upright=True)
         + P("Paint", 0.014, oval(-0.400, 0.800, 0.060, 0.044)) + P("Rubber", 0.018, oval(-0.400, 0.800, 0.046, 0.033))
         + P("Chrome", 0.004, box(-0.870, 0.355, -0.812, 0.378))
         + P("Trim", 0.004, [(-1.720, 0.690), (-2.000, 0.700), (-2.000, 0.680), (-1.720, 0.672)])
@@ -1160,7 +1163,7 @@ CARS["bizarro_2000"] = dict(
         + rings(0.755, 0.362, ((0.045, "Chrome"), (0.037, "Glass"), (0.016, "HeadLight")), 0.011, True)
     ),
     rear=(
-        P("Rubber", 0.005, sym([(0.0, 0.622), (0.190, 0.622), (0.230, 0.506), (0.0, 0.506)])) + [(p, "Trim", 0.011, False) for p, _, _, _ in bars("Trim", 0, box(-0.20, 0.510, 0.20, 0.618), 8, 0.006)]
+        P("Rubber", 0.005, sym([(0.0, 0.622), (0.190, 0.622), (0.230, 0.506), (0.0, 0.506)])) + bars("Trim", 0.011, box(-0.20, 0.510, 0.20, 0.618), 8, 0.006)
         + badge(0.565, 0.030, core="TailLight")
         + mesh(_biz_grille, 0, 9, "Trim", 0.030, thick=0.008) + plate(0.320, depth=0.050, h=0.110, w=0.42)
     ),

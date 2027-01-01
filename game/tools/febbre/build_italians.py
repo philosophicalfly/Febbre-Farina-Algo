@@ -89,10 +89,11 @@ def arch_points(end, grow, n):
     """The edge of an arch from front to rear, `grow` metres outside the opening."""
     r = ARCH_R[end] + grow
     for k in range(n + 1):
-        d, z = r * math.cos(math.pi * k / n), ARCH_ZC + r * math.sin(math.pi * k / n)
+        a = math.pi * k / n
+        z = ARCH_ZC + r * math.sin(a)
         if end < 0 and ARCH_LINE:
-            z = arch_z(AXLES[end] + max(-1.0, min(1.0, d / r)) * (ARCH_R[end] - 1e-6)) + grow
-        yield AXLES[end] + d, z
+            z = along(ARCH_LINE, (ARCH_R[end] - 1e-6) * math.cos(a)) + grow
+        yield AXLES[end] + r * math.cos(a), z
 
 
 def along(profile, z):
@@ -379,10 +380,8 @@ def build_shell(sh, openings=True):
 def scoop(bm, pts, depth, floor):
     """Presses the outline (y, z) on both flanks inwards by `depth` (front edge, rear edge), so a duct
     can start flush and end deep. Its rear wall is the black mouth."""
-    italian_interior.score(bm, pts)
     y0, y1 = min(y for y, _ in pts), max(y for y, _ in pts)
-    inner = [f for f in bm.faces if abs(f.normal.x) > 0.3 and abs(f.calc_center_median().x) > 0.5
-             and in_outline(f.calc_center_median().yz, pts)]
+    inner = [f for f in italian_interior.score(bm, pts, in_outline) if abs(f.calc_center_median().x) > 0.5]
     rim = [e for e in {e for f in inner for e in f.edges} if sum(f in inner for f in e.link_faces) == 1]
     edges = [(e.verts[0].co.copy(), e.verts[1].co.copy()) for e in rim]
     inner = [f for f in bmesh.ops.split(bm, geom=inner)["geom"] if isinstance(f, bmesh.types.BMFace)]
@@ -1005,10 +1004,6 @@ def extras(sh, bm, tree, cowl):
     for key in ("wing_rear", "wing_cowl"):
         if spec.get(key):
             rear_wing(bm, up, **spec[key])
-    for s in (1, -1):
-        if spec.get("fins"):
-            solid(bm, [[Vector((s * (x + u), y, z)) for u, y in
-                        ((-t / 2, y0), (t / 2, y0), (t / 2, y1), (-t / 2, y1))] for z, x, y0, y1, t in spec["fins"]], "Paint")
     if spec.get("rails"):
         y0, y1, x = spec["rails"]
         for s in (1, -1):
@@ -1023,6 +1018,9 @@ def extras(sh, bm, tree, cowl):
                 y, z = run[k]
                 add_box(bm, (0.035, 0.07, 0.07), (s * x, y, z + 0.02), "Trim")
     for s in (1, -1):
+        if spec.get("fins"):
+            solid(bm, [[Vector((s * (x + u), y, z)) for u, y in ((-t / 2, y0), (t / 2, y0), (t / 2, y1), (-t / 2, y1))]
+                       for z, x, y0, y1, t in spec["fins"]], "Paint")
         if spec.get("buttresses"):
             solid(bm, [[Vector((s * (x + u), y, z)) for u, z in ((-0.037, low), (0.037, low), (0.037, top), (-0.037, top))]
                        for y, x, top, low in spec["buttresses"]], "Paint")
@@ -1072,15 +1070,16 @@ def build(cid):
 
     objs = [body]
     spokes = italian_wheels.spokes(spec["wheel"])
-    track = spec.get("track", (kit.TRACK_X, kit.TRACK_X))
-    centres = {key: Vector((math.copysign(track[key[0] == "R"], c.x), sh.fit(c.y), c.z)) for key, c in WHEELS.items()}
+    track = dict(zip("FR", spec.get("track", (kit.TRACK_X, kit.TRACK_X))))  # by the first letter of the wheel
+    tyre = dict(zip("FR", spec.get("tyre", ())))
+    sides = {key: 1 if c.x > 0 else -1 for key, c in WHEELS.items()}
+    centres = {key: Vector((sides[key] * track[key[0]], sh.fit(c.y), c.z)) for key, c in WHEELS.items()}
     for key, c in centres.items():
-        side = 1 if c.x > 0 else -1
-        objs.append(kit.build_wheel("Wheel_" + key, c, side, spokes=spokes))
-        if "tyre" in spec:
-            kit.widen(objs[-1], side, spec["tyre"][key[0] == "R"])
+        objs.append(kit.build_wheel("Wheel_" + key, c, sides[key], spokes=spokes))
+        if tyre:
+            kit.widen(objs[-1], sides[key], tyre[key[0]])
     for key, c in centres.items():
-        objs.append(kit.build_caliper("Caliper_" + key, c, 1 if c.x > 0 else -1))
+        objs.append(kit.build_caliper("Caliper_" + key, c, sides[key]))
     return sh, objs
 
 

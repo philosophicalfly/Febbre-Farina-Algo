@@ -1,6 +1,7 @@
 extends SceneTree
 ## Can the game be won? Races against the fifteen rivals of a difficulty, the slowest on pole and the
-## player last, in the best car of the older rows (or the one named with --car), driven by a stand-in: "gas" leaves the line on the limiter and never boosts, "good" leaves it on
+## player last, in the best car of the older rows or the one named with --car, driven by a stand-in:
+## "gas" leaves the line on the limiter and never boosts, "good" leaves it on
 ## the right revs and boosts, "pro" also drives the cleaner line and gets the bottle every lap. A player
 ## tries again, so "good" and "pro" race each PLAN of spending their boosts and the best one counts.
 ##   godot --headless --path game -s res://tests/bench_rivals.gd -- [--shard K/N] [--car ID] [track ids ...]
@@ -10,8 +11,6 @@ const Brain := preload("res://scripts/ai/rival_brain.gd")
 const Specs := preload("res://scripts/sim/car_specs.gd")
 const CarSim := preload("res://scripts/sim/car_sim.gd")
 const Bots := preload("res://scripts/sim/bots.gd")
-var car: Array ## the player's entry of Specs.CARS
-
 ## [skill, revs at GO, bottles a lap]
 const PLAYERS := {"gas": [0.7, 9000.0, 0], "good": [0.85, 6500.0, 0], "pro": [0.92, 6500.0, 1]}
 const RUNS := {"normal": ["gas", "good"], "hard": ["good", "pro"]}
@@ -19,6 +18,8 @@ const RUNS := {"normal": ["gas", "good"], "hard": ["good", "pro"]}
 const PLANS := [[0.2, 0, false], [2.0, 0, false], [6.0, 0, false], [0.2, 1, false], [2.0, 1, false], [0.2, 0, true], [0.2, 1, true]]
 ## ... and then places picked at random: what a player finds who keeps trying on one track.
 const TRIES := 30
+
+var car := _best_car() ## the player's, an entry of Specs.CARS
 
 
 func _initialize() -> void:
@@ -28,7 +29,6 @@ func _initialize() -> void:
 		var at := args.find("--shard")
 		shard = Array(str(args[at + 1]).split("/")).map(func(t: String) -> int: return int(t))
 		args = args.slice(0, at) + args.slice(at + 2)
-	car = _best_car()
 	if args.has("--car"):
 		var at := args.find("--car")
 		car = Specs.CARS.filter(func(c: Array) -> bool: return c[0] == args[at + 1])[0]
@@ -92,10 +92,10 @@ func _race(id: String, level: String, player: String, plan: Variant) -> Array:
 			brain.lane = 0.0
 		else:
 			var rank := 14 - i # the strongest rival is the last of them
-			var cap := lerpf(span[0], span[1], rank / 14.0)
-			brain.top = cap * pace
-			brain.start_top = span[0] * pace
-			brain.skill = Brain.skill_for(cap)
+			brain.top = lerpf(span[0], span[1], rank / 14.0)
+			brain.start_top = span[0]
+			brain.skill = Brain.skill_for(brain.top)
+			brain.field_pace = pace
 			brain.burst = 2 if rank < Bots.FIGHTERS else 1
 			brain.lane = (rank % 3 - 1) * 4.5
 			brain.pull = Brain.PULL
