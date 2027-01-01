@@ -1,24 +1,21 @@
 extends TextureRect
-## The moving picture on a race type card: the opening's pack for a race, one car and a running stopwatch for a
-## time trial.
+## The moving picture on a race type card: a pack of cars for a race, one car and a running stopwatch for a time trial.
 
 const UITheme := preload("res://scripts/ui/ui_theme.gd")
-const Chase := preload("res://scripts/ui/screens/splash_chase.gd")
-const LoneRun := preload("res://scripts/ui/widgets/lone_run.gd")
+const Cruise := preload("res://scripts/ui/widgets/cruise.gd")
 const SHADER := preload("res://shaders/ui/mode_art.gdshader")
 const INK := Color("14121a")
-const PACE := 0.7 ## of the opening's speed: this one is looked at for longer
 const LAP := 6.0 ## s, once round the watch
 
 var _timed: bool
-var _stage: SubViewport
+var _stage: Cruise
 var _watch := Control.new()
 var _time := 0.0
 
 
 func _init(timed: bool) -> void:
 	_timed = timed
-	_stage = LoneRun.new() if timed else Chase.new()
+	_stage = Cruise.new(timed)
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -30,7 +27,7 @@ func _ready() -> void:
 	material = ShaderMaterial.new()
 	(material as ShaderMaterial).shader = SHADER
 	(material as ShaderMaterial).set_shader_parameter("size", size)
-	(material as ShaderMaterial).set_shader_parameter("blur", 1.2)
+	(material as ShaderMaterial).set_shader_parameter("blur", 0.25)
 	if _timed:
 		_watch.position = Vector2(size.x - 84.0, 82.0)
 		_watch.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -49,8 +46,8 @@ func _rest() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	# the pack without the opening's last shot, which stops
-	_stage.show_at(_time * PACE if _timed else fposmod(_time * PACE, Chase.CUTS[-1]))
+	_stage.show_at(_time)
+	(material as ShaderMaterial).set_shader_parameter("shown", Cruise.shown(_time))
 	_watch.queue_redraw()
 
 
