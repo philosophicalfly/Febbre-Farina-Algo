@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://tsecd4i8h1bu"
-path="res://.godot/imported/sky.png-5ac3223ed7498908c872df77472d9dec.ctex"
+uid="uid://bns8mvtb4kvol"
+path="res://.godot/imported/wordmark.png-a734eb16402f6f7d43aab3c3d90d2b64.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/splash/sky.png"
-dest_files=["res://.godot/imported/sky.png-5ac3223ed7498908c872df77472d9dec.ctex"]
+source_file="res://assets/ui/daleo/wordmark.png"
+dest_files=["res://.godot/imported/wordmark.png-a734eb16402f6f7d43aab3c3d90d2b64.ctex"]
 
 [params]
 

@@ -1,7 +1,7 @@
 extends Control
 ## The opening, three seconds once at launch: four fast shots of the grid at full speed (splash_chase.gd), the last
-## one sliding into the title picture, where the logo lands. Starts on the boot picture (the bare sky) and fades into
-## the loading picture behind it, which is the same as its end. Any button skips it.
+## one sliding into the title picture, where the logo lands. It is made ready under the maker's logo (daleo.gd) and fades
+## into the loading picture behind it, which is the same as its end. Any button skips it.
 
 signal finished
 
@@ -13,16 +13,17 @@ const LENGTH := 3.0 ## s
 const LAND_AT := 2.3 ## s, when the logo hits
 const FADE := 0.25 ## s at the end, into the loading picture
 const FINEST := 1200.0 ## px, the most the race is drawn high: a Retina screen has four times the pixels
-const WARM_UP := 2 ## frames each shot is drawn behind the boot picture, so that nothing stutters later
+const WARM_UP := 2 ## frames each shot is drawn behind the curtain, so that nothing stutters later
 ## [file in assets/audio, starts (s), volume (dB)]
 const SOUNDS := [["fx/nitro", 0.0, -2.0], ["engine/shift_up_1", 0.55, 0.0], ["engine/shift_up_2", 1.15, 0.0],
 		["car/tyre_slide_tarmac", 1.75, -4.0], ["car/impact_heavy_1", LAND_AT, 0.0]]
+
+var curtain: Node ## hides it until leave() returns
 
 var _chase := Chase.new()
 var _view := TextureRect.new()
 var _logo := TextureRect.new()
 var _flash := ColorRect.new()
-var _boot := TextureRect.new()
 var _players: Array[AudioStreamPlayer] = []
 var _frames := 0
 var _time := 0.0
@@ -37,10 +38,7 @@ func _ready() -> void:
 	(_view.material as ShaderMaterial).shader = load("res://shaders/motion_blur_view.gdshader")
 	_logo.texture = LOGO
 	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_boot.texture = load("res://assets/ui/splash/sky.png")
-	_boot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_boot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	for layer: Control in [_view, _flash, _logo, _boot]:
+	for layer: Control in [_view, _flash, _logo]:
 		add_child(layer)
 		if layer != _logo:
 			layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -55,6 +53,17 @@ func _ready() -> void:
 	resized.connect(_fit)
 	_fit()
 	_show(0.0)
+	set_process_input(curtain == null)
+
+
+## What takes long to load of it, for a thread.
+static func files() -> Array[String]:
+	var out: Array[String] = [Pilot.MODELS, Chase.DIR + "coast.res", Chase.DIR + "backdrop.png", "res://assets/ui/splash.png"]
+	for entry: Array in Chase.CARS:
+		out.append(str(Game.get_car(entry[0])["scene"]))
+	for sound: Array in SOUNDS:
+		out.append("res://assets/audio/%s.wav" % sound[0])
+	return out
 
 
 func _fit() -> void:
@@ -68,7 +77,13 @@ func _process(delta: float) -> void:
 	if warm < Chase.CUTS.size():
 		_chase.show_at(Chase.CUTS[warm] + 0.3)
 		return
-	_boot.hide()
+	if curtain != null:
+		set_process(false)
+		await curtain.leave()
+		curtain = null
+		set_process(true)
+		set_process_input(true)
+		return
 	var before := _time if _time > 0.0 else -1.0
 	_time += minf(delta, 0.05) # a slow frame must not swallow a shot
 	for k in SOUNDS.size():

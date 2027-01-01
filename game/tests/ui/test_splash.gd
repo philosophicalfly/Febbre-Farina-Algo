@@ -2,6 +2,7 @@ extends RefCounted
 ## The opening is short, no car is ever inside another, it ends on the loading picture, and any button skips it.
 
 const Splash := preload("res://scripts/ui/screens/splash.gd")
+const Daleo := preload("res://scripts/ui/screens/daleo.gd")
 const ModeArt := preload("res://scripts/ui/widgets/mode_art.gd")
 
 
@@ -84,3 +85,50 @@ func test_card_pictures_are_calm(t) -> void:
 		t.ok(apart, "the cars are clear of each other")
 		t.ok(stage._camera.fov <= 38.0, "a long lens: nothing is stretched")
 		stage.free()
+
+
+class Curtain:
+	extends Node
+	signal up
+	var asked := false
+
+	func leave() -> void:
+		asked = true
+		await up
+
+
+## Under the maker's logo the opening gets ready and stands still; it starts at its beginning once the logo is gone.
+func test_it_waits_under_the_curtain(t) -> void:
+	var splash := Splash.new()
+	var curtain := Curtain.new()
+	splash.curtain = curtain
+	t.root.add_child(splash)
+	splash.set_process(false)
+	t.ok(not splash.is_processing_input(), "no button reaches it while it is hidden")
+	for k in Splash.Chase.CUTS.size() * Splash.WARM_UP + 1:
+		splash._process(0.1)
+	t.ok(curtain.asked and splash._time == 0.0, "it asks the logo to go, and has not begun")
+	curtain.up.emit()
+	t.ok(splash.is_processing() and splash.is_processing_input() and splash._time == 0.0, "then it starts from its first moment")
+	splash.free()
+	curtain.free()
+
+
+func test_the_makers_logo(t) -> void:
+	var daleo := Daleo.new()
+	t.root.add_child(daleo)
+	daleo.set_process(false)
+	var key := InputEventKey.new()
+	key.pressed = true
+	daleo._input(key)
+	t.ok(daleo._time == 0.0, "no button skips it while the game loads")
+	daleo._ready_to_leave = true
+	daleo._input(key)
+	t.ok(daleo._time >= Daleo.LENGTH, "then any does")
+	t.ok(ProjectSettings.get_setting("application/run/main_scene") == "res://scenes/daleo.tscn", "the game starts with it")
+	t.ok(FileAccess.file_exists(ProjectSettings.get_setting("application/boot_splash/image")), "its boot picture is there")
+	for file: String in Splash.files():
+		t.ok(ResourceLoader.exists(file), "%s can be loaded ahead" % file)
+	for file in daleo._wanted: # wait for the thread
+		ResourceLoader.load_threaded_get(file)
+	daleo.free()

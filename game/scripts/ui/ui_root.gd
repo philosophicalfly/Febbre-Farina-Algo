@@ -89,9 +89,11 @@ func _ready() -> void:
 
 # ---------------------------------------------------------------- public API
 
-## The opening, over everything. The loading picture must be up behind it: it ends on the same one.
-func play_splash() -> void:
+## The opening, over everything but the `curtain` (daleo.gd), under which it gets ready. The loading picture must be up
+## behind it: it ends on the same one.
+func play_splash(curtain: Node) -> void:
 	var splash := Splash.new()
+	splash.curtain = curtain
 	add_child(splash)
 	await splash.finished
 	splash.queue_free()

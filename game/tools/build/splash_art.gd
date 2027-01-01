@@ -1,6 +1,6 @@
 extends SceneTree
 ## What the opening and the loading picture are made of: a sunset on the coast road, built from the game's own cars
-## and roadside models. Writes assets/ui/splash/: sky.png (boot picture), backdrop.png (sky, sun, clouds and hills)
+## and roadside models. Writes assets/ui/splash/: backdrop.png (sky, sun, clouds and hills)
 ## and coast.res (all that stands by the road), then assets/ui/splash.png (loading picture): the last moment of
 ## scripts/ui/screens/splash_chase.gd with the logo on it.
 ## Needs a window (headless has no pixels). Re-import and run it again when the backdrop has changed:
@@ -41,7 +41,6 @@ func _run() -> void:
 	_chase = load("res://scripts/ui/screens/splash_chase.gd")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
 	var whole := await _painted("sky")
-	_save(whole, OUT + "sky.png")
 	for part: String in ["sun", "clouds", "hills"]:
 		whole.blend_rect(await _painted(part), Rect2i(Vector2i.ZERO, SIZE), Vector2i.ZERO)
 	_save(whole, OUT + "backdrop.png")

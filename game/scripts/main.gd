@@ -73,6 +73,7 @@ var _split: CanvasLayer
 var _run: int = 0
 const OnlineSession := preload("res://scripts/net/online_session.gd")
 var online: OnlineSession
+var curtain: Node ## the maker's logo (ui/screens/daleo.gd), over everything while the game gets ready; null without it
 var _online_drivers: Array = [] ## by slot
 var _busy: bool = false
 var _time_tween: Tween
@@ -128,8 +129,8 @@ func _ready() -> void:
 	ui.transition.cover(0.01)
 	_busy = true
 	var args := OS.get_cmdline_user_args()
-	if get_tree().current_scene == self and not args.has("--join"): # not in a test that brings its own tree
-		await ui.play_splash()
+	if curtain != null: # not in a test that brings its own tree
+		await ui.play_splash(curtain)
 	_enter_menu(_street(), _run)
 	_online_arguments(args)
 
