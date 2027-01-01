@@ -1,19 +1,23 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { CARS, ENGINE_NAME } from "@/content/cars";
+import { CARS, ENGINE_NAME, LOCKED, type Engine } from "@/content/cars";
 import { startEngine, type EngineSound } from "@/lib/engine-sound";
 import { IDLE, useRevs } from "@/lib/use-revs";
 import { HoldButton } from "./hold-button";
+import { Padlock } from "./padlock";
 import { PickerTitle } from "./picker-title";
 
 const CarStage = dynamic(() => import("./three/car-stage"), { ssr: false });
 
 const BARS = [["speed", "Speed"], ["acceleration", "Acceleration"], ["grip", "Grip"], ["drift", "Drift"]] as const;
 
-/** Pick a car, a paint, and listen to it. `row` shows every car below. */
-export function Garage({ row = true }: { row?: boolean }) {
+const ENGINES = Object.keys(ENGINE_NAME) as Engine[];
+
+/** Pick a car, a paint, and listen to it. Under it, the cars of each engine and the shapes of the locked ones. */
+export function Garage() {
   const [index, setIndex] = useState(0);
   const [paints, setPaints] = useState<number[]>(() => CARS.map(() => 0));
   const engine = useRef<EngineSound>(undefined);
@@ -77,16 +81,27 @@ export function Garage({ row = true }: { row?: boolean }) {
         <HoldButton tone="red" onHold={rev}>Hold to rev it</HoldButton>
       </div>
 
-      {row && <ul className="car-row" aria-label="Cars">
-        {CARS.map((c, i) => (
-          <li key={c.slug}>
-            <button type="button" aria-pressed={i === index} onClick={() => choose(i)}>
-              <img src={`/models/${c.slug}.webp`} alt="" width={480} height={224} loading="lazy" />
-              <span>{c.name}</span>
-            </button>
-          </li>
+      <div className="car-rows">
+        {ENGINES.map((engine) => (
+          <section key={engine} className="car-row">
+            <h3>{ENGINE_NAME[engine]}</h3>
+            {CARS.map((c, i) => c.engine === engine && (
+              <button key={c.slug} type="button" aria-pressed={i === index} onClick={() => choose(i)}>
+                <img src={`/models/${c.slug}.webp`} alt="" width={480} height={224} loading="lazy" />
+                <span>{c.name}</span>
+              </button>
+            ))}
+            <Link className="car-locked" href="/download/">
+              <span className="car-shapes">
+                {Array.from({ length: LOCKED[engine] }, (_, i) => (
+                  <img key={i} src={`/models/locked-${engine}-${i + 1}.webp`} alt="" width={240} height={112} loading="lazy" />
+                ))}
+              </span>
+              <span className="car-lock"><Padlock width={18} />{`${LOCKED[engine]} more locked`}</span>
+            </Link>
+          </section>
         ))}
-      </ul>}
+      </div>
     </div>
   );
 }

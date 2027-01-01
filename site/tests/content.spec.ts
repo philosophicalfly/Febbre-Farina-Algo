@@ -39,6 +39,21 @@ test("the World Tour's locked countries and tracks stay a secret", () => {
   expect(hits).toEqual([]);
 });
 
+test("the locked cars stay a secret", () => {
+  const game = readFileSync(path.join(OUT, "../../game/scripts/autoload/game.gd"), "utf8");
+  const shown = readFileSync(path.join(OUT, "../content/cars.ts"), "utf8");
+  const cars = [...game.matchAll(/^\t\t"id": "(\w+)",[\s\S]*?"name": "(.*?)",\n\t\t"engine": "(\w+)"/gm)];
+  const secret = cars.filter(([, id]) => !shown.includes(`"${id}"`));
+  for (const engine of ["i5", "v6", "v8"]) {
+    expect(shown).toContain(`${engine}: ${secret.filter((car) => car[3] === engine).length}`);
+  }
+  const hits = FILES.flatMap((file) => {
+    const text = /\.(html|js|json|txt|xml)$/.test(file) ? readFileSync(path.join(OUT, file), "utf8") : "";
+    return secret.filter(([, id, name]) => `${file} ${text}`.includes(id) || text.includes(name)).map(([, id]) => `${file}: ${id}`);
+  });
+  expect(hits).toEqual([]);
+});
+
 test("the hidden blog leaves no trace on the site", () => {
   expect(FILES.filter((f) => /blog|feed\.xml/.test(f))).toEqual([]);
   expect(FILES.filter((f) => /\.(html|js|txt|xml)$/.test(f) && /\/blog\/|feed\.xml/.test(readFileSync(path.join(OUT, f), "utf8")))).toEqual([]);
@@ -96,7 +111,8 @@ test("the text is in the page without JavaScript", () => {
   expect(read("/")).toContain("You start sixteenth");
   expect(read("/world-tour/")).toContain("Matera");
   expect(read("/how-to-play/")).toContain("Is there online multiplayer?");
-  expect(read("/garage/")).toContain("Mascherati Merat S");
+  expect(read("/garage/")).toContain("Mascherati Racer");
+  expect(read("/garage/")).toContain("5 more locked");
 });
 
 test("both hosts send the same security headers", () => {

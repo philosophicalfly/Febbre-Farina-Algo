@@ -16,18 +16,19 @@ const REPO = path.join(SITE, "..");
 const GAME = path.join(REPO, "game/assets");
 const PUBLIC = path.join(SITE, "public");
 
-// The cars, by the game's ids.
-const CARS = [
-  "fido_cupola", "elfa_gvt", "fido_bravata", "lanza_cappa", "fido_maretta", "elfa_561",
-  "rino_ginevra", "mascherati_merat", "elfa_gvt6", "mascherati_racer", "elfa_zs",
-  "lanza_256", "mascherati_catorode", "mascherati_nordi", "tomatti_tiger", "cavallari_f535", "bizarro_2000", "cavallari_f04",
-];
+// The cars the site shows, by the game's ids.
+const CARS = ["fido_cupola", "fido_bravata", "elfa_gvt", "mascherati_racer", "tomatti_tiger", "cavallari_f535"];
+// The others stay a secret: only their shapes reach the browser, in files without a name.
+const LOCKED = {
+  i5: ["lanza_cappa", "fido_maretta", "elfa_561"],
+  v6: ["rino_ginevra", "mascherati_merat", "elfa_gvt6", "elfa_zs"],
+  v8: ["bizarro_2000", "cavallari_f04", "mascherati_nordi", "mascherati_catorode", "lanza_256"],
+};
 
 /** Where a maker's sign sits on a nose: its lowest and highest point in metres. The site leaves it off. */
-const SIGNS = { mascherati_merat: [0.37, 0.5], mascherati_racer: [0.59, 0.72] };
+const SIGNS = { mascherati_racer: [0.59, 0.72] };
 /** The same for the small pictures: bumper and grille painted over it. */
 const PATCHES = {
-  mascherati_merat: '<path d="M43 131.5L69 140V150.5L43 142Z" fill="#a0a6af"/><path d="M42 131L69 139.5" stroke="#17130a" stroke-width="2"/>',
   mascherati_racer: '<path d="M60 120L72 123V127L60 124.5Z" fill="#8f1114"/><path d="M58 103L80 105V126L58 121Z" fill="#1c1f22"/>',
 };
 
@@ -65,6 +66,18 @@ async function cars() {
       .composite([{ input: Buffer.from(patch) }])
       .webp({ quality: 88 })
       .toFile(path.join(PUBLIC, "models", `${slug}.webp`));
+  }
+}
+
+async function lockedShapes() {
+  for (const [engine, slugs] of Object.entries(LOCKED)) {
+    for (const [i, slug] of slugs.entries()) {
+      const shape = await sharp(path.join(GAME, "ui/cars", `${slug}.png`)).trim().resize(240, 112, { fit: "contain", background: "#0000" }).toBuffer();
+      await sharp(shape)
+        .composite([{ input: { create: { width: 1, height: 1, channels: 4, background: "#14161b" } }, tile: true, blend: "in" }])
+        .webp({ quality: 88 })
+        .toFile(path.join(PUBLIC, "models", `locked-${engine}-${i + 1}.webp`));
+    }
   }
 }
 
@@ -147,6 +160,7 @@ async function pictures() {
 for (const dir of ["models", "world", "audio", "tips"]) await mkdir(path.join(PUBLIC, dir), { recursive: true });
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready]);
 await cars();
+await lockedShapes();
 await silhouettes();
 await scenery();
 await globe();

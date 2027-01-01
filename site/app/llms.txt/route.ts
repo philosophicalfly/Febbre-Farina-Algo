@@ -18,7 +18,7 @@ Status: ${RELEASED ? `released, download at ${DOWNLOAD_URL}` : `planned for ${RE
 ## Pages
 
 ${link("How to play", "/how-to-play/", "controls, start revs, drift, boost and questions")}
-${link("Garage", "/garage/", "the eighteen cars with their numbers")}
+${link("Garage", "/garage/", "six of the eighteen cars with their numbers")}
 ${link("World Tour", "/world-tour/", "the globe, its first tracks and how countries open")}
 ${link("Download", "/download/", "release state and what the game needs")}
 ${link("Press kit", "/press/", "facts, logo, screenshots and film")}
@@ -30,6 +30,8 @@ Three races in each country. Win two, or finish all three in the top three, and 
 ${OPEN.map((c) => `- ${c.name}, ${c.track} (${c.distance}): ${c.about}`).join("\n")}
 
 ## Cars
+
+Eighteen: five with five cylinders, six with six and seven V8s. The site shows two of each; the game reveals the rest.
 
 ${CARS.map((c) => `- ${c.name} (${ENGINE_NAME[c.engine]}, ${c.drive.toLowerCase()}-wheel drive): ${c.line}`).join("\n")}
 

@@ -22,6 +22,6 @@ export const CTA = RELEASED ? "Download the game" : "Coming early 2027";
 
 export const NAV = [
   { href: "/world-tour/", label: "World Tour", note: "The globe and its first tracks" },
-  { href: "/garage/", label: "Garage", note: "Eighteen cars in 3D" },
+  { href: "/garage/", label: "Garage", note: "Five cylinders, six and V8s" },
   { href: "/how-to-play/", label: "How to play", note: "Controls, the start, questions" },
 ];

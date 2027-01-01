@@ -13,15 +13,15 @@ I made two lists. Cars with five cylinders, cars with six. All Italian. That was
 |---|---|---|---|
 | ![](/models/fido_cupola.webp) | Fido Cupola | 5 cylinders | blue |
 | ![](/models/fido_bravata.webp) | Fido Bravata HT | 5 cylinders | orange |
-| ![](/models/lanza_cappa.webp) | Lanza Cappa Coupé | 5 cylinders | navy |
-| ![](/models/fido_maretta.webp) | Fido Maretta Weekend Turbo | 5 cylinders | dark red |
-| ![](/models/elfa_561.webp) | Elfa 561 | 5 cylinders | sky blue |
+| ![](/blog/lanza_cappa.webp) | Lanza Cappa Coupé | 5 cylinders | navy |
+| ![](/blog/fido_maretta.webp) | Fido Maretta Weekend Turbo | 5 cylinders | dark red |
+| ![](/blog/elfa_561.webp) | Elfa 561 | 5 cylinders | sky blue |
 | ![](/models/elfa_gvt.webp) | Elfa GVT | V6 | red |
-| ![](/models/rino_ginevra.webp) | Rino Ginevra | V6 | orange red |
-| ![](/models/mascherati_merat.webp) | Mascherati Merat S | V6 | yellow |
-| ![](/models/elfa_gvt6.webp) | Elfa GVT6 | V6 | grey |
+| ![](/blog/rino_ginevra.webp) | Rino Ginevra | V6 | orange red |
+| ![](/blog/mascherati_merat.webp) | Mascherati Merat S | V6 | yellow |
+| ![](/blog/elfa_gvt6.webp) | Elfa GVT6 | V6 | grey |
 | ![](/models/mascherati_racer.webp) | Mascherati Racer | V6 | red |
-| ![](/models/elfa_zs.webp) | Elfa ZS | V6 | red |
+| ![](/blog/elfa_zs.webp) | Elfa ZS | V6 | red |
 
 The Elfa GVT was on the five cylinder list, but the version I wanted sounds like a V6 in the game, because there is nothing with five cylinders to imitate on it.
 

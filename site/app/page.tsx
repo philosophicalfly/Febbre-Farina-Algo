@@ -80,12 +80,12 @@ export default function Home() {
         <div className="wrap">
           <div className="heading heading-row">
             <div>
-              <h2>Start with ten cars, unlock more</h2>
-              <p className="lead">All Italian at heart, all yours to paint. New ones unlock as you play.</p>
+              <h2>Five cylinders, six, or a V8</h2>
+              <p className="lead">Two of each to try right here. Twelve more hide behind the padlocks, and only the game opens them.</p>
             </div>
             <Button href="/garage/">Open the garage</Button>
           </div>
-          <Garage row={false} />
+          <Garage />
         </div>
       </section>
 

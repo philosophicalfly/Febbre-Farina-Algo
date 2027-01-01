@@ -34,7 +34,7 @@ Environment variables, read when the site is built. Build again after a change.
 
 | Path | What |
 |---|---|
-| `content/cars.ts` | The eighteen cars. Names and ids (`slug`) are the game's; to change one, change it in `Game.CARS` too. A test fails if a maker's name appears anywhere in the finished site. |
+| `content/cars.ts` | The six cars the site shows, two for each engine, and how many more are locked. The site shows only the shapes of those; a test searches the finished site for their names. Names and ids (`slug`) are the game's; to change one, change it in `Game.CARS` too. A test fails if a maker's name appears anywhere in the finished site. |
 | `content/game.ts` | Controls, driving tips and questions |
 | `content/blog/*.md` | Posts, hidden for now: Next.js leaves out folders that start with an underscore. To publish them, rename `app/_blog` to `app/blog` and `app/_feed.xml` to `app/feed.xml`, move `content/blog/pictures` to `public/blog`, and add them to the menu, footer and sitemap. |
 | `content/world.json` | The four World Tour countries the site shows and the bare positions of the locked ones, written by `build-assets.mjs`. `OPEN` in that script names the four. The site keeps every other country and track a secret; a test searches the finished site for their names. |
