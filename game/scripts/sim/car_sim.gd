@@ -54,7 +54,10 @@ const HARD_FULL := 68.0
 ## steps out.
 const GRIP_STEER := 0.85
 const DRIFT_BITE := 1.48
-const DRIFT_ANGLE := deg_to_rad(28.0)
+const DRIFT_ANGLE := deg_to_rad(34.0)
+## How long a drift takes to steer fully, and the rate (1/s) at which the tail follows it out.
+const DRIFT_IN := 0.4
+const DRIFT_SWING := 5.5
 ## A locked drift turns this share of the full arc with the wheel held against it (1: held into it).
 const DRIFT_WIDEST := 0.45
 ## The slide: it starts SLIDE_DELAY after the button, once the tail is already out, builds over
@@ -79,7 +82,7 @@ const SPIN_SOFT := 70.0
 const ROLL_TIME := 0.55
 const SPIN_TIME := 0.65
 ## The most the nose may ever turn away from the road's direction.
-const MAX_YAW := deg_to_rad(36.0)
+const MAX_YAW := deg_to_rad(42.0)
 ## The logistic curve of speed over time: how steep it is (1/s) and where on the S a standing car
 ## starts (0..1; the middle, 0.5, is where it pulls hardest). About 11 s to flat out.
 const RISE := 0.55
@@ -112,9 +115,14 @@ static func hold_at(t: Road, s: float) -> float:
 	return LOOSE_HOLD if t.surface(t.index_at_abs(s)) in LOOSE else 1.0
 
 
-## The wheel's sideways speed at full lock and full pace (m/s).
-static func side_speed(drifting: bool) -> float:
-	return SIDE * (DRIFT_BITE if drifting else GRIP_STEER)
+## How far out a drift is that has been held for `held` seconds: 0 at its start, 1 from DRIFT_IN on.
+static func drift_out(held: float) -> float:
+	return smoothstep(0.0, DRIFT_IN, held)
+
+
+## The wheel's sideways speed at full lock and full pace (m/s), `out` (drift_out) of the way from grip to a full drift.
+static func side_speed(out: float) -> float:
+	return SIDE * lerpf(GRIP_STEER, DRIFT_BITE, out)
 
 
 ## One tick of a player's engine on the grid (rivals leave the line on their turbo instead).
@@ -228,7 +236,7 @@ static func drive(st: CarState, thr: float, brk: float, turn: float, drift_butto
 		st.v = move_toward(st.v, OFFROAD_TOP, 20.0 * dt)
 
 	# across the road: the wheel, the car running straight on in a bend, and knocks
-	var side := wheel * smoothstep(0.0, 30.0, st.v) * side_speed(st.drifting) * hold
+	var side := wheel * smoothstep(0.0, 30.0, st.v) * side_speed(drift_out(st.drift_t) if st.drifting else 0.0) * hold
 	var into := clampf(-wheel * signf(bend), 0.0, 1.0)
 	var wide := (go_wide(st.v * PACE, sharp) / hold * (1.0 - into) + understeer(st.v * PACE, sharp, st.drifting, hold)) * signf(bend)
 	if st.crash_t >= 0.0:
@@ -244,8 +252,8 @@ static func drive(st: CarState, thr: float, brk: float, turn: float, drift_butto
 	# nose angle: a little with the wheel, the tail out while drifting
 	var slide := DRIFT_ANGLE * (1.0 if hold == 1.0 else LOOSE_ANGLE) * -st.drift_dir if st.drifting else 0.0
 	var want := clampf(-wheel * deg_to_rad(10.0) + slide, -MAX_YAW, MAX_YAW)
-	# the tail swings out briskly but not in one frame, so the slide is seen to follow it
-	st.yaw = lerpf(st.yaw, want, 1.0 - exp(-(8.0 if st.drifting else 10.0) * dt))
+	# the tail swings out over a moment, so the slide is seen to follow it
+	st.yaw = lerpf(st.yaw, want, 1.0 - exp(-(DRIFT_SWING if st.drifting else 10.0) * dt))
 
 	if spinning: # smoke and marks off the line, and the tail hunting; the car keeps to its line
 		st.slip = 1.0

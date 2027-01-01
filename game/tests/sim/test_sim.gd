@@ -64,6 +64,16 @@ func test_rivals_keep_up_with_a_v8(t) -> void:
 	t.ok(tops[-1] / tops[-2] < 1.02, "no older car runs away from the others")
 
 
+## Every third amethyst opens the next locked car, and the bots are one car ahead.
+func test_amethysts_open_cars(t) -> void:
+	var open := func(gems: int) -> int: return range(Specs.CARS.size()).filter(func(i: int) -> bool: return Specs.gems_for(i) <= gems).size()
+	var free := Specs.CARS.size() - Specs.LOCKED.size()
+	for row: Array in [[0, 0], [2, 0], [3, 1], [14, 4], [15, 5], [63, 5], [Specs.ALL_GEMS, 5]]:
+		t.ok(open.call(row[0]) == free + row[1], "%d amethysts open %d cars" % row)
+		t.ok(Specs.bot_cars(row[0]).size() == free + mini(row[1] + 1, Specs.LOCKED.size()), "the bots are one ahead of %d amethysts" % row[0])
+	t.ok(Specs.LOCKED.map(func(i: int) -> String: return Specs.CARS[i][0]) == ["mascherati_nordi", "tomatti_tiger", "cavallari_f535", "bizarro_2000", "cavallari_f04"], "in this order")
+
+
 ## Two bottles in the same places for all: what one player takes is still there for the next, also after
 ## a prediction is taken back.
 func test_bottles_are_for_everyone(t) -> void:
@@ -212,8 +222,27 @@ func test_drift_and_steering(t) -> void:
 			low = minf(low, sim.cars[0].v)
 		t.ok(low >= from * (1.0 - CarSim.DRIFT_LOSS) - 0.01, "drift %s: %.1f from %.1f" % [turn, low, from])
 		t.ok(low < from * 0.9, "the drift bleeds speed: %.1f from %.1f" % [low, from])
-	t.ok(is_equal_approx(CarSim.side_speed(false), CarSim.SIDE * 0.85), "grip steering 15% weaker")
-	t.ok(is_equal_approx(CarSim.side_speed(true), CarSim.SIDE * CarSim.DRIFT_BITE), "drift steering unchanged")
+	t.ok(is_equal_approx(CarSim.side_speed(0.0), CarSim.SIDE * 0.85), "grip steering 15% weaker")
+	t.ok(is_equal_approx(CarSim.side_speed(1.0), CarSim.SIDE * CarSim.DRIFT_BITE), "drift steering unchanged once it is out")
+
+
+## The tail takes about half a second to come all the way out, and the steering comes with it.
+func test_a_drift_builds_up(t) -> void:
+	var sim := bot_race("wt_br_1", 2, 1)
+	sim.brains.fill(null)
+	sim.rules = null
+	var go := Frame.pack(1.0, 0.0, 0.0, false, false)
+	var held := Frame.pack(1.0, 0.0, 1.0, true, false)
+	for i in 400:
+		sim.step(PackedInt32Array([go, go]))
+	var yaws := PackedFloat32Array()
+	for i in 90:
+		sim.cars[0].lat = 0.0
+		sim.step(PackedInt32Array([held, go]))
+		yaws.append(rad_to_deg(absf(sim.cars[0].yaw)))
+	t.ok(yaws[89] > 41.0 and yaws[89] <= rad_to_deg(CarSim.MAX_YAW) + 0.01, "all the way out at %.1f degrees" % yaws[89])
+	t.ok(yaws[20] < yaws[89] * 0.75 and yaws[54] > yaws[89] * 0.93, "%.1f after 0.2 s, %.1f after 0.6" % [yaws[20], yaws[54]])
+	t.ok(CarSim.drift_out(0.1) < 0.4 and CarSim.drift_out(CarSim.DRIFT_IN) == 1.0, "the steering builds up too")
 
 
 ## Rivals fire their boosts off the line into the first corner: they can still brake, so they get

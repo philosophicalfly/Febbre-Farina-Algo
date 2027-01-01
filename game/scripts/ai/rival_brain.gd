@@ -163,7 +163,7 @@ func think(dt: float, t: Road, cars: Array) -> void:
 	var wide := CarSim.go_wide(road, absf(here)) / hold
 	var rate := clampf((line - st.lat) * 0.9, -4.0, 4.0)
 	drift = drifter and absf(here) > 1.0 / CarSim.HARD_FROM and road * road * absf(here) > CarSim.GRIP_LIMIT * hold * 0.9
-	var bite := CarSim.side_speed(drift) * hold
+	var bite := CarSim.side_speed(CarSim.drift_out(st.drift_t) if drift else 0.0) * hold
 	var under := CarSim.understeer(road, absf(here), drift, hold)
 	var into := (wide + under - rate * bend_side) / (bite + wide)
 	var want := rate / bite
