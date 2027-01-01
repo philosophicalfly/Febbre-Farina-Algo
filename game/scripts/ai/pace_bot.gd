@@ -101,6 +101,13 @@ static func flatten(rivals: Array[Car]) -> void:
 	for r in rivals.size():
 		for mi in _parts(rivals[r]):
 			mi.visible = false
+		var wheel := rivals[r].find_child("SteeringWheel", true, false) as MeshInstance3D
+		wheel.reparent(rivals[r]) # the driver turns it, in sight
+		wheel.visible = true
+		wheel.visibility_range_end = Pilot.SEEN
+		for s in wheel.mesh.get_surface_count():
+			var mat := wheel.mesh.surface_get_material(s) as BaseMaterial3D
+			wheel.set_surface_override_material(s, CarLook.surface(mat.resource_name.to_lower(), mat.albedo_color, mat))
 		var body := MeshInstance3D.new()
 		body.name = "Flat"
 		body.mesh = meshes[r]

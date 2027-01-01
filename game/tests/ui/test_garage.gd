@@ -47,11 +47,11 @@ func test_the_fan_turns(t) -> void:
 		shop.free()
 
 
-## Nobody sits in the cars that are being mended.
+## People are seen in races only.
 func test_parked_cars_are_empty(t) -> void:
 	var game: Node = t.root.get_node("Game")
 	var shop: Control = GarageView.new(0)
 	t.root.add_child(shop)
 	shop.show_car(game.CARS[0], game.paint_of(game.CARS[0]).values())
-	t.ok(shop.view.find_children("*", "Pilot", true, false).size() == 1, "one driver, in the car on the rollers")
+	t.ok(shop.view.find_children("*", "Pilot", true, false).is_empty(), "nobody at the wheel in the garage")
 	shop.free()

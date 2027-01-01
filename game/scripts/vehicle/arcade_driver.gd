@@ -29,6 +29,7 @@ const SIDE := CarSim.SIDE
 const WIDE := CarSim.WIDE
 const WIDE_MAX := CarSim.WIDE_MAX
 const PACE := CarSim.PACE
+const GAZE := 0.9 ## a driver looks this many seconds ahead into a bend (Land and Tatler 2001)
 const GRIP_LIMIT := CarSim.GRIP_LIMIT
 const DRIFT_LIMIT := CarSim.DRIFT_LIMIT
 const HARD_FROM := CarSim.HARD_FROM
@@ -787,6 +788,8 @@ func _publish(v: float, dt: float, offroad: bool) -> void:
 	car.speed_kmh = v * 3.6
 	car.steer = _steer
 	car.input_steer = _steer
+	var road_dir := world.track.forward_at_abs(_s + 4.0)
+	car.gaze = road_dir.signed_angle_to(world.track.forward_at_abs(_s + 4.0 + v * PACE * GAZE), Vector3.UP) - _yaw
 	car.revving = state.rev > 0.0 and _human()
 	car.boost = 1.0 if nitro_left > 0.0 else 0.0
 	if nitro_left > 0.0 and _boost_was[0] <= 0.0:

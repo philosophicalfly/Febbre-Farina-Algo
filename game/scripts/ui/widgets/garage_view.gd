@@ -570,7 +570,6 @@ func _spare_car(which: int, at: Vector3, yaw: float, parent: Node3D) -> void:
 	holder.add_child(other)
 	parent.add_child(holder)
 	_dress(other, Game.paint_of(entry).values())
-	other.find_child("Pilot", true, false).free() # it waits to be mended
 
 
 # ---------------------------------------------------------------- the room

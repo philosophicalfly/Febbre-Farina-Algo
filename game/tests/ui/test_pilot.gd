@@ -36,6 +36,67 @@ func test_everybody_fits(t) -> void:
 		car.free()
 
 
+## The hands stay on the rim however the wheel is turned, in every car, and the knees under the dashboard.
+func test_the_hands_hold_the_wheel(t) -> void:
+	for data: Dictionary in UIApi.game().CARS:
+		var car := _car(t, data["id"])
+		for woman: bool in [false, true]:
+			var pose := Pilot.seat(car, 1, woman)._pose
+			var wheel := car.find_child("SteeringWheel", true, false) as Node3D
+			var rest := wheel.transform
+			for steer: float in [-1.0, -0.4, 0.0, 0.7, 1.0]:
+				for k in 60:
+					pose.move(0.05, steer, Vector3(steer * 0.3, 0.0, 0.0), 0.0)
+				t.ok(absf(rest.basis.x.signed_angle_to(wheel.transform.basis.x, rest.basis.y) + steer * PilotPose.LOCK) < 0.01, "%s: the wheel turns" % data["id"])
+				for side: String in ["R", "L"]:
+					var fore := _bone(pose, "Fore" + side)
+					var hand := _bone(pose, "Hand" + side)
+					var long := pose._at("Fore" + side).distance_to(pose._at("Hand" + side))
+					t.ok((fore * Vector3(0.0, long, 0.0)).distance_to(hand.origin) < 0.004, "%s: the arm ends at its hand" % data["id"])
+					var upper := pose._at("Arm" + side).distance_to(pose._at("Fore" + side))
+					t.ok(absf(_bone(pose, "Arm" + side).origin.distance_to(fore.origin) - upper) < 0.015, "%s at %.1f: the arm is %.3f short" % [data["id"], steer, _bone(pose, "Arm" + side).origin.distance_to(fore.origin) - upper])
+			var knee := _bone(pose, "LegR") * Vector3(0.0, pose._at("LegR").distance_to(pose._at("ShinR")), 0.0)
+			t.ok(knee.y < pose._hub.origin.y - 0.15, "%s: the knees are %.3f under the wheel" % [data["id"], pose._hub.origin.y - knee.y])
+			pose.let_go()
+			t.ok(wheel.transform.is_equal_approx(rest), "the wheel goes back")
+		car.free()
+
+
+func _bone(pose: PilotPose, bone: String) -> Transform3D:
+	return pose._rig.get_bone_pose(pose._rig.find_bone(bone))
+
+
+## Every part of a person is closed: one cannot see inside from anywhere.
+func test_nobody_is_hollow(t) -> void:
+	var all := (load(Pilot.MODELS) as PackedScene).instantiate()
+	for part: MeshInstance3D in all.find_children("*", "MeshInstance3D", true, false):
+		var arrays := part.mesh.surface_get_arrays(0)
+		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var edges := {}
+		for k in index.size():
+			var a := verts[index[k]].snappedf(0.00001)
+			var b := verts[index[k + 1 if k % 3 < 2 else k - 2]].snappedf(0.00001)
+			edges[[a, b]] = edges.get([a, b], 0) + 1
+		var open := edges.keys().filter(func(e: Array) -> bool: return e[0] != e[1] and not edges.has([e[1], e[0]])).size()
+		t.ok(open == 0, "%s has %d open edges" % [part.name, open])
+	all.free()
+
+
+## They look where the road goes and lean into it.
+func test_the_head_follows_the_road(t) -> void:
+	var car := _car(t, "elfa_gvt")
+	var pilot := Pilot.seat(car, 2, false)
+	for side: float in [1.0, -1.0]:
+		car.gaze = side * 0.5
+		for k in 90:
+			pilot._move(1.0 / 60.0)
+		var face := -pilot._head.basis.z
+		t.ok(face.x * -side > 0.3 and face.y > -0.1, "the face turns to %s" % face)
+		t.ok(pilot._head.basis.y.x * -side > 0.03, "and the head leans that way")
+	car.free()
+
+
 func test_the_same_name_is_the_same_person(t) -> void:
 	var car := _car(t, "fido_cupola")
 	var looks := {}
@@ -58,8 +119,8 @@ func test_the_same_name_is_the_same_person(t) -> void:
 
 
 func _look(pilot: Pilot) -> String:
-	return ("Woman " if Pilot._model("Head_woman") == (_meshes(pilot)[1] as MeshInstance3D).mesh else "Man ") \
-			+ str(pilot._skin.get_shader_parameter(&"palette")) + str(_meshes(pilot)[2].mesh.get_instance_id())
+	return ("Woman " if pilot.find_children("Woman_base", "", true, false).size() == 1 else "Man ") \
+			+ str(pilot._skin.get_shader_parameter(&"palette")) + str(_meshes(pilot)[-1].mesh.get_instance_id())
 
 
 ## How far the hair is drawn after two seconds at `speed`, turning left by `turn` rad/s.

@@ -53,7 +53,6 @@ static func apply(car: Car) -> Dictionary:
 	# re-apply the livery on top of the converted paint (duplicates per car)
 	visuals.apply_livery(car.livery_primary, car.livery_secondary)
 	CarPlates.add(car)
-	Pilot.seat_any(car, randi())
 	return lights
 
 

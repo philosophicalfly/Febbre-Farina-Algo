@@ -633,6 +633,8 @@ func _spawn_car(player: bool, mode: String) -> void:
 	car.set_livery(c["primary"], c["secondary"])
 	car.place_at_rest(_grid_slot(Game.RIVAL_TEAMS.size()) if mode == Game.MODE_RACE else map.spawn)
 	var lights := CarLook.apply(car)
+	if player:
+		Pilot.seat_any(car, randi())
 	fx = CarFX.new()
 	fx.name = "CarFX"
 	add_child(fx)
@@ -697,6 +699,7 @@ func _spawn_race(route: String) -> void:
 		var paint := Game.player_paint(k)
 		mate.set_livery(paint["primary"], paint["secondary"])
 		CarLook.apply(mate) # the same cel paint and glass as player 1's
+		Pilot.seat_any(mate, randi())
 		mate.place_at_rest(_grid_slot(order.find(names[k])))
 		mate.launch_hold = true
 		rivals.append(mate)

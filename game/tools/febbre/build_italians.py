@@ -1073,7 +1073,11 @@ def build(cid):
     for v in body.data.vertices:
         v.co.y = sh.fit(v.co.y)
 
-    objs = [body]
+    at = italian_interior.places(sh)["wheel"]
+    steering = kit.finalize(italian_interior.steering_wheel(italian_interior.style(cid)["spokes"]), "SteeringWheel", smooth_angle=50.0)
+    steering.matrix_world = italian_interior.wheel_plane(sh.fit(at[0]), at[1])
+    steering.parent = body
+    objs = [body, steering]
     spokes = italian_wheels.spokes(spec["wheel"])
     track = dict(zip("FR", spec.get("track", (kit.TRACK_X, kit.TRACK_X))))  # by the first letter of the wheel
     tyre = dict(zip("FR", spec.get("tyre", ())))

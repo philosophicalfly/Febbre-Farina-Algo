@@ -1,10 +1,12 @@
 class_name Pilot
 extends Node3D
-## Somebody at the wheel of a car: a man or a woman, with their own skin, hair and clothes, whose hair moves with the
-## wind and the turns. The bodies are made to measure, one for each car (tools/febbre/build_drivers.py).
+## Somebody at the wheel of a car in a race: a man or a woman with their own skin, hair and clothes, who turns the
+## wheel, looks where the road goes, and is thrown about by the turns. Sculpted by tools/febbre/build_drivers.py in the
+## pose of an average car and seated in this one by PilotPose.
 
 const MODELS := "res://assets/models/drivers.glb"
 const SHADER := preload("res://shaders/pilot.gdshader")
+const INK := preload("res://shaders/pilot_ink.gdshader")
 const Bots := preload("res://scripts/sim/bots.gd")
 const OPEN_CARS: Array[String] = ["bizarro_2000"]
 ## Nobody further away than this is drawn: the windows of the other cars are solid by then (ai/pace_bot.gd).
@@ -16,7 +18,10 @@ const LIGHT_HAIR: Array[Color] = [Color("1c1410"), Color("3d2415"), Color("6b3f1
 const DARK_HAIR: Array[Color] = [Color("120d0b"), Color("1e1410"), Color("32201a")]
 const LIGHT_EYES: Array[Color] = [Color("3c6f8f"), Color("4b6b3a"), Color("5a3a1e")]
 const TOPS: Array[Color] = [Color("a5201f"), Color("1f3f7a"), Color("20242c"), Color("e4dcc8"), Color("2f6a4a"), Color("d79a1e"), Color("6d7480")]
+const TRIMS: Array[Color] = [Color("f1ece0"), Color("191b20"), Color("e0a92e"), Color("b3221f")]
 const SHIRTS: Array[Color] = [Color("f1ece0"), Color("23262e"), Color("8fb0cc")]
+const GLOVES: Array[Color] = [Color("2a1a12"), Color("15151a"), Color("7a4a26")] ## for every other driver
+const OUTFITS: Array[String] = ["jacket", "suit", "polo"]
 const TROUSERS: Array[Color] = [Color("26334f"), Color("2a2a2e"), Color("8a7a5c")]
 const STYLES := {
 	false: ["man_crop", "man_side", "man_curls", "man_long"],
@@ -33,10 +38,12 @@ const OUTSIDE := 1.0 ## ... and in an open one, over what the wind does
 const WIND := 0.042 ## what each m/s of the wind adds in an open car
 const WIND_MAX := 2.6
 
-static var _models: Dictionary = {} ## name -> Mesh, or the Transform3D of a body's head
+static var _models: Dictionary = {} ## name -> Mesh, or the Transform3D of a place
 
 var _car: Car
 var _skin := ShaderMaterial.new()
+var _ink := ShaderMaterial.new()
+var _pose: PilotPose
 var _head := Node3D.new()
 var _watched := VisibleOnScreenNotifier3D.new()
 var _open := false
@@ -49,11 +56,13 @@ var _rate := Vector3.ZERO
 ## Seats somebody in `car`, in place of whoever was there. The same `who` is the same person.
 static func seat(car: Car, who: int, woman: bool) -> Pilot:
 	var body := (car.get_node(^"Visuals") as CarVisuals).body
-	for before: Node in car.find_children("Pilot", "Pilot", true, false):
+	for before: Pilot in car.find_children("Pilot", "Pilot", true, false):
+		before._pose.let_go()
 		before.free()
 	var pilot := Pilot.new()
 	pilot.name = "Pilot"
 	pilot._car = car
+	pilot.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF # it moves with every frame
 	pilot._dress(car.scene_file_path.get_file().trim_prefix("car_").trim_suffix(".tscn"), who, woman)
 	if body.visible:
 		body.add_child(pilot)
@@ -83,33 +92,53 @@ func _dress(car_id: String, who: int, woman: bool) -> void:
 	var hair: Color = pick.call(DARK_HAIR if dark else LIGHT_HAIR)
 	var iris: Color = Color("2c1a10") if dark else pick.call(LIGHT_EYES)
 	var top: Color = pick.call(TOPS)
+	var trim: Color = pick.call(TRIMS.filter(func(c: Color) -> bool: return absf(c.get_luminance() - top.get_luminance()) > 0.12))
 	var lips := skin.lerp(Color("a02a30"), 0.5 if woman else 0.22)
-	# in the order of PALETTE in build_drivers.py
+	var outfit: String = pick.call(OUTFITS)
 	_skin.shader = SHADER
-	_skin.set_shader_parameter(&"palette", PackedColorArray([skin, lips, hair, Color("f2efe8"), iris, top, pick.call(SHIRTS), pick.call(TROUSERS),
-			Color("1d1917"), Color("0c0a09")]))
+	# in the order of PALETTE in build_drivers.py
+	_skin.set_shader_parameter(&"palette", PackedColorArray([skin, lips, hair, Color.WHITE, top, trim, pick.call(SHIRTS),
+			top if outfit == "suit" else pick.call(TROUSERS), Color("1d1917"), Color("0c0a09"), pick.call(GLOVES) if who % 2 == 0 else skin]))
+	_skin.set_shader_parameter(&"iris", iris)
+	_skin.set_shader_parameter(&"blink", dice.randf())
 	_skin.set_shader_parameter(&"lift", 0.0 if _open else 0.6)
-	var kind := "woman" if woman else "man"
-	_add(self, "%s_%s" % [car_id, kind])
-	_head.transform = _model("%s_%s_head" % [car_id, kind])
+	_ink.shader = INK
+	_skin.next_pass = _ink
+	var all := (load(MODELS) as PackedScene).instantiate()
+	var rig := all.get_node("Woman/Skeleton3D" if woman else "Man/Skeleton3D") as Skeleton3D
+	rig.owner = null
+	rig.get_parent().remove_child(rig)
+	all.free()
+	for part: MeshInstance3D in rig.find_children("*", "MeshInstance3D", false, false):
+		if part.name.ends_with("_base") or part.name.ends_with(outfit):
+			_paint(part)
+		else:
+			part.free()
+	add_child(rig)
+	_pose = PilotPose.new(rig, _head, _car.find_child("SteeringWheel", true, false) as Node3D, _model(car_id + "_head"), _model(car_id + "_hips"),
+			_model(car_id + "_feet"), _model("Hub"), _model("Neck"))
 	add_child(_head)
 	_watched.aabb = AABB(Vector3(-0.5, -0.5, -0.5), Vector3.ONE)
 	_head.add_child(_watched)
-	_add(_head, "Head_" + kind)
-	_add(_head, "Hair_" + str(pick.call(styles(woman, _open))))
+	_add("Head_" + ("woman" if woman else "man"))
+	_add("Hair_" + str(pick.call(styles(woman, _open))))
 
 
 static func styles(woman: bool, open: bool) -> Array:
 	return STYLES[woman] + ([TAIL] if woman and open else [])
 
 
-func _add(to: Node3D, model: String) -> void:
+func _add(model: String) -> void:
 	var part := MeshInstance3D.new()
 	part.mesh = _model(model)
+	_paint(part)
+	_head.add_child(part)
+
+
+func _paint(part: MeshInstance3D) -> void:
 	part.material_override = _skin
 	part.visibility_range_end = SEEN
 	part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	to.add_child(part)
 
 
 static func _model(model: String) -> Variant:
@@ -140,7 +169,8 @@ func _move(delta: float) -> void:
 	goal.z = maxf(goal.z, -0.12) # never through the face
 	_rate += ((goal - _pull) * SWING * SWING - _rate * 2.0 * DAMPING * SWING) * step
 	_pull += _rate * step
-	_skin.set_shader_parameter(&"pull", _pull)
-	_skin.set_shader_parameter(&"flutter", clampf(velocity.length() / 55.0, 0.0, 1.0) * (1.0 if _open else 0.05))
-	# the head goes along a little: into the turn, and back and forth with the pedals
-	_head.rotation = Vector3(clampf(_push.z, -0.3, 0.3) * 0.2, 0.0, clampf(_push.x, -0.3, 0.3) * 0.35)
+	for paint: ShaderMaterial in [_skin, _ink]:
+		paint.set_shader_parameter(&"pull", _pull)
+		paint.set_shader_parameter(&"flutter", clampf(velocity.length() / 55.0, 0.0, 1.0) * (1.0 if _open else 0.05))
+	_pose.move(step, _car.steer, _push, _car.gaze)
+	_skin.set_shader_parameter(&"gaze", Vector2(-_pose.turned * 0.35, 0.02))

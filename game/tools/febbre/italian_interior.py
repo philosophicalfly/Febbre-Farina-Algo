@@ -88,21 +88,21 @@ def wheel_plane(y, z):
     return Matrix.Translation((DRIVER, y, z)) @ kit.rot_x(WHEEL_TILT).to_4x4()
 
 
-def steering_wheel(bm, y, z, spokes, dash):
-    """The wheel, on a column that reaches the dashboard at `dash`."""
-    tilt = wheel_plane(y, z)
-    n, rim = 20, []
+def steering_wheel(spokes):
+    """The wheel as a part of its own, for the driver to turn: lying flat round its hub, z towards the driver."""
+    bm = bmesh.new()
+    n, rim = 28, []
     for k in range(n + 1):
         a = 2 * math.pi * k / n
         d = Vector((math.cos(a), math.sin(a), 0.0))
-        rim.append([tilt @ (d * (WHEEL_R + 0.013 * u) + Vector((0, 0, 0.013 * v))) for u, v in ((1, 0), (0, 1), (-1, 0), (0, -1))])
+        tube = [(math.cos(u), math.sin(u)) for u in (math.pi / 3 * i for i in range(6))]
+        rim.append([d * (WHEEL_R + 0.013 * u) + Vector((0, 0, 0.013 * v)) for u, v in tube])
     kit.loft(bm, rim, closed=True, mat_fn=lambda a, j: "Dash")
     for k in range(spokes):
-        turn = Matrix.Rotation(math.pi / 2 + 2 * math.pi * k / spokes, 4, "Z")
-        kit.add_box(bm, (0.17, 0.028, 0.010), (0, 0, 0), "Chrome", tilt @ turn @ Matrix.Translation((0.085, 0, 0)))
-    kit.add_cylinder(bm, 0.042, 0.03, 12, "Dash", tilt)
-    long = dash - y
-    kit.add_cylinder(bm, 0.032, long, 10, "Dash", tilt @ Matrix.Translation((0, 0, -long / 2)))
+        turn = Matrix.Rotation(math.pi * (1.5 + 2 * k / spokes), 4, "Z")
+        kit.add_box(bm, (WHEEL_R, 0.026, 0.008), (0, 0, 0), "Chrome", turn @ Matrix.Translation((WHEEL_R / 2, 0, -0.004)))
+    kit.add_cylinder(bm, 0.042, 0.03, 16, "Dash", Matrix())
+    return bm
 
 
 def cabin_ends(spec):
@@ -136,7 +136,8 @@ def fittings(sh, half):
               ((0, cowl - 0.29, belt + 0.025), wide - 0.06, 0.26)], "Dash")
     slab(bm, [((DRIVER, cowl - 0.40, belt - 0.02), 0.36, 0.20), ((DRIVER, cowl - 0.38, belt + 0.065), 0.30, 0.12)], "Dash")
     slab(bm, [((0, cowl - 0.52, FLOOR), 0.20, 0.60), ((0, cowl - 0.50, belt - 0.16), 0.17, 0.44)], "Dash")
-    steering_wheel(bm, *at["wheel"], look["spokes"], cowl - 0.42)
+    column = cowl - 0.42 - at["wheel"][0]
+    kit.add_cylinder(bm, 0.032, column, 10, "Dash", wheel_plane(*at["wheel"]) @ Matrix.Translation((0, 0, -column / 2 - 0.01)))
     y = spec["fglass"] + 0.10
     kit.add_box(bm, (0.20, 0.025, 0.055), (0, y, roof(y) - 0.085), "Dash")
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)

@@ -57,6 +57,7 @@ var throttle: float = 0.0
 var brake: float = 0.0
 var handbrake: float = 0.0
 var steer: float = 0.0
+var gaze: float = 0.0 ## how far to the left of the bonnet the road goes that its driver is about to take (rad)
 var gear: int = 1
 var is_shifting: bool = false
 var boost: float = 0.0
