@@ -115,8 +115,8 @@ is set. Do not tune handling there.
   `DRIFT_BITE` 1.48 and `SLIDE` 5.4: the car turns about as hard as with grip while sliding
   sideways (owner asked twice for less turn and more slide). It stands `DRIFT_ANGLE` 34° across the road, and
   the angle and the extra steering take `DRIFT_IN` 0.4 s to build up (owner, 1 Jan 2027).
-- **The camera leans** a few degrees into every corner, a little more in a drift: to the left it rolls
-  counterclockwise (`chase_camera.gd`). Each split view has its own.
+- **The camera leans** at most 3 degrees, a little more in a drift, and only in a hard corner while the player steers into it
+  (owner's wish): to the left it rolls counterclockwise (`chase_camera.gd`). Each split view has its own.
 - **One-player HUD** (owner's layout): track/round top left, time/lap and then position (numbers
   only) top right, sector times top centre, map bottom left with boost on its right, rev counter
   bottom right with speed on its left. Every item keeps the same margin (`hud.gd: EDGE`). The cards
@@ -180,12 +180,16 @@ player's own behind a fade, any other just leaves the picture. It is then a ghos
 (offline only; online has no drive-on ending).
 
 ## 4. Rivals (`rival_brain.gd`, `game.gd`: `RIVAL_TEAMS`, `rival_field()`)
-- **Speed ramp (owner's wish):** every rival starts on `Game.RIVAL_START` (close to the player's top) and
-  eases to its own cap over the first `EASE` 33 % of the race distance.
+- **They start in the wrong order** (owner's wish): slowest on pole, fastest at the back, each at its own speed from the
+  start, so they have to pass each other to finish in the order of their strength. No rubber band.
+- **They follow the player's car** (`CarSpecs.rival_pace`): `FOLLOW` 88 % of what it is faster or slower than the norm. So
+  every car has a race at every level, and a better car is still a little better.
+- **The strongest drive the fastest cars** that the amethysts allow (`CarSpecs.bot_grid`), give or take a few places.
 - **The start is winnable:** rivals launch a little harder than a player (`rival_brain.PULL` 1.04 for
   `LAUNCH_TIME` 3 s) and boost as they move off; the strongest `RIVAL_FIGHTERS` 3 have a second
   boost. A start in the green and the player's boosts keep up.
-- **No two drive alike:** each rival draws its own boost habit, a slow swell in pace and a lane habit.
+- **No two drive alike:** each draws its boost habit, its lane, and how careful it is: a careful one brakes earlier and is
+  quicker on the straights. To pass, a rival picks the side with more room and stays there until it is by, never in a hard corner.
 - Fifteen rivals (16 cars), same `ArcadeDriver`. Laps come from the track (`Game.laps_of(id)`).
 - **Grid** (`Game.starting_order`, owner's wish): the first race has the players last and the rivals slowest
   first with a little luck. After that, in a championship and in the World Tour, the last race's finish is turned
@@ -193,8 +197,9 @@ player's own behind a fade, any other just leaves the picture. It is then a ghos
 - **Caps fall with strength** (owner's wish); pull and launch are the same for all.
   `Game.DIFFICULTY` gives each level its strongest and weakest cap; the cap falls in a straight line, rounded to
   whole percents with a little luck each race, so neighbours sometimes tie and fight for the place.
-  Online's numbers in `sim/bots.gd` equal Normal; a test keeps them so. After a change run
-  `tests/bench_rivals.gd` (can a good player win every World Tour track with all sectors?).
+  Aims, measured with `tests/bench_rivals.gd` on all 63 World Tour roads: on Easy a casual driver without boosts wins most
+  races; on Normal a good driver is mostly on the podium and wins about half; on Hard a good driver does not win and an expert
+  wins about one in four. Run it again after any change to cars, rivals or roads.
 - Names are Italian, drawn from `assets/names_it.json` (200 men, 200 women, 198 surnames): fifteen per
   championship and fifteen for the whole World Tour (saved with each as `roster`; name, team, car and strength stay
   together), and fifteen per single race.
@@ -233,15 +238,14 @@ screen and loads the result from `user://algo/` (about 11 MB a track).
 **All tracks are circuits** (`TYPES`, `plans`), each race about 8.1 km: two long laps (4.05 km), three laps (2.7 km), four short laps (2.0 km) and a long figure eight (2 laps,
 crossing on a bridge). Track cards carry `laps` and `open`.
 
-**Design** (`layout`): a sequence of corner motifs from real circuits (hairpin, square,
-sweeper, kink, chicane, esses, double apex, tightening, opening, and a "bay" turning the other way)
-with straights between; the straights' lengths are solved so the loop closes. Curvature is
-eased in and out, the most interesting of many sound candidates is built, and `tighten()` adds the hard
-corners (one or two per lap).
+**Design** (`circuit.py`): a road is a sentence of corner words ("s900 closingR s120 hairpinL stack6R"). Each generated lap
+draws one of 14 characters in `CHARACTERS`, with its own share of straight, longest straight, number of hard corners, height and
+words; the World Tour's sentences are written by hand (`world/tracks_a.py`, `tracks_b.py`). `settle` solves lengths and radii
+so that the loop closes.
 
 **Tunnels** always have a mountain over them in the sector's colours, following the road (`mound()`).
 
-**Then:** height profile (slopes under 7.5 %), bridges and tunnels, a start straight, and a **vibe** (`vibes.py`): one sky
+**Then:** height profile (slopes up to 12 % on a mountain), bridges and tunnels, a start straight, and a **vibe** (`vibes.py`): one sky
 and three scenes. A set of ten has ten vibes, and those seen lately come last. At most a third are by night.
 Test: `python3 tests/tools/test_vibes.py`.
 
@@ -264,11 +268,10 @@ The first tracks of a set take the budget first, so in a race they are still bui
 too (on macOS the generator finishes its set if the game is killed). **REGEN**, at the bottom of Options in the menu, deletes all generated tracks
 (saved ones stay), their records and the championship on them, and builds ten new ones (`Game.regenerate_tracks`).
 
-**The C part** (`tools/febbre/native`, called through `fast.py`): the search for a circuit (`search.c`), the loops over
+**The C part** (`tools/febbre/native`, called through `fast.py`): the loops over
 triangles and land (`mesh.c`) and the packing (`libdeflate`, MIT). `native/bin` holds the libraries for macOS, Linux and
 Windows; `native/build.sh` builds them all on any machine. Python does the same without them (`FEBBRE_NATIVE=0`), only slower.
 **These rules stand in both languages, so change both, then run `native/build.sh`**; `test_generator.py` fails when they disagree:
-- `search.c`: `Dice`, `ADJUSTABLE`, `motif`, `side`, `assemble`, `trace`, `separated`, `attempt`, `interest`, `bt.seg_cross`, `bt.tighten`
 - `mesh.c`: `bt.daylight`, `Soup.blocks`, `as_drawn`, `intrusions`, `beside_road`, `mesh_grid`, `Placer.clear`, `Placer.add`, `in_view`
 
 **Testing after a change:** generate many tracks (`algo_tracks.py --out DIR --seed N --count 5`,
@@ -324,11 +327,13 @@ are slanted tabs over the car row (`widgets/paint_tabs.gd`). Materials named `Pa
   `cut_windows` cuts the side windows, `fittings` adds seats, dashboard and wheel in a style of the
   car's own. The seats' colour (`Seat`) is picked at random per car in `car_look.gd`. No wipers.
   The headrests are `LOW`, so that the driver is seen from behind.
-- **Somebody drives every car** (`scripts/vehicle/pilot.gd`, `shaders/pilot.gdshader`, models from
-  `tools/febbre/build_drivers.py`): men and women of several skin tones, hair colours and cuts, each body fitted to the
-  car's seat, roof and wheel. A rival looks like their name and stays the same through a championship;
-  players are drawn at random each race. Hair moves on a spring: lightly in a closed car, streaming in the open Bizarro,
-  the only car with long loose ponytails. Parked and mended cars are empty.
+- **Somebody drives every car, in races only** (`scripts/vehicle/pilot.gd`, models from `tools/febbre/build_drivers.py`): a man
+  and a woman with a skeleton each, in a jacket, a racing suit or a polo shirt, of several skin tones, hair colours and cuts.
+  `pilot_pose.gd` seats them in any car, turns its `SteeringWheel` with their hands, sways them, and turns the head to where the
+  road goes (`Car.gaze`). A rival looks like their name and stays the same through a championship; players are drawn at random
+  each race. Hair moves on a spring: lightly in a closed car, streaming in the open Bizarro, the only car with long ponytails.
+  The look (`shaders/pilot.gdshader`, `pilot_ink.gdshader`): flat colours with sharp edges, dark folds and ink round them, all
+  computed from the sculpture.
 - Window panes use the material `Window` (`shaders/car_glass.gdshader`: dark, see-through, reflecting
   the sky). `Glass` is only for smoked lamp covers and badges.
 - Black dividing lines are slim: `LINE` 0.6 and `FRAME` 0.019 in `build_italians.py`.

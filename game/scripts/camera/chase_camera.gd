@@ -272,12 +272,11 @@ func _chase(car: RigidBody3D, xf: Transform3D, vel: Vector3, speed: float, delta
 	return Transform3D(basis * Basis(Vector3.BACK, -_lean if back else _lean), pos)
 
 
-## The lean for a car at `pos` pointing along `nose` and moving at `vel`.
+## The lean for a car at `pos` (_along_road has just found it on the road) pointing along `nose` and moving at `vel`.
 func _lean_target(car: RigidBody3D, pos: Vector3, nose: Vector3, vel: Vector3) -> float:
 	var track := _resolve_road()
 	if track == null or car.has_meta(&"cam_dir") or vel.length() < 3.0:
 		return 0.0
-	_road_idx = track.nearest(pos, _road_idx)
 	var bend := CarSim.bend_at(track, track.abs_s(_road_idx, pos))
 	var into := clampf(-float(car.get(&"input_steer")) * signf(bend), 0.0, 1.0)
 	var slide := minf(absf(vel.signed_angle_to(nose, Vector3.UP)), CarSim.MAX_YAW)

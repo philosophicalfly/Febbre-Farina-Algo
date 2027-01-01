@@ -247,8 +247,7 @@ func _follow(dt: float) -> void:
 	var controls: int = net.controls_of(slot)
 	var thr := InputFrame.throttle(controls)
 	var brk := InputFrame.brake(controls)
-	var here_fwd := t.forward_at_abs(_s)
-	var sharp := absf(here_fwd.signed_angle_to(t.forward_at_abs(_s + 24.0), Vector3.UP) / 24.0)
+	var sharp := absf(CarSim.bend_at(t, _s))
 	var offroad := absf(_lat) > t.half_width(t.index_at_abs(_s)) + 0.6
 	var recovered := _last_crash >= 0.0 and _crash_t < 0.0
 	# a crash the server decided and we had not foreseen

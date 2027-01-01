@@ -98,15 +98,15 @@ def climb(metres, race, heights, closed):
             + (-2 * t3 + 3 * t2) * y[k + 1] + (t3 - t2) * h * m[k + 1])
 
 
-def road(rng, kind, line, form, grade=0.075):
+def road(rng, kind, plot, form, grade=0.075):
     """A road by its `form` (shape): the array build_tracks works on (a: x y z fx fz hw surf flags dist bank,
     every 2 m), the road dictionary (info), its bridge and tunnel samples, where it crosses itself (cross),
-    its bridges (spans, bridges.py) and what it is like (circuit.profile). `kind`: one of TYPES, or sprint. `line`: its
+    its bridges (spans, bridges.py) and what it is like (circuit.profile). `kind`: one of TYPES, or sprint. `plot`: its
     temper (circuit.CHARACTERS), or the words of its three sectors."""
     target = (SPRINT if kind == "sprint" else TYPES[kind])["race"]
     closed = kind != "sprint"
     for tried in range(12):
-        made = circuit.written(rng, line, target, closed) if isinstance(line, tuple) else circuit.lap(rng, line, target, kind == "eight")
+        made = circuit.written(rng, plot, target, closed) if isinstance(plot, tuple) else circuit.lap(rng, plot, target, kind == "eight")
         xz, length, cross = made.xz, made.length, made.cross
         n = len(xz)
         step = length / n
@@ -670,13 +670,18 @@ def chip(vibe, sky):
     return "%s  ·  %s" % (vibe.chip, TIME_CHIP.get(sky, sky.upper()))
 
 
+def kind_of(plan):
+    """The kind of road it gets: a technical lap has no stretch straight enough for a figure of eight to cross itself on."""
+    return "long" if plan["kind"] == "eight" and plan["character"] == "technical" else plan["kind"]
+
+
 def make(out, seed, plan, tell):
     """Draws, builds, tests and writes one track; `plan` says what it should be. Returns its id."""
     tid = "algo_%d" % seed
     failures = []
     for attempt in range(40):  # as many as it takes: the player is never told
         rng = exact.Rng([seed, attempt])
-        kind, character, sky = plan["kind"], plan["character"], plan["sky"]
+        kind, character, sky = kind_of(plan), plan["character"], plan["sky"]
         if attempt >= 5:  # something in this plan keeps failing: without tunnels and valleys
             plan = dict(plan, tunnels=0, bridge=False)
         try:
@@ -780,8 +785,6 @@ def plans(seed, count, recent=()):
         chosen.append(vibe.key)
         times.append(vibes.pick(rng, choices))
     tunnels = set(rng.choice(count, min(count, int(rng.integers(2, 5))), replace=False).tolist())
-    # a technical lap has no stretch straight enough for a figure of eight to cross itself on
-    kinds = ["long" if kind == "eight" and character == "technical" else kind for kind, character in zip(kinds, characters)]
     return [dict(vibe=chosen[i], sky=times[i], character=characters[i], kind=kinds[i], bridge=bool(rng.random() < 0.5),
                  tunnels=int(rng.integers(1, 3)) if i in tunnels else 0) for i in range(count)]
 

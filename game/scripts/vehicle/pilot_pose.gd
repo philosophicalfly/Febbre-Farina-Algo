@@ -25,6 +25,7 @@ var _hips: Vector3 ## as sculpted
 var _lean: Basis ## what the back leans more than that
 var _held := 0.0 ## how far the wheel is turned
 var _rest: Dictionary = {} ## bone -> Transform3D
+var _bone: Dictionary = {} ## bone -> its number in the rig
 
 
 func _init(rig: Skeleton3D, head: Node3D, wheel: Node3D, head_at: Transform3D, hips_at: Transform3D, feet_at: Transform3D, hub: Transform3D, neck: Transform3D) -> void:
@@ -35,6 +36,7 @@ func _init(rig: Skeleton3D, head: Node3D, wheel: Node3D, head_at: Transform3D, h
 	rig.position = head_at.origin - _neck
 	for i in rig.get_bone_count():
 		_rest[rig.get_bone_name(i)] = rig.get_bone_rest(i)
+		_bone[rig.get_bone_name(i)] = i
 	_hips = _at("Hips")
 	_wheel_rest = wheel.transform
 	_own_hub = hub.affine_inverse()
@@ -42,7 +44,7 @@ func _init(rig: Skeleton3D, head: Node3D, wheel: Node3D, head_at: Transform3D, h
 	var drop := rig.position.y - hips_at.origin.y
 	_lean = Basis(Vector3.RIGHT, acos(clampf(drop / _hips.length(), 0.5, UPRIGHT)) - atan2(-_hips.z, -_hips.y))
 	var hips := _lean * _hips
-	_rig.set_bone_pose(_rig.find_bone("Hips"), Transform3D(_lean * _rest["Hips"].basis, hips))
+	_rig.set_bone_pose(_bone["Hips"], Transform3D(_lean * _rest["Hips"].basis, hips))
 	for side: String in ["R", "L"]:
 		var out := 1.0 if side == "R" else -1.0
 		var root := hips + _at("Leg" + side) - _hips
@@ -65,11 +67,11 @@ func move(step: float, steer: float, push: Vector3, road: float) -> void:
 	var sway := Basis(Vector3.BACK, clampf(-push.x * 0.22, -0.07, 0.07)) * Basis(Vector3.RIGHT, clampf(push.z * 0.3, -0.09, 0.015))
 	var hips := _lean * _hips
 	var chest := Transform3D(sway * _lean, hips) * Transform3D(Basis.IDENTITY, -_hips)
-	_rig.set_bone_pose(_rig.find_bone("Chest"), chest * (_rest["Chest"] as Transform3D))
+	_rig.set_bone_pose(_bone["Chest"], chest * (_rest["Chest"] as Transform3D))
 	var held := _hub * spin * _own_hub
 	for side: String in ["R", "L"]:
 		var hand: Transform3D = held * (_rest["Hand" + side] as Transform3D)
-		_rig.set_bone_pose(_rig.find_bone("Hand" + side), hand)
+		_rig.set_bone_pose(_bone["Hand" + side], hand)
 		_bend("Arm" + side, "Fore" + side, chest * _at("Arm" + side), hand.origin, Vector3(0.75 if side == "R" else -0.75, -1.0, 0.05))
 	# the head turns to where the road goes, leans into the bend and stays level when the body does not
 	var nod := clampf(-push.z, -0.3, 0.3) * 0.12
@@ -99,4 +101,4 @@ func _bend(upper: String, lower: String, from: Vector3, to: Vector3, hint: Vecto
 
 ## Turns a bone that pointed along `was` to point along `now`.
 func _lay(bone: String, was: Vector3, from: Vector3, now: Vector3) -> void:
-	_rig.set_bone_pose(_rig.find_bone(bone), Transform3D(Basis(Quaternion(was.normalized(), now.normalized())) * (_rest[bone] as Transform3D).basis, from))
+	_rig.set_bone_pose(_bone[bone], Transform3D(Basis(Quaternion(was.normalized(), now.normalized())) * (_rest[bone] as Transform3D).basis, from))

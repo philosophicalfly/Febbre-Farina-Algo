@@ -10,7 +10,7 @@ in about two seconds, while its player is in the waiting room.
 
 What makes that hold:
 
-- Every sine, arctangent, logarithm and power comes from `exact.py` and `native/exact.h`, which use only `+ - * /` and square
+- Every sine, arctangent, logarithm and power comes from `exact.py`, which uses only `+ - * /` and square
   root. These are the operations that IEEE 754 fixes to the last bit; the system's own maths library differs between machines.
 - No sum depends on how NumPy happens to split it, and no compiler may fuse two operations (`-ffp-contract=off`).
 - `tests/tools/test_exact.py` checks the maths. `.github/workflows/tracks.yml` builds 300 tracks on Windows, Linux and macOS

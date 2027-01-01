@@ -1,7 +1,7 @@
 """The shape of a road, seen from above. How it works, step by step: docs/GENERATOR.md.
 
 A road is written in words: "s900 closingR s120 hairpinL stack6R", straights and the corners one knows from real roads,
-each with the way it turns. The dice write the words of a generated track, after one of the TEMPERS; people wrote those
+each with the way it turns. The dice write the words of a generated track, after one of the CHARACTERS; people wrote those
 of the World Tour (world/tracks_a.py). `settle` then finds the lengths and angles with which the road closes on itself,
 and `trace` draws it."""
 import math
@@ -295,7 +295,7 @@ def entropy(bins):
 
 def profile(k, step, closed=True):
     """The measures a road is judged by: its share of straight road, the longest straight (m), how many hard corners it
-    has, and how varied its curvature and its speed are (entropy, after Loiacono, Cardamone and Lanzi)."""
+    has (tighter than the yellow boards' radius; a carousel has those boards for its length alone), and how varied its curvature and its speed are (entropy, after Loiacono, Cardamone and Lanzi)."""
     ak = np.abs(k)
     straight = ak < 1 / 600
     bounds = np.flatnonzero(np.diff(np.concatenate([[False], np.roll(straight, -int(np.argmin(straight))) if closed else straight, [False]]).astype(int)))
@@ -396,7 +396,7 @@ def sentence(rng, mood, total, eight):
     else:
         return None
     slow = [i for i, n in enumerate(names) if n in ("hairpin", "square", "double", "chicane")]
-    if slow and len(mood.must) and rng.random() < 0.75:
+    if slow and rng.random() < 0.75:
         names = names[slow[0]:] + names[:slow[0]]
     # which way each turns: the lap goes round once, or for an eight one way and then the other
     sizes = [(180.0 if int(n[5:]) % 2 else 0.0) if n.startswith("stack") else TURNS[n] for n in names]

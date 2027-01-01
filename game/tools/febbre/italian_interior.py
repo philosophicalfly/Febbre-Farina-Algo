@@ -95,8 +95,7 @@ def steering_wheel(spokes):
     for k in range(n + 1):
         a = 2 * math.pi * k / n
         d = Vector((math.cos(a), math.sin(a), 0.0))
-        tube = [(math.cos(u), math.sin(u)) for u in (math.pi / 3 * i for i in range(6))]
-        rim.append([d * (WHEEL_R + 0.013 * u) + Vector((0, 0, 0.013 * v)) for u, v in tube])
+        rim.append([d * (WHEEL_R + 0.013 * u) + Vector((0, 0, 0.013 * v)) for u, v in kit.circle(1.0, 6)])
     kit.loft(bm, rim, closed=True, mat_fn=lambda a, j: "Dash")
     for k in range(spokes):
         turn = Matrix.Rotation(math.pi * (1.5 + 2 * k / spokes), 4, "Z")

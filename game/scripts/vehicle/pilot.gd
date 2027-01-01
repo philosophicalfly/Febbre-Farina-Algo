@@ -151,9 +151,16 @@ static func _model(model: String) -> Variant:
 
 
 func _process(delta: float) -> void:
-	if delta > 0.0 and _watched.is_on_screen():
+	if delta > 0.0 and _watched.is_on_screen() and _near():
 		_move(delta)
 	_was = _car.linear_velocity
+
+
+## Near enough to be drawn. A split screen has many cameras, and its drivers always count as near.
+func _near() -> bool:
+	var view := get_viewport()
+	var cam := view.get_camera_3d()
+	return view.disable_3d or cam == null or cam.global_position.distance_squared_to(global_position) < SEEN * SEEN
 
 
 func _move(delta: float) -> void:

@@ -457,17 +457,21 @@ def creased(solid, a, b, at, deep, folds):
     return f
 
 
-def tube(a, b, lo, hi, r, k=0.004):
+def tube(a, b, lo, hi, r):
     """A band round the limb from `a` to `b` between two shares of its length."""
     a, b = np.array(a, "f4"), np.array(b, "f4")
-    return limb(a + (b - a) * lo, a + (b - a) * hi, r, r) if k is None else cut(k, limb(a + (b - a) * lo, a + (b - a) * hi, r, r),
-            lambda p: (along(p, a, b) - hi) * np.linalg.norm(b - a) * -1, lambda p: (along(p, a, b) - lo) * np.linalg.norm(b - a))
+    long = np.linalg.norm(b - a)
+    return cut(0.004, limb(a + (b - a) * lo, a + (b - a) * hi, r, r), lambda p: (hi - along(p, a, b)) * long, lambda p: (along(p, a, b) - lo) * long)
+
+
+def upright(p):
+    """Places on the leaning trunk as if it sat upright: z up along the spine from the collar."""
+    return p @ np.array(Matrix.Rotation(RECLINE, 3, "X"), "f4")
 
 
 def leaning(solid):
-    """`solid` sculpted upright, leant back with the spine: z up along it from the collar."""
-    turn = np.array(Matrix.Rotation(RECLINE, 3, "X"), "f4")
-    return lambda p: solid(p @ turn)
+    """`solid` sculpted upright, leant back with the spine."""
+    return lambda p: solid(upright(p))
 
 
 def trunk(woman, loose):
@@ -486,22 +490,18 @@ def trunk(woman, loose):
     return lambda p: body(p) - loose
 
 
-def sleeve(j, side, woman, loose, to=1.0):
-    """From the shoulder to the share `to` of the forearm (negative: of the upper arm, as -share)."""
+def sleeve(j, side, woman, loose):
+    """From the shoulder to the elbow, and on to the wrist."""
     (shoulder, elbow), (_, wrist) = j["Arm" + side], j["Fore" + side]
     thick = (0.036 if woman else 0.043) + loose
     upper = melt(0.02, ball(shoulder, (thick + 0.003,) * 3), limb(shoulder, elbow, thick, thick - 0.004))
-    lower = limb(elbow, elbow.lerp(wrist, to), thick - 0.003, thick * (1 - 0.34 * to))
+    lower = limb(elbow, wrist, thick - 0.003, thick * 0.66)
     return upper, lower
 
 
 def bands(p, *widths):
     """How deep inside one of the bands (middle, half width) a number lies."""
     return np.max([half - np.abs(p - middle) for middle, half in widths], axis=0)
-
-
-def upright(p):
-    return p @ np.array(Matrix.Rotation(RECLINE, 3, "X"), "f4")
 
 
 def down_sleeve(p, j, side):
@@ -577,7 +577,6 @@ def outfit(kind, woman, j):
             return np.max([*hems, np.minimum(bands(upright(p)[:, 2], (-0.160, 0.018)), both_of(cuts)(p) - chest(p))], axis=0)
         bare = []
         for side in r:
-            upper, lower = sleeve(j, side, woman, -0.003)
             bare.append(melt(0.016, limb(j["Arm" + side][0].lerp(j["Arm" + side][1], 0.3), j["Arm" + side][1], 0.033 if woman else 0.040, 0.030 if woman else 0.035),
                              limb(j["Fore" + side][0], j["Fore" + side][1], 0.031 if woman else 0.037, 0.017 if woman else 0.021),
                              ball(j["Fore" + side][0].lerp(j["Fore" + side][1], 0.28), (0.034 if woman else 0.041,) * 3)))
@@ -645,8 +644,7 @@ def weigh(ob, j):
     away = []
     for name in names:
         a, b = (np.array(v, "f4") for v in j[name])
-        t = np.clip(along(at, a, b), 0, 1)
-        d = np.linalg.norm(at - a - t[:, None] * (b - a), axis=1)
+        d = limb(a, b, 0.0, 0.0)(at)
         side = {"R": 1, "L": -1}.get(name[-1], 0) if name not in ("Chest", "Hips") else 0
         thick = 0.075 if name in ("Chest", "Hips") else 0.0
         away.append(np.where(at[:, 0] * side < -0.01, 9.0, np.maximum(d - thick, 0)))

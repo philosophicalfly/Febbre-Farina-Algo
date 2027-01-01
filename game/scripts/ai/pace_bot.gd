@@ -103,7 +103,6 @@ static func flatten(rivals: Array[Car]) -> void:
 			mi.visible = false
 		var wheel := rivals[r].find_child("SteeringWheel", true, false) as MeshInstance3D
 		wheel.reparent(rivals[r]) # the driver turns it, in sight
-		wheel.visible = true
 		wheel.visibility_range_end = Pilot.SEEN
 		for s in wheel.mesh.get_surface_count():
 			var mat := wheel.mesh.surface_get_material(s) as BaseMaterial3D
@@ -149,7 +148,7 @@ static func _parts(car: Car) -> Array[MeshInstance3D]:
 	var parts: Array[MeshInstance3D] = []
 	for node in car.get_node(^"Visuals").find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
-		if mi.mesh != null and mi.is_visible_in_tree() and mi.name != &"Plates":
+		if mi.mesh != null and mi.is_visible_in_tree() and not mi.name in [&"Plates", &"SteeringWheel"]:
 			parts.append(mi)
 	return parts
 

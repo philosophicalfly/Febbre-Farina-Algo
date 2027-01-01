@@ -74,13 +74,19 @@ static func lane(slot: int) -> float:
 ## preloaded here: it is not part of the rules both ends must share).
 ## `pace`: CarSpecs.rival_pace of the players' cars.
 static func brain(brain_script: GDScript, level: String, rank: int, state: RefCounted, seed_value: int, lane: float, laps: int, pace := 1.0) -> RefCounted:
+	var b := driver(brain_script, share(level, rank), rank, lane, laps, pace)
+	b.dice.seed = seed_value
+	b.setup(state)
+	return b
+
+
+## The same not yet at the wheel, going `top` of the cap.
+static func driver(brain_script: GDScript, top: float, rank: int, lane: float, laps: int, pace: float) -> RefCounted:
 	var b: RefCounted = brain_script.new()
-	b.top = share(level, rank)
-	b.skill = brain_script.skill_for(b.top)
+	b.top = top
+	b.skill = brain_script.skill_for(top)
 	b.field_pace = pace
 	b.burst = 2 if rank < FIGHTERS else 1
 	b.laps = laps
 	b.lane = lane
-	b.dice.seed = seed_value
-	b.setup(state)
 	return b

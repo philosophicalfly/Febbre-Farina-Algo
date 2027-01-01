@@ -120,7 +120,7 @@ func think(dt: float, t: Road, cars: Array) -> void:
 	var limit := CarSim.DRIFT_LIMIT if drifter else CarSim.GRIP_LIMIT
 	for k in 8:
 		var ahead := k * 16.0
-		var tight := absf(t.forward_at_abs(s + ahead).signed_angle_to(t.forward_at_abs(s + ahead + 24.0), Vector3.UP)) / 24.0
+		var tight := absf(CarSim.bend_at(t, s + ahead))
 		if tight > 1.0 / CarSim.HARD_FROM:
 			var safe := sqrt(limit * CarSim.hold_at(t, s + ahead) / tight) * (lerpf(0.93, 1.02, skill) - _care * EARLY)
 			if road > sqrt(safe * safe + 2.0 * CarSim.BRAKE * 0.7 * ahead):
@@ -197,8 +197,10 @@ func think(dt: float, t: Road, cars: Array) -> void:
 func _hunt(t: Road, s: float, v: float, half: float, cars: Array) -> void:
 	var nearest := INF
 	for o: CarState in cars:
+		if o == st or v <= o.v - 1.0 or absf(o.lat - st.lat) >= 3.5:
+			continue
 		var ds := t.delta_s(s, o.s)
-		if o != st and ds > 0.0 and ds < minf(10.0 + maxf(v - o.v, 0.0) * 2.0, nearest) and v > o.v - 1.0 and absf(o.lat - st.lat) < 3.5:
+		if ds > 0.0 and ds < minf(10.0 + maxf(v - o.v, 0.0) * 2.0, nearest):
 			nearest = ds
 			_prey = o
 	if _prey == null:

@@ -19,7 +19,7 @@ DOCS = os.path.join(HERE, "../../../../docs")
 OUT = os.path.join(DOCS, "world_tour")
 
 KINDS = {"long": ("loop", "2 laps of about 4.05 km"), "regular": ("loop", "3 laps of about 2.7 km"),
-         "short": ("loop", "4 laps of about 2.0 km"), "eight": ("figure eight", "2 laps of about 4.05 km"),
+         "short": ("loop", "4 laps of about 2.0 km"),
          "sprint": ("point to point", "once over about 8.1 km")}
 CORNERS = {"closing": "a huge bend that closes into a tight one", "opening": "a tight bend that opens into a huge one", "square": "a square corner",
            "double": "a double corner", "medium": "a middling bend", "carousel": "a long carousel", "omega": "an omega",

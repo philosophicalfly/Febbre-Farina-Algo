@@ -56,7 +56,7 @@ def sector(surface, ground, items, t="|", hills=8.0, scene="", strata=None, wate
 
 def track(tid, sectors, kind, road, sky, clouds, horizon, lanes=(3, 4, 3), hills=5.0, heights=(0.0,) * 4,
           tunnels=(0, 0, 0), gorges=((), (), ()), marks="racing", season="summer", effect=None):
-    """kind: long, regular, short, eight or sprint (algo_tracks.TYPES). road: a sentence for each sector, in the words
+    """kind: long, regular, short or sprint (algo_tracks.TYPES). road: a sentence for each sector, in the words
     of circuit.spell. sky, clouds, horizon: skies.py. The road's shape (algo_tracks.shape): lanes, tunnels and bridges sector by sector, heights at the lines. effect: what
     drifts through the air (weather_fx.gd)."""
     assert tid not in TRACKS and len(sectors) == 3, tid

@@ -52,17 +52,6 @@ def lin(h):
 
 
 
-def resample(xz, extra, step):
-    """Closed polyline at (about) `step` metres; `extra` columns ride along."""
-    c = np.vstack([xz, xz[:1]])
-    e = np.vstack([extra, extra[:1]])
-    d = np.concatenate([[0], np.cumsum(exact.norm(np.diff(c, axis=0), axis=1))])
-    n = int(d[-1] // step)
-    u = np.arange(n) * d[-1] / n
-    return (np.stack([exact.interp(u, d, c[:, k]) for k in range(2)], 1),
-            np.stack([exact.interp(u, d, e[:, k]) for k in range(e.shape[1])], 1), float(d[-1]))
-
-
 def radii(xz, step, span=6):
     """Turn radius at every point, over +-span samples."""
     f = np.roll(xz, -span, 0) - xz
