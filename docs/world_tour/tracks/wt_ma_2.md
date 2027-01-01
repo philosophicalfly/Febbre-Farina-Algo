@@ -13,9 +13,8 @@ Game id `wt_ma_2`. Coordinates `31.482, -5.956`. Part of the [World Tour](../../
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 2 lanes' worth (10.8 m) |
-| Height at the start, the two sector lines and the end | 0, 60, 190, 240 m |
+| Height at the start, the two sector lines and the end | 0, 50, 110, 300 m |
 | Sky | golden, clouds: clear, horizon: mesa |
 | Season | summer |
 
@@ -23,6 +22,7 @@ Game id `wt_ma_2`. Coordinates `31.482, -5.956`. Part of the [World Tour](../../
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: almond and poplar. Built: open land with hills up to 10 m. Right. Required: kasbahs. Built: a lake or river.
+- Corners: 400 m straight, a sweeper left, 370 m straight, a middling bend left, 300 m straight, a huge bend that closes into a tight one right, 380 m straight, a kink right.
 - Crossings: a bridge (stone).
 - The country's own dressing: `date_palm`, `poplar`, `arab_house`, `adobe`, `earth_fort`, `bush_dry`, `goats`, `clay_pots`.
 
@@ -54,6 +54,7 @@ White and pink tree, 5 m.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: knobbly red rock. Built: a rock wall. Right. Required: river. Built: a lake or river.
+- Corners: an omega left, esses left, 700 m straight, a middling bend right, 430 m straight, a double corner left.
 - Crossings: none.
 - The country's own dressing: `date_palm`, `poplar`, `arab_house`, `bush_dry`, `boulders_red`, `striped_ridge`, `robed_walkers`.
 
@@ -85,6 +86,7 @@ Green ribbon under red cliff.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: rock walls. Built: a rock wall. Right. Required: low parapet. Built: a drop.
+- Corners: 5 hairpins one above the other, 410 m straight, a sweeper right, a hairpin left, 330 m straight.
 - Crossings: a bridge (stone).
 - The country's own dressing: `bush_dry`, `boulders_red`, `adobe`, `goats`, `dry_wall`.
 

@@ -13,9 +13,8 @@ Game id `wt_it_3`. Coordinates `40.667, 16.6`. Part of the [World Tour](../../WO
 | | |
 |---|---|
 | Layout | loop, 4 laps of about 2.0 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 2 lanes' worth (10.8 m), 2 lanes' worth (10.8 m), 2 lanes' worth (10.8 m) |
-| Height at the start, the two sector lines and the end | 0, 40, 70, 0 m |
+| Height at the start, the two sector lines and the end | 0, 40, 75, 0 m |
 | Sky | golden, clouds: few, horizon: low |
 | Season | summer |
 
@@ -23,6 +22,7 @@ Game id `wt_it_3`. Coordinates `40.667, 16.6`. Part of the [World Tour](../../WO
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: caves in cliffs. Built: open land with hills up to 22 m. Right. Required: gorge. Built: a drop.
+- Corners: a middling bend right, a square corner right.
 - Crossings: none.
 - The country's own dressing: `olive`, `cypress`, `prickly_pear`, `bush_dry`, `poppies`, `dry_wall`, `goats`, `boulders_sand`.
 
@@ -54,6 +54,7 @@ Flat green pads with orange fruit, 2 m.
 
 - Road. Required: cobbles. Built: **cobbles**.
 - Left. Required: stone houses. Built: open land with hills up to 16 m. Right. Required: stairways. Built: open land with hills up to 16 m.
+- Corners: a square corner right, a chicane right, a hairpin left.
 - Crossings: a tunnel.
 - The country's own dressing: `town`, `medit_cream`, `medit_ochre`, `white_cube`, `olive`, `prickly_pear`, `clay_pots`, `iron_lamps`, `strollers`, `scooters`, `dry_wall`.
 
@@ -85,6 +86,7 @@ Tiny three-wheeled truck, 2.6 m.
 
 - Road. Required: stone paving. Built: **stone_slab**.
 - Left. Required: palaces. Built: open land with hills up to 8 m. Right. Required: lanterns. Built: a drop.
+- Corners: a square corner right, a double corner right.
 - Crossings: none.
 - The country's own dressing: `town`, `medit_cream`, `medit_ochre`, `olive`, `cypress`, `bougainvillea`, `fruit_stand`, `strollers`, `iron_lamps`, `deck_parasols`.
 

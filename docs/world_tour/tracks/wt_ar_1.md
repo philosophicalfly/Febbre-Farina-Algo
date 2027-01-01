@@ -13,7 +13,6 @@ Game id `wt_ar_1`. Coordinates `-23.205, -65.349`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 2 lanes' worth (10.8 m), 3 lanes' worth (15 m), 2 lanes' worth (10.8 m) |
 | Height at the start, the two sector lines and the end | 0, 24, 46, 0 m |
 | Sky | morning, clouds: few, horizon: mesa |
@@ -23,6 +22,7 @@ Game id `wt_ar_1`. Coordinates `-23.205, -65.349`. Part of the [World Tour](../.
 
 - Road. Required: cobbles. Built: **cobbles**.
 - Left. Required: adobe houses. Built: open land with hills up to 10 m. Right. Required: striped hill. Built: open land with hills up to 10 m.
+- Corners: a square corner right, a square corner right, a chicane right.
 - Crossings: none.
 - The country's own dressing: `town`, `adobe`, `adobe_pale`, `latin_white`, `saguaro`, `poplar`, `market`, `llamas`, `earth_wall`, `strollers`, `striped_ridge`.
 
@@ -54,6 +54,7 @@ Stalls with striped woven cloth.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: giant cacti. Built: open land with hills up to 14 m. Right. Required: red mountain walls. Built: open land with hills up to 14 m.
+- Corners: 350 m straight, a sweeper right.
 - Crossings: none.
 - The country's own dressing: `saguaro`, `prickly_pear`, `bush_dry`, `boulders_red`, `adobe`, `striped_ridge`, `goats`, `dry_wall`.
 
@@ -85,6 +86,7 @@ Wavy bands of red, white and ochre slopes.
 
 - Road. Required: cobbles and gravel. Built: **cobbles**.
 - Left. Required: stone walls. Built: open land with hills up to 12 m. Right. Required: painted ridge. Built: open land with hills up to 12 m.
+- Corners: a square corner right, a double corner right, a square corner left.
 - Crossings: none.
 - The country's own dressing: `town`, `adobe`, `adobe_pale`, `saguaro`, `poplar`, `clay_pots`, `strollers`, `striped_ridge`, `earth_wall`.
 

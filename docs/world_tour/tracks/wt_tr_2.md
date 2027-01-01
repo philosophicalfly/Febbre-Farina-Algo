@@ -13,7 +13,6 @@ Game id `wt_tr_2`. Coordinates `37.9239, 29.1233`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | speedway: wide, fast sweepers |
 | Width, sector by sector | 4 lanes' worth (19 m), 3 lanes' worth (15 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 0, 20, 60, 0 m |
 | Sky | afternoon, clouds: few, horizon: hills |
@@ -23,6 +22,7 @@ Game id `wt_tr_2`. Coordinates `37.9239, 29.1233`. Part of the [World Tour](../.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: farms. Built: open land with hills up to 3 m. Right. Required: white slope ahead. Built: open land with hills up to 3 m.
+- Corners: 500 m straight, a hairpin right.
 - Crossings: none.
 - The country's own dressing: `crops`, `cypress`, `olive`, `poplar`, `medit_cream`, `red_tractor`, `field_hands`, `hay_bales`, `wood_fence`.
 
@@ -54,6 +54,7 @@ Small red tractor.
 
 - Road. Required: stone paving. Built: **stone_slab**.
 - Left. Required: ruins. Built: open land with hills up to 8 m. Right. Required: meadow. Built: open land with hills up to 8 m.
+- Corners: 350 m straight, a sweeper right.
 - Crossings: none.
 - The country's own dressing: `cypress`, `olive`, `poppies`, `old_columns`, `broken_columns`, `dry_wall`, `goats`.
 
@@ -85,6 +86,7 @@ Stone sarcophagi and small tomb houses.
 
 - Road. Required: wet white stone. Built: **concrete**.
 - Left. Required: terraces. Built: open land with hills up to 20 m. Right. Required: valley. Built: a drop.
+- Corners: a huge bend that closes into a tight one right, a kink left.
 - Crossings: none.
 - The country's own dressing: `cypress`, `poppies`, `bush`, `medit_cream`, `strollers`, `broken_columns`, `parasols`.
 

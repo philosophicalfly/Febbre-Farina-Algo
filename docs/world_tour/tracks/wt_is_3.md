@@ -13,7 +13,6 @@ Game id `wt_is_3`. Coordinates `63.983, -19.067`. Part of the [World Tour](../..
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 0, 30, 70, 0 m |
 | Sky | overcast, clouds: few, horizon: cones |
@@ -23,6 +22,7 @@ Game id `wt_is_3`. Coordinates `63.983, -19.067`. Part of the [World Tour](../..
 
 - Road. Required: black gravel. Built: **lava_gravel**.
 - Left. Required: ash hills. Built: open land with hills up to 12 m. Right. Required: volcano. Built: open land with hills up to 12 m.
+- Corners: a middling bend left, a hairpin right, a kink right.
 - Crossings: none.
 - The country's own dressing: `grass_gold`, `boulders_black`, `cairns`, `heather`, `pickup`, `sheep`, `basalt`.
 
@@ -54,6 +54,7 @@ Yellow sign with ford warning.
 
 - Road. Required: water and gravel. Built: **gravel**.
 - Left. Required: braided stream. Built: a lake or river. Right. Required: moss. Built: a lake or river.
+- Corners: a chicane right, esses right.
 - Crossings: none.
 - The country's own dressing: `snow_grass`, `heather`, `obsidian`, `boulders_moss`, `cairns`, `sheep`.
 
@@ -85,6 +86,7 @@ Black and brown jagged rock.
 
 - Road. Required: dirt. Built: **dirt**.
 - Left. Required: rhyolite slopes. Built: open land with hills up to 26 m. Right. Required: steam. Built: open land with hills up to 26 m.
+- Corners: a hairpin right, a square corner left, a middling bend right.
 - Crossings: none.
 - The country's own dressing: `heather`, `grass_green`, `steam_vent`, `striped_ridge`, `camp`, `obsidian`, `cairns`.
 

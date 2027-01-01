@@ -28,6 +28,7 @@ import algo_tracks as at  # noqa: E402
 import build_tracks as bt  # noqa: E402
 import assets  # noqa: E402
 import catalog  # noqa: E402
+import exact  # noqa: E402
 import fast  # noqa: E402
 import lib  # noqa: E402,F401  (fills CATEGORY)
 import models  # noqa: E402
@@ -39,7 +40,7 @@ import skies  # noqa: E402
 from surfaces import SURFACES  # noqa: E402
 
 OUT = os.path.join(HERE, "../../../assets/world/tracks")
-VERSION = 2
+VERSION = 3
 STEEPEST = 0.13
 FAR_SIGHT = 0.3  # a distant landmark stands at least this tall for its distance from the road
 FAR_GROW = 2.5
@@ -245,7 +246,7 @@ def describe(t, meta, th, way, items):
         id=gid, laps=laps, open=not info["closed"], name=t["title"], name_jp="", season=t["season"],
         chip=next(name for code, name, _ in catalog.COUNTRIES if code == gid[3:5]).upper(),
         tagline="%s. %s." % ("Point to point, %.1f km" % km if laps == 1 else "%d laps of %.1f km" % (laps, km),
-                             " · ".join(s["name"] for s in t["sectors"])), medals=at.medals(info["length"]))
+                             " · ".join(s["name"] for s in t["sectors"])), medals=at.medals(way.profile))
     meta["world"] = dict(version=VERSION, lat=place.get("lat"), lon=place.get("lon"), items=[
         dict(id=key, s=round(float(way.a[i, 8]), 1), pos=[round(float(c), 1) for c in p]) for key, (i, p) in items.where.items()])
 
@@ -293,11 +294,11 @@ def build(tid, out="", tell=lambda *_: None):
         first = json.load(f).get(gid, 0)
     failures = []
     for attempt in [first] if out else range(first, 60):
-        rng = np.random.default_rng([seed, attempt])
+        rng = exact.Rng([seed, attempt])
         try:
             ease = 1.0 if attempt < 14 else 0.75 if attempt < 30 else 0.5  # if a road cannot keep its grade or its land
             form = at.shape([h * ease for h in t["heights"]], [t["hills"] * ease] * 3, t["lanes"], t["tunnels"], t["gorges"])
-            way = at.road(rng, t["kind"], t["character"], form, STEEPEST)
+            way = at.road(rng, t["kind"], t["road"], form, STEEPEST)
             way.info["surfaces"] = [SURFACES[n]["feel"] for n in names]  # what the car hears and throws up
             world, done = {}, {}
 

@@ -13,7 +13,6 @@ Game id `wt_au_3`. Coordinates `-33.8522, 151.2106`. Part of the [World Tour](..
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 24, 16, 0 m |
 | Sky | night, clouds: few, horizon: skyline |
@@ -23,6 +22,7 @@ Game id `wt_au_3`. Coordinates `-33.8522, 151.2106`. Part of the [World Tour](..
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: beach. Built: the sea. Right. Required: pavilion. Built: open land with hills up to 6 m.
+- Corners: a sweeper right.
 - Crossings: none.
 - The country's own dressing: `gabled_cream`, `medit_cream`, `flats`, `town`, `stone_pine`, `coconut_palm`, `parasols`, `strollers`, `surfboards`, `street_lamps`.
 
@@ -54,6 +54,7 @@ Red and yellow flags and caps.
 
 - Road. Required: cobbles. Built: **cobbles**.
 - Left. Required: sandstone terraces. Built: open land with hills up to 8 m. Right. Required: harbour. Built: the sea.
+- Corners: a square corner right, a double corner right, a hairpin left.
 - Crossings: a tunnel.
 - The country's own dressing: `gabled_brick`, `gabled_cream`, `medit_ochre`, `town`, `violet_tree`, `iron_lamps`, `strollers`, `parked_car`, `yacht`, `bunting`.
 
@@ -85,6 +86,7 @@ Green and cream double-ended ferry.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: bridge. Built: open land with hills up to 6 m. Right. Required: opera house. Built: the sea.
+- Corners: 400 m straight, a square corner right, a middling bend right.
 - Crossings: a bridge (steel).
 - The country's own dressing: `glass_tower`, `office`, `stone_tower`, `flats`, `town`, `gum`, `street_lamps`, `parked_car`, `crowd`, `yacht`, `white_sails`.
 

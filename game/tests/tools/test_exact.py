@@ -44,7 +44,7 @@ assert seen == GOLDEN, "this machine calculates otherwise: %s" % seen
 
 INEXACT = re.compile(r"(np|math)\.(sin|cos|tan|arctan2?|atan2?|arccos|acos|asin|arcsin|hypot|exp|log|power|pow|dist|interp|dot|matmul|einsum|convolve|linalg)\b"
                      r"|\w\)? @ [\w(]|(?<!10) \*\* *(\d*\.\d|[3-9(])|default_rng")
-for name in ("algo_tracks", "build_tracks", "bridges", "roads", "placer", "scenery"):
+for name in ("algo_tracks", "circuit", "build_tracks", "bridges", "roads", "placer", "scenery"):
     with open(os.path.join(TOOLS, name + ".py")) as f:
         for number, line in enumerate(f, 1):
             assert not INEXACT.search(line), "%s.py:%d: use exact.py: %s" % (name, number, line.strip())

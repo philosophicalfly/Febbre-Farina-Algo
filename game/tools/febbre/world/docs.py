@@ -11,6 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import assets  # noqa: E402
 import catalog  # noqa: E402
+import circuit  # noqa: E402
 import models  # noqa: E402
 import surfaces  # noqa: E402
 
@@ -20,9 +21,9 @@ OUT = os.path.join(DOCS, "world_tour")
 KINDS = {"long": ("loop", "2 laps of about 4.05 km"), "regular": ("loop", "3 laps of about 2.7 km"),
          "short": ("loop", "4 laps of about 2.0 km"), "eight": ("figure eight", "2 laps of about 4.05 km"),
          "sprint": ("point to point", "once over about 8.1 km")}
-CHARACTERS = {"power": "long straights into heavy braking", "flowing": "linked medium-speed curves",
-              "technical": "tight sequences and hairpins", "speedway": "wide, fast sweepers",
-              "grand prix": "a mix of straights, chicanes and hairpins"}
+CORNERS = {"closing": "a huge bend that closes into a tight one", "opening": "a tight bend that opens into a huge one", "square": "a square corner",
+           "double": "a double corner", "medium": "a middling bend", "carousel": "a long carousel", "omega": "an omega",
+           "esses": "esses", "stack": "%s hairpins one above the other"}
 RIGHTS = {"christ_the_redeemer": "The statue's image is licensed by the Archdiocese of Rio; our model is a plain stylised figure.",
           "sydney_opera_house": "The building is a registered trade mark; keep it stylised and unnamed in the game.",
           "burana_tower": "", "atomium": ""}
@@ -87,6 +88,20 @@ def built(look, side):
     return "a rock wall" if side in look.get("cliff_sides", []) else "open land with hills up to %g m" % look["hills"]
 
 
+def corners(sentence):
+    """A sector's road in words (circuit.spell), its short straights left out."""
+    said = []
+    for token in sentence.split():
+        length, pins, _, _, name, _, _ = circuit.TOKEN.match(token).groups()
+        if pins:
+            said.append(CORNERS["stack"] % pins)
+        elif name:
+            said.append(CORNERS.get(name, "a " + name) + {"L": " left", "R": " right"}[token[-1]])
+        elif float(length) >= 300:
+            said.append("%s m straight" % length)
+    return ", ".join(said) or "one long straight"
+
+
 def crossings(t, n):
     words = ["a bridge (%s)" % style for style in t["gorges"][n]] + ["a tunnel"] * t["tunnels"][n]
     return ", ".join(words) or "none"
@@ -103,7 +118,6 @@ def track_file(t, found):
             lines += ["**%s.** %s" % (title, p[key]), ""]
     lines += ["## Road and sky", "", "| | |", "|---|---|",
               "| Layout | %s, %s |" % (shape, laps),
-              "| Character | %s: %s |" % (t["character"], CHARACTERS[t["character"]]),
               "| Width, sector by sector | %s |" % width(t),
               "| Height at the start, the two sector lines and the end | %s m |" % ", ".join("%g" % h for h in t["heights"]),
               "| Sky | %s, clouds: %s, horizon: %s |" % (t["sky"], t["clouds"], t["horizon"]),
@@ -113,6 +127,7 @@ def track_file(t, found):
                   "- Road. Required: %s. Built: **%s**." % (s["road"], s["surface"]),
                   "- Left. Required: %s. Built: %s. Right. Required: %s. Built: %s." % (
                       s["land_left"], built(s["look"], -1), s["land_right"], built(s["look"], 1)),
+                  "- Corners: %s." % corners(t["road"][n]),
                   "- Crossings: %s." % crossings(t, n),
                   "- The country's own dressing: %s." % ", ".join("`%s`" % w.split("*")[0] for w in s["scene"].split()), ""]
         for item in s["items"]:

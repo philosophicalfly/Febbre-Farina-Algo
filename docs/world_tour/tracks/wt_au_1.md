@@ -13,7 +13,6 @@ Game id `wt_au_1`. Coordinates `-38.666, 143.104`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 2 lanes' worth (10.8 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 60, 30, 20 m |
 | Sky | sunset, clouds: few, horizon: sea |
@@ -23,6 +22,7 @@ Game id `wt_au_1`. Coordinates `-38.666, 143.104`. Part of the [World Tour](../.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: beach. Built: the sea. Right. Required: shops. Built: open land with hills up to 6 m.
+- Corners: a middling bend right, a huge bend that closes into a tight one right, a double corner left, a sweeper right, a middling bend left.
 - Crossings: a bridge (wood).
 - The country's own dressing: `gum`, `dune_grass`, `bush`, `general_store`, `farmhouse`, `parasols`, `surfboards`, `bathers`, `gulls`, `parked_car`.
 
@@ -54,6 +54,7 @@ White tower with red cap, 34 m.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: eucalyptus. Built: open land with hills up to 22 m. Right. Required: ferns. Built: open land with hills up to 22 m.
+- Corners: esses left, 600 m straight, an omega right, 440 m straight, a hairpin left, a kink right, a middling bend left.
 - Crossings: a bridge (wood).
 - The country's own dressing: `gum`, `fern_tree`, `fern`, `jungle_tree`, `log_cabin`, `parrots`, `wood_fence`.
 
@@ -85,6 +86,7 @@ Fibrous trunk with fronds, 4 m.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: heath. Built: open land with hills up to 10 m. Right. Required: sea stacks. Built: the sea.
+- Corners: 800 m straight, a sweeper left, a kink left, a huge bend that closes into a tight one right, 580 m straight.
 - Crossings: a bridge (concrete).
 - The country's own dressing: `dune_grass`, `bush_dry`, `pampas`, `gum`, `boulders_sand`, `gulls`, `ranch_fence`, `sea_rocks`.
 

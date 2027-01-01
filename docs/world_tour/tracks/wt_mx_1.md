@@ -13,7 +13,6 @@ Game id `wt_mx_1`. Coordinates `21.0178, -101.2567`. Part of the [World Tour](..
 | | |
 |---|---|
 | Layout | loop, 4 laps of about 2.0 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 2 lanes' worth (10.8 m), 3 lanes' worth (15 m), 2 lanes' worth (10.8 m) |
 | Height at the start, the two sector lines and the end | 0, 18, 40, 0 m |
 | Sky | dusk, clouds: few, horizon: hills |
@@ -23,6 +22,7 @@ Game id `wt_mx_1`. Coordinates `21.0178, -101.2567`. Part of the [World Tour](..
 
 - Road. Required: cobbles. Built: **cobbles**.
 - Left. Required: stone tunnel walls. Built: open land with hills up to 14 m. Right. Required: arches. Built: open land with hills up to 14 m.
+- Corners: a square corner right, a middling bend right.
 - Crossings: a tunnel.
 - The country's own dressing: `town`, `latin_yellow`, `latin_red`, `latin_blue`, `latin_green`, `citrus`, `bougainvillea`, `market`, `iron_lamps`, `strollers`, `bunting`.
 
@@ -54,6 +54,7 @@ Stacked cubes in pink, yellow, blue.
 
 - Road. Required: cobbles. Built: **cobbles**.
 - Left. Required: churches and theatre. Built: open land with hills up to 10 m. Right. Required: trees. Built: open land with hills up to 10 m.
+- Corners: a square corner left, a hairpin right, a square corner left.
 - Crossings: a tunnel.
 - The country's own dressing: `town`, `latin_yellow`, `latin_red`, `latin_white`, `latin_green`, `citrus`, `fruit_stand`, `iron_lamps`, `crowd`, `paper_flags`, `doves`.
 
@@ -85,6 +86,7 @@ White crested building above a wide stair.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: retaining walls. Built: open land with hills up to 22 m. Right. Required: city view. Built: a drop.
+- Corners: a double corner right, a square corner right.
 - Crossings: none.
 - The country's own dressing: `prickly_pear`, `saguaro`, `bush_dry`, `latin_yellow`, `latin_blue`, `latin_red`, `dry_wall`, `bougainvillea`, `clay_pots`.
 

@@ -13,7 +13,6 @@ Game id `wt_jp_1`. Coordinates `35.3608, 138.7275`. Part of the [World Tour](../
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 2 lanes' worth (10.8 m), 3 lanes' worth (15 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 0, 24, 8, 0 m |
 | Sky | morning, clouds: few, horizon: hills |
@@ -23,6 +22,7 @@ Game id `wt_jp_1`. Coordinates `35.3608, 138.7275`. Part of the [World Tour](../
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: shopfronts. Built: open land with hills up to 6 m. Right. Required: Fuji ahead. Built: open land with hills up to 6 m.
+- Corners: 450 m straight, a square corner right, a kink left.
 - Crossings: none.
 - The country's own dressing: `town`, `japan_house`, `japan_shops`, `japan_house_dark`, `sakura`, `ginkgo`, `azalea`, `city_poles`, `vending`, `parked_car`.
 
@@ -46,7 +46,7 @@ Old shop signs and wires framing the peak.
 
 Concrete pole with many cables.
 
-- Model: `tools/febbre/models/tracks/wt_jp_1/japanese_utility_pole.npz` (this track only), 30.2 × 9.23 × 0.513 m, 1488 triangles near.
+- Model: `tools/febbre/models/tracks/wt_jp_1/japanese_utility_pole.npz` (this track only), 28.6 × 9.23 × 2.2 m, 1488 triangles near.
 - Placement: in a row, right, every 44 m, 9 m from the road edge.
 - References: [Pole-mounted electrical transformers and tangle of wires Khu](https://commons.wikimedia.org/wiki/File:Pole-mounted_electrical_transformers_and_tangle_of_wires_Khulna.jpg) (CC BY-SA 4.0) · [Hakodate-Concrete-Utility-Pole](https://commons.wikimedia.org/wiki/File:Hakodate-Concrete-Utility-Pole.jpg) (CC BY-SA 4.0) · [Japan's Oldest Concrete Utility Pole](https://commons.wikimedia.org/wiki/File:Japan%27s_Oldest_Concrete_Utility_Pole.jpg) (CC BY-SA 4.0)
 
@@ -54,6 +54,7 @@ Concrete pole with many cables.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: cherry trees. Built: open land with hills up to 16 m. Right. Required: stairs. Built: open land with hills up to 16 m.
+- Corners: a hairpin right, a middling bend right, a hairpin left.
 - Crossings: a tunnel.
 - The country's own dressing: `sakura`, `sakura_pale`, `azalea`, `hydrangea`, `stone_lanterns`, `japan_house`, `fox_shrine`, `picket_fence`, `strollers`.
 
@@ -85,6 +86,7 @@ White long-nosed train with blue stripe.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: lake. Built: a lake or river. Right. Required: boats. Built: open land with hills up to 8 m.
+- Corners: a sweeper right, a square corner right, a kink right.
 - Crossings: none.
 - The country's own dressing: `sakura`, `maple_red`, `bamboo`, `azalea`, `japan_house`, `stone_lanterns`, `swans`, `rowing_boats`.
 

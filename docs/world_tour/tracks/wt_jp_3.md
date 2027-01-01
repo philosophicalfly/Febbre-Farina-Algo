@@ -13,7 +13,6 @@ Game id `wt_jp_3`. Coordinates `36.2575, 136.9067`. Part of the [World Tour](../
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 2 lanes' worth (10.8 m), 3 lanes' worth (15 m), 2 lanes' worth (10.8 m) |
 | Height at the start, the two sector lines and the end | 70, 30, 0, 70 m |
 | Sky | night, clouds: overcast, horizon: alps |
@@ -23,6 +22,7 @@ Game id `wt_jp_3`. Coordinates `36.2575, 136.9067`. Part of the [World Tour](../
 
 - Road. Required: snow. Built: **snow**.
 - Left. Required: cedar trees. Built: open land with hills up to 20 m. Right. Required: river. Built: a lake or river.
+- Corners: a middling bend right, a hairpin right, a middling bend left.
 - Crossings: a tunnel.
 - The country's own dressing: `snow_pine`, `frost_tree`, `bush_snow`, `snow_wall`, `boulders_snow`, `snow_poles`.
 
@@ -54,6 +54,7 @@ Grey monkey with red face.
 
 - Road. Required: packed snow. Built: **snow**.
 - Left. Required: river. Built: a lake or river. Right. Required: bridge. Built: open land with hills up to 8 m.
+- Corners: 400 m straight, a long carousel right.
 - Crossings: a bridge (steel).
 - The country's own dressing: `snow_pine`, `frost_tree`, `bush_snow`, `japan_house_snow`, `boulders_snow`, `snow_wall`.
 
@@ -85,6 +86,7 @@ Two-ball snowman, 1.5 m.
 
 - Road. Required: snow and ice. Built: **ice**.
 - Left. Required: farmhouses. Built: open land with hills up to 8 m. Right. Required: fields. Built: open land with hills up to 8 m.
+- Corners: a double corner left, a square corner right, a kink right.
 - Crossings: none.
 - The country's own dressing: `town`, `japan_house_snow`, `snow_pine`, `frost_tree`, `bush_snow`, `stone_lanterns`, `snowman`, `snow_wall`.
 

@@ -13,7 +13,6 @@ Game id `wt_bo_1`. Coordinates `-20.1338, -67.4891`. Part of the [World Tour](..
 | | |
 |---|---|
 | Layout | loop, 2 laps of about 4.05 km |
-| Character | speedway: wide, fast sweepers |
 | Width, sector by sector | 4 lanes' worth (19 m), 5 lanes' worth (24 m), 5 lanes' worth (24 m) |
 | Height at the start, the two sector lines and the end | 0, 0, 0, 0 m |
 | Sky | dawn, clouds: clear, horizon: cones |
@@ -23,6 +22,7 @@ Game id `wt_bo_1`. Coordinates `-20.1338, -67.4891`. Part of the [World Tour](..
 
 - Road. Required: dirt. Built: **dirt**.
 - Left. Required: rusted locomotives. Built: open land with hills up to 3 m. Right. Required: brown plain. Built: open land with hills up to 3 m.
+- Corners: 1100 m straight, a hairpin right.
 - Crossings: none.
 - The country's own dressing: `grass_gold`, `bush_dry`, `boulders`, `adobe`, `adobe_pale`, `llamas`, `rusty_wreck`, `drums`, `camp`, `race_flags`, `wire_poles`.
 
@@ -54,6 +54,7 @@ White and brown woolly animal, 1.8 m.
 
 - Road. Required: salt with water film. Built: **salt**.
 - Left. Required: mirrored sky. Built: open land with hills up to 0 m. Right. Required: distant volcano. Built: open land with hills up to 0 m.
+- Corners: 600 m straight, a kink left, 430 m straight, a middling bend right.
 - Crossings: none.
 - The country's own dressing: `salt_mounds`, `pickup`, `race_flags`, `camp`, `strollers`, `cairns`.
 
@@ -85,6 +86,7 @@ Brown-red cone with broken summit across the salt.
 
 - Road. Required: dry salt polygons. Built: **salt**.
 - Left. Required: rocky island. Built: open land with hills up to 0 m. Right. Required: endless white. Built: open land with hills up to 0 m.
+- Corners: 500 m straight, a long carousel right, a square corner left.
 - Crossings: none.
 - The country's own dressing: `salt_mounds`, `saguaro`, `boulders`, `camp`, `pickup`.
 

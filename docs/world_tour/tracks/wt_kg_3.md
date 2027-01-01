@@ -13,9 +13,8 @@ Game id `wt_kg_3`. Coordinates `40.8231, 75.2888`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 4 lanes' worth (19 m), 3 lanes' worth (15 m), 3 lanes' worth (15 m) |
-| Height at the start, the two sector lines and the end | 0, 40, 110, 0 m |
+| Height at the start, the two sector lines and the end | 0, 40, 130, 60 m |
 | Sky | golden, clouds: few, horizon: alps |
 | Season | summer |
 
@@ -23,6 +22,7 @@ Game id `wt_kg_3`. Coordinates `40.8231, 75.2888`. Part of the [World Tour](../.
 
 - Road. Required: dirt. Built: **dirt**.
 - Left. Required: fields. Built: open land with hills up to 3 m. Right. Required: minaret. Built: open land with hills up to 3 m.
+- Corners: 1100 m straight, a kink right, 610 m straight, a sweeper left, 460 m straight.
 - Crossings: none.
 - The country's own dressing: `poplar`, `grass_gold`, `gabled_blue`, `wood_fence`, `sheep`, `hay_bales`, `ox_cart`.
 
@@ -54,6 +54,7 @@ Two-humped shaggy camel.
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: rock walls. Built: a rock wall. Right. Required: river. Built: a lake or river.
+- Corners: esses left, a middling bend left, 330 m straight, a hairpin right, a huge bend that closes into a tight one left, 580 m straight, a middling bend right.
 - Crossings: a bridge (stone).
 - The country's own dressing: `spruce`, `poplar`, `bush_dry`, `boulders_red`, `horses`, `yurts`.
 
@@ -85,6 +86,7 @@ Mud-brick domed tombs.
 
 - Road. Required: dirt and fords. Built: **dirt**.
 - Left. Required: grass hills. Built: open land with hills up to 22 m. Right. Required: stream. Built: a lake or river.
+- Corners: a sweeper right, 870 m straight, a double corner right, a long carousel left, 600 m straight.
 - Crossings: a bridge (wood).
 - The country's own dressing: `grass_green`, `daisies`, `spruce`, `sheep`, `horses`, `yurts`, `boulders`.
 

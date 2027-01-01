@@ -13,7 +13,6 @@ Game id `wt_me_1`. Coordinates `42.43, 18.77`. Part of the [World Tour](../../WO
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 2 lanes' worth (10.8 m), 2 lanes' worth (10.8 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 0, 30, 250, 60 m |
 | Sky | afternoon, clouds: few, horizon: fjord |
@@ -23,6 +22,7 @@ Game id `wt_me_1`. Coordinates `42.43, 18.77`. Part of the [World Tour](../../WO
 
 - Road. Required: cobbles. Built: **cobbles**.
 - Left. Required: city walls. Built: open land with hills up to 14 m. Right. Required: bay. Built: the sea.
+- Corners: a square corner left, a square corner left, a chicane right, 300 m straight, a hairpin right, a double corner left, a sweeper right.
 - Crossings: none.
 - The country's own dressing: `medit_cream`, `medit_ochre`, `town`, `cypress`, `stone_pine`, `bougainvillea`, `iron_lamps`, `yacht`, `strollers`, `market`.
 
@@ -54,6 +54,7 @@ Stone arched city gate with carvings.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: limestone and scrub. Built: a rock wall. Right. Required: bay below. Built: a drop.
+- Corners: 9 hairpins one above the other, 360 m straight.
 - Crossings: a bridge (stone).
 - The country's own dressing: `cypress`, `olive`, `bush_dry`, `boulders`, `dry_wall`, `medit_cream`, `goats`.
 
@@ -85,6 +86,7 @@ Grey stone cottage, steep roof.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: island churches. Built: open land with hills up to 10 m. Right. Required: mountains. Built: the sea.
+- Corners: 3 hairpins one above the other, 450 m straight, a huge bend that closes into a tight one right, 540 m straight, a middling bend left, 440 m straight.
 - Crossings: a bridge (stone).
 - The country's own dressing: `cypress`, `stone_pine`, `olive`, `medit_cream`, `medit_ochre`, `bougainvillea`, `fishing_boats`, `yacht`, `dry_wall`.
 

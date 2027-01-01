@@ -13,7 +13,6 @@ Game id `wt_jo_2`. Coordinates `29.5931, 35.42`. Part of the [World Tour](../../
 | | |
 |---|---|
 | Layout | loop, 2 laps of about 4.05 km |
-| Character | speedway: wide, fast sweepers |
 | Width, sector by sector | 4 lanes' worth (19 m), 4 lanes' worth (19 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 0, 0, 0 m |
 | Sky | starry, clouds: none, horizon: mesa |
@@ -23,6 +22,7 @@ Game id `wt_jo_2`. Coordinates `29.5931, 35.42`. Part of the [World Tour](../../
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: train. Built: open land with hills up to 8 m. Right. Required: cliffs. Built: a rock wall.
+- Corners: 850 m straight, a sweeper right.
 - Crossings: none.
 - The country's own dressing: `bush_dry`, `boulders_red`, `butte`, `camels`, `ranch_fence`.
 
@@ -54,6 +54,7 @@ Small crenellated stone post.
 
 - Road. Required: soft red sand. Built: **red_dirt**.
 - Left. Required: huge massifs. Built: open land with hills up to 8 m. Right. Required: dunes. Built: open land with hills up to 8 m.
+- Corners: a kink right, 500 m straight, a sweeper right, 320 m straight.
 - Crossings: none.
 - The country's own dressing: `bush_dry`, `boulders_red`, `butte`, `hoodoo`, `camels`, `nomad_tents`.
 
@@ -85,6 +86,7 @@ Old pickup with cushioned benches.
 
 - Road. Required: packed sand. Built: **sand**.
 - Left. Required: domes. Built: open land with hills up to 6 m. Right. Required: starry sky. Built: open land with hills up to 6 m.
+- Corners: 360 m straight, a huge bend that closes into a tight one right, a kink left.
 - Crossings: none.
 - The country's own dressing: `red_dune`, `boulders_red`, `bush_dry`, `camels`, `camp`, `butte`.
 

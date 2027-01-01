@@ -13,7 +13,6 @@ Game id `wt_no_2`. Coordinates `63.0167, 7.3545`. Part of the [World Tour](../..
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 0, 8, 2, 0 m |
 | Sky | storm, clouds: storm, horizon: fjord |
@@ -23,6 +22,7 @@ Game id `wt_no_2`. Coordinates `63.0167, 7.3545`. Part of the [World Tour](../..
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: rocks and heather. Built: open land with hills up to 5 m. Right. Required: calm sea. Built: the sea.
+- Corners: 500 m straight, a sweeper right, 560 m straight, a double corner right, a sweeper left, 450 m straight.
 - Crossings: a bridge (concrete).
 - The country's own dressing: `nordic_red`, `nordic_white`, `birch`, `heather`, `boulders_moss`, `fishing_boats`, `sea_rocks`, `sheep`, `wood_fence`.
 
@@ -54,6 +54,7 @@ Spotted grey seal, 2 m.
 
 - Road. Required: wet asphalt. Built: **wet_asphalt**.
 - Left. Required: open sea. Built: the sea. Right. Required: spray. Built: the sea.
+- Corners: 300 m straight, a middling bend right, 350 m straight, a sweeper right, a kink left, 300 m straight, a square corner left, 810 m straight.
 - Crossings: a bridge (concrete), a bridge (concrete).
 - The country's own dressing: `heather`, `grass_green`, `boulders`, `sea_rocks`, `gulls`, `cargo_ship`.
 
@@ -85,6 +86,7 @@ Steel grated path beside a bridge.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: skerries. Built: the sea. Right. Required: low bridges. Built: the sea.
+- Corners: a kink right, a sweeper right, 520 m straight, esses right, 450 m straight, a square corner left, 510 m straight.
 - Crossings: a bridge (concrete).
 - The country's own dressing: `heather`, `grass_green`, `boulders_moss`, `sea_rocks`, `gulls`, `nordic_ochre`, `lighthouse_stone`.
 

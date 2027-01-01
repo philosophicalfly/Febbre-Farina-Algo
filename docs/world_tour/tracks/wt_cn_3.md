@@ -13,7 +13,6 @@ Game id `wt_cn_3`. Coordinates `24.7833, 110.5`. Part of the [World Tour](../../
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 2 lanes' worth (10.8 m), 3 lanes' worth (15 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 0, 8, 4, 0 m |
 | Sky | dawn, clouds: few, horizon: karst |
@@ -23,6 +22,7 @@ Game id `wt_cn_3`. Coordinates `24.7833, 110.5`. Part of the [World Tour](../../
 
 - Road. Required: stone paving. Built: **stone_slab**.
 - Left. Required: tiled shops. Built: open land with hills up to 3 m. Right. Required: karst. Built: open land with hills up to 3 m.
+- Corners: a middling bend right, a sweeper right.
 - Crossings: none.
 - The country's own dressing: `town`, `china_shops`, `china_house`, `ginkgo`, `bamboo`, `paper_lanterns`, `fruit_stand`, `strollers`, `scooters`.
 
@@ -54,6 +54,7 @@ Small three-wheeled cart.
 
 - Road. Required: dirt. Built: **dirt**.
 - Left. Required: rice paddies. Built: open land with hills up to 2 m. Right. Required: water. Built: a lake or river.
+- Corners: an omega right, a square corner left.
 - Crossings: a bridge (stone).
 - The country's own dressing: `bamboo`, `willow`, `reeds`, `rice_steps`, `china_house`, `field_hands`, `canoes`, `green_karst`.
 
@@ -85,6 +86,7 @@ Buffalo knee-deep in paddy.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: river. Built: a lake or river. Right. Required: karst hills. Built: open land with hills up to 4 m.
+- Corners: a sweeper right, a square corner right, a kink right.
 - Crossings: none.
 - The country's own dressing: `bamboo`, `willow`, `citrus`, `rice_steps`, `china_house`, `green_karst`, `field_hands`, `canoes`.
 

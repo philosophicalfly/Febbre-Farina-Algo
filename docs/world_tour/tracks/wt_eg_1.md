@@ -13,7 +13,6 @@ Game id `wt_eg_1`. Coordinates `29.9761, 31.1328`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | speedway: wide, fast sweepers |
 | Width, sector by sector | 4 lanes' worth (19 m), 4 lanes' worth (19 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 0, 0, 0 m |
 | Sky | sunset, clouds: clear, horizon: dunes |
@@ -23,6 +22,7 @@ Game id `wt_eg_1`. Coordinates `29.9761, 31.1328`. Part of the [World Tour](../.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: market and palms. Built: open land with hills up to 1 m. Right. Required: minarets. Built: open land with hills up to 1 m.
+- Corners: 550 m straight, a square corner right.
 - Crossings: none.
 - The country's own dressing: `town`, `arab_house`, `arab_house_white`, `flats_brick`, `date_palm`, `market`, `parked_car`, `strollers`, `city_poles`.
 
@@ -54,6 +54,7 @@ Lamps, cloth and brass goods.
 
 - Road. Required: packed sand. Built: **sand**.
 - Left. Required: pyramids. Built: open land with hills up to 3 m. Right. Required: dunes. Built: open land with hills up to 3 m.
+- Corners: a long carousel right, a square corner left, a kink left.
 - Crossings: none.
 - The country's own dressing: `dune`, `dune_grass`, `date_palm`, `camels`, `camp`, `boulders_sand`, `nomad_tents`.
 
@@ -85,6 +86,7 @@ Saddled dromedary with bright cloth, 2.2 m.
 
 - Road. Required: stone paving. Built: **stone_slab**.
 - Left. Required: temple ruins. Built: open land with hills up to 2 m. Right. Required: museum. Built: open land with hills up to 2 m.
+- Corners: 350 m straight, a square corner right, a square corner right, a kink right.
 - Crossings: none.
 - The country's own dressing: `date_palm`, `bush_dry`, `arab_house`, `strollers`, `parked_car`, `street_lamps`, `old_columns`.
 

@@ -13,7 +13,6 @@ Game id `wt_ma_3`. Coordinates `31.0472, -7.1289`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 70, 90, 20, 70 m |
 | Sky | afternoon, clouds: few, horizon: alps |
@@ -23,6 +22,7 @@ Game id `wt_ma_3`. Coordinates `31.0472, -7.1289`. Part of the [World Tour](../.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: red slopes. Built: open land with hills up to 30 m. Right. Required: snow peaks. Built: a drop.
+- Corners: a hairpin right, a middling bend left, a hairpin right.
 - Crossings: none.
 - The country's own dressing: `bush_dry`, `boulders_red`, `adobe`, `market`, `dry_wall`, `goats`, `snow_crag`.
 
@@ -54,6 +54,7 @@ White range behind brown hills.
 
 - Road. Required: dirt. Built: **dirt**.
 - Left. Required: studio sets. Built: open land with hills up to 8 m. Right. Required: stony plain. Built: open land with hills up to 8 m.
+- Corners: 300 m straight, a sweeper right.
 - Crossings: none.
 - The country's own dressing: `date_palm`, `bush_dry`, `adobe`, `arab_house`, `camels`, `boulders_sand`, `nomad_tents`.
 
@@ -85,6 +86,7 @@ Line of dromedaries.
 
 - Road. Required: gravel and river stones. Built: **gravel**.
 - Left. Required: ksar. Built: open land with hills up to 8 m. Right. Required: riverbed. Built: a lake or river.
+- Corners: a double corner right, a middling bend left, a square corner left.
 - Crossings: none.
 - The country's own dressing: `date_palm`, `poplar`, `reeds`, `arab_house`, `adobe`, `earth_fort`, `clay_pots`, `robed_walkers`.
 

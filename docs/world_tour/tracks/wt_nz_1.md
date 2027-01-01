@@ -13,9 +13,8 @@ Game id `wt_nz_1`. Coordinates `-44.6481, 167.9056`. Part of the [World Tour](..
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 3 lanes' worth (15 m) |
-| Height at the start, the two sector lines and the end | 40, 120, 150, 0 m |
+| Height at the start, the two sector lines and the end | 40, 130, 150, 0 m |
 | Sky | storm, clouds: overcast, horizon: fjord |
 | Season | summer, in the air: rain |
 
@@ -23,6 +22,7 @@ Game id `wt_nz_1`. Coordinates `-44.6481, 167.9056`. Part of the [World Tour](..
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: tussock. Built: open land with hills up to 14 m. Right. Required: beech forest. Built: a lake or river.
+- Corners: 1100 m straight, a sweeper left, 510 m straight, a kink left, 570 m straight.
 - Crossings: a bridge (steel).
 - The country's own dressing: `beech`, `grass_gold`, `fern`, `sheep`, `ranch_fence`, `bush`, `boulders_moss`.
 
@@ -54,6 +54,7 @@ Woolly sheep, 70 cm.
 
 - Road. Required: wet asphalt. Built: **wet_asphalt**.
 - Left. Required: rock walls. Built: a rock wall. Right. Required: snow. Built: a drop.
+- Corners: 500 m straight, a huge bend that closes into a tight one left, 610 m straight, a hairpin right, a long carousel left, 390 m straight.
 - Crossings: a bridge (stone), a tunnel, a tunnel.
 - The country's own dressing: `beech`, `fern`, `snow_grass`, `boulders`, `snow_crag`, `waterfall`.
 
@@ -85,6 +86,7 @@ Road sign with red and black arrows.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: waterfalls. Built: a rock wall. Right. Required: fjord. Built: the sea.
+- Corners: a middling bend right, 380 m straight, esses right, a sweeper right, 560 m straight, a middling bend left, 360 m straight.
 - Crossings: a bridge (steel).
 - The country's own dressing: `beech`, `fern_tree`, `fern`, `jungle_tree`, `boulders_moss`, `sea_rocks`, `waterfall`.
 

@@ -13,7 +13,6 @@ Game id `wt_me_3`. Coordinates `43.15, 19.295`. Part of the [World Tour](../../W
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 0, 24, 60, 0 m |
 | Sky | noon, clouds: broken, horizon: alps |
@@ -23,6 +22,7 @@ Game id `wt_me_3`. Coordinates `43.15, 19.295`. Part of the [World Tour](../../W
 
 - Road. Required: dirt. Built: **dirt**.
 - Left. Required: black pines. Built: open land with hills up to 10 m. Right. Required: lake. Built: a lake or river.
+- Corners: a middling bend right, a square corner right.
 - Crossings: none.
 - The country's own dressing: `pine_tall`, `spruce`, `fern`, `log_cabin`, `log_pile`, `canoes`, `camp`, `wood_fence`.
 
@@ -54,6 +54,7 @@ Tall dark pines.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: bridge arches. Built: a rock wall. Right. Required: turquoise river. Built: a drop.
+- Corners: 400 m straight, a huge bend that closes into a tight one right.
 - Crossings: a bridge (concrete), a bridge (concrete).
 - The country's own dressing: `pine`, `oak`, `beech`, `fern`, `bush`, `boulders`, `farmhouse`.
 
@@ -85,6 +86,7 @@ Red or blue rubber rafts with paddlers.
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: alpine meadows. Built: open land with hills up to 20 m. Right. Required: limestone peaks. Built: open land with hills up to 20 m.
+- Corners: a hairpin right, a square corner left, esses left.
 - Crossings: none.
 - The country's own dressing: `grass_green`, `daisies`, `boulders`, `log_cabin`, `cows`, `snow_crag`, `cairns`.
 

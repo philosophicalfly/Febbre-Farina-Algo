@@ -13,7 +13,6 @@ Game id `wt_jp_2`. Coordinates `34.9672, 135.7728`. Part of the [World Tour](../
 | | |
 |---|---|
 | Layout | loop, 4 laps of about 2.0 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 2 lanes' worth (10.8 m), 2 lanes' worth (10.8 m), 2 lanes' worth (10.8 m) |
 | Height at the start, the two sector lines and the end | 0, 20, 44, 0 m |
 | Sky | night, clouds: few, horizon: temples |
@@ -23,6 +22,7 @@ Game id `wt_jp_2`. Coordinates `34.9672, 135.7728`. Part of the [World Tour](../
 
 - Road. Required: stone paving. Built: **stone_slab**.
 - Left. Required: wooden machiya. Built: open land with hills up to 4 m. Right. Required: lanterns. Built: open land with hills up to 4 m.
+- Corners: a square corner right, a square corner right.
 - Crossings: none.
 - The country's own dressing: `town`, `japan_house_dark`, `japan_shops`, `maple_red`, `ginkgo`, `paper_lanterns`, `strollers`, `vending`.
 
@@ -54,6 +54,7 @@ Red or white lantern with black script.
 
 - Road. Required: dirt. Built: **dirt**.
 - Left. Required: tall bamboo. Built: open land with hills up to 14 m. Right. Required: low fences. Built: open land with hills up to 14 m.
+- Corners: a chicane left, a middling bend right, a hairpin right.
 - Crossings: none.
 - The country's own dressing: `bamboo`, `fern`, `maple_orange`, `stone_lanterns`, `robed_walkers`.
 
@@ -85,6 +86,7 @@ Black two-wheeled cart with runner.
 
 - Road. Required: stone paving. Built: **stone_slab**.
 - Left. Required: torii tunnel. Built: open land with hills up to 20 m. Right. Required: cedar forest. Built: open land with hills up to 20 m.
+- Corners: a hairpin left, a double corner right.
 - Crossings: none.
 - The country's own dressing: `maple_red`, `bamboo`, `fern`, `stone_lanterns`, `fox_shrine`, `boulders_moss`.
 

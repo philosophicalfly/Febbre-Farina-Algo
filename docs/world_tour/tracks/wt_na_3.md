@@ -13,7 +13,6 @@ Game id `wt_na_3`. Coordinates `-27.5893, 17.5976`. Part of the [World Tour](../
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 140, 150, 0, 0 m |
 | Sky | afternoon, clouds: few, horizon: mesa |
@@ -23,6 +22,7 @@ Game id `wt_na_3`. Coordinates `-27.5893, 17.5976`. Part of the [World Tour](../
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: quiver trees. Built: open land with hills up to 8 m. Right. Required: boulders. Built: open land with hills up to 8 m.
+- Corners: 600 m straight, a sweeper left, 590 m straight, a kink left, 520 m straight, a middling bend left, 310 m straight.
 - Crossings: none.
 - The country's own dressing: `acacia`, `bush_dry`, `grass_gold`, `boulders_red`, `zebras`, `ranch_fence`, `agave`.
 
@@ -54,6 +54,7 @@ Steel tower with many-bladed wheel.
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: drop. Built: a drop. Right. Required: stone plain. Built: open land with hills up to 16 m.
+- Corners: a long carousel right, a hairpin left, a tight bend that opens into a huge one right, an omega left, 540 m straight.
 - Crossings: a bridge (stone).
 - The country's own dressing: `acacia`, `grass_gold`, `boulders_red`, `bush_dry`, `antelopes`, `camp`.
 
@@ -85,6 +86,7 @@ Antelope with spiral horns.
 
 - Road. Required: dirt. Built: **dirt**.
 - Left. Required: rock walls. Built: a rock wall. Right. Required: hot spring. Built: a lake or river.
+- Corners: 1000 m straight, a huge bend that closes into a tight one right, 560 m straight, a sweeper left.
 - Crossings: a bridge (stone).
 - The country's own dressing: `date_palm`, `acacia`, `reeds`, `bush_dry`, `boulders_red`, `thatch_hut`, `zebras`.
 

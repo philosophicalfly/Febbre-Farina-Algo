@@ -24,9 +24,7 @@ TURN_SIGN = 8     # the big yellow diamonds before hard bends: left, right, U-tu
 HARD_BOARD = 12   # yellow boards with black arrows round a hard bend: to the left, to the right
 U_TURN = math.radians(130)  # a bend that turns this far is a U-turn
 SIGN_AHEAD = (90, 80, 70, 100, 110, 60, 120, 50, 40)  # metres before the turn, the best place first
-HARD_RADIUS = 60.0  # the one or two hard corners of a lap: brake or drift (arcade_driver.gd)
 HARD_UNDER = 80.0   # a bend tighter than this is a hard one
-WINDOW = 320.0      # the stretch whose turning a hard corner gathers up
 LAST_STRETCH = roads.LAST_STRETCH
 TAPER = 45.0      # metres over which the road goes from one sector's width to the next one's
 
@@ -94,68 +92,6 @@ def near_pairs(xz, reach, apart, closed=True):
     gap = j - i
     right = (gap > 0) & (along(gap) >= apart)
     return i[right], j[right]
-
-
-def tighten(xz):
-    """Sharpens the one or two tightest corners of a closed loop (samples evenly spaced) to
-    HARD_RADIUS: each keeps its total turning, gathered into a shorter arc in its middle, so the
-    rest of the lap runs on in the same directions."""
-    n = len(xz)
-    d = np.diff(xz, axis=0, append=xz[:1])
-    step = float(exact.norm(d, axis=1).mean())
-    h = exact.atan2(d[:, 1], d[:, 0])
-    dh = (np.diff(h, append=h[:1]) + math.pi) % (2 * math.pi) - math.pi
-    # every stretch of WINDOW metres, scored by how much it turns one way
-    w = int(WINDOW / step)
-    both = np.concatenate([dh, dh[:w]])
-    net = np.concatenate([[0.0], np.cumsum(both)])
-    gross = np.concatenate([[0.0], np.cumsum(np.abs(both))])
-    turns = net[w:w + n] - net[:n]
-    score = np.abs(turns) - 2.0 * (gross[w:w + n] - gross[:n] - np.abs(turns))
-    far = lambda a, b, m: min((a - b) % n, (b - a) % n) * step >= m
-    chosen = []
-    score[np.abs(turns) > math.radians(200) + 1e-6] = -np.inf
-    while True:
-        i = int(score.argmax())
-        run = (i + np.arange(w)) % n
-        turn = float(dh[run].sum())
-        mid = int(run[int(np.searchsorted(np.cumsum(np.abs(dh[run])), np.abs(dh[run]).sum() / 2))])
-        least = math.radians(80 if chosen else 50)
-        if len(chosen) == 2 or score[i] < least:
-            break
-        if abs(turn) <= math.radians(200) and all(far(mid, c[0], 500.0) for c in chosen):
-            chosen.append((mid, run, turn))
-            # no stretch that lies wholly within 500 m of this corner can be the other one
-            apart = np.abs((np.arange(n) + w / 2 - mid + n / 2) % n - n / 2)
-            score[(apart + w / 2 + 2) * step < 500.0] = -np.inf
-        score[i] = -np.inf
-    if not chosen:
-        return xz
-    new = dh.copy()
-    for mid, run, turn in chosen:
-        new[run] = 0.0
-        width = max(int(round(abs(turn) * HARD_RADIUS / step)), 8)
-        arc = (mid - width // 2 + np.arange(-2, width + 3)) % n
-        shape = np.zeros(width + 5)
-        shape[2:width + 2] = 1.0
-        shape = exact.smoothed(np.pad(shape, 2), 5)
-        new[arc] += turn * shape / shape.sum()
-    heading = h[0] + np.concatenate([[0.0], np.cumsum(new[:-1])])
-    out = np.concatenate([[[0.0, 0.0]], np.cumsum(np.stack([exact.cos(heading), exact.sin(heading)], 1) * step, axis=0)])
-    out = out[:n] - np.outer(np.arange(n) / n, out[n] - out[0])  # close the loop again
-    return out - out.mean(0) + xz.mean(0)
-
-
-def hard_corners(xz, step, closed=True):
-    """How many separate bends of the lap are tighter than HARD_UNDER."""
-    tight = radii(xz, step) < HARD_UNDER
-    if not closed:  # the ends of an open road have no bend to measure
-        tight[:8] = tight[-8:] = False
-    if not tight.any():
-        return 0
-    at = np.nonzero(tight)[0] * step
-    gaps = np.diff(np.concatenate([at, [at[0] + len(xz) * step]]))
-    return max(int((gaps > 100.0).sum()), 1)
 
 
 class Soup:

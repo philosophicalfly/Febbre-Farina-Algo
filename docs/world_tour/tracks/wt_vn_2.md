@@ -13,7 +13,6 @@ Game id `wt_vn_2`. Coordinates `20.9, 107.2`. Part of the [World Tour](../../WOR
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 2 lanes' worth (10.8 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 0, 0, 0, 0 m |
 | Sky | mist, clouds: broken, horizon: karst |
@@ -23,6 +22,7 @@ Game id `wt_vn_2`. Coordinates `20.9, 107.2`. Part of the [World Tour](../../WOR
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: boats. Built: open land with hills up to 4 m. Right. Required: towers. Built: the sea.
+- Corners: 400 m straight, a sweeper right.
 - Crossings: a bridge (concrete).
 - The country's own dressing: `coconut_palm`, `flats`, `office`, `china_shops`, `scooters`, `junks`, `street_lamps`, `bush`, `fruit_stand`.
 
@@ -54,6 +54,7 @@ Ferris wheel on a hill, 115 m.
 
 - Road. Required: wooden planks. Built: **wood**.
 - Left. Required: floating houses. Built: the sea. Right. Required: karst. Built: the sea.
+- Corners: 350 m straight, a square corner right, a kink right, a middling bend right.
 - Crossings: a bridge (wood), a bridge (wood).
 - The country's own dressing: `green_karst`, `banana`, `fern`, `boulders_moss`, `junks`, `longtails`.
 
@@ -85,6 +86,7 @@ Sheer jungle-topped rock from green water.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: sea. Built: the sea. Right. Required: cave mouths. Built: a rock wall.
+- Corners: a middling bend left, a hairpin right.
 - Crossings: a bridge (stone).
 - The country's own dressing: `jungle_tree`, `fern`, `fan_leaf_palm`, `boulders_moss`, `green_karst`, `junks`, `herons`.
 

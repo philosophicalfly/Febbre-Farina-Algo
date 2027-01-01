@@ -13,9 +13,8 @@ Game id `wt_cn_2`. Coordinates `29.3499, 110.4352`. Part of the [World Tour](../
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 2 lanes' worth (10.8 m), 3 lanes' worth (15 m), 3 lanes' worth (15 m) |
-| Height at the start, the two sector lines and the end | 0, 20, 60, 0 m |
+| Height at the start, the two sector lines and the end | 0, 20, 70, 0 m |
 | Sky | overcast, clouds: few, horizon: karst |
 | Season | summer |
 
@@ -23,6 +22,7 @@ Game id `wt_cn_2`. Coordinates `29.3499, 110.4352`. Part of the [World Tour](../
 
 - Road. Required: stone paving. Built: **stone_slab**.
 - Left. Required: stream. Built: a lake or river. Right. Required: pillars. Built: open land with hills up to 14 m.
+- Corners: a square corner right, esses right, a square corner left.
 - Crossings: a bridge (wood).
 - The country's own dressing: `jungle_tree`, `bamboo`, `fern`, `boulders_moss`, `stone_lanterns`, `pilgrims`.
 
@@ -54,6 +54,7 @@ Clear creek between tall rocks.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: sandstone pillars. Built: a rock wall. Right. Required: mist. Built: a drop.
+- Corners: an omega right, 410 m straight.
 - Crossings: a bridge (steel).
 - The country's own dressing: `jungle_tree`, `pine`, `fern`, `boulders_moss`, `green_karst`, `city_bus`, `pilgrims`.
 
@@ -85,6 +86,7 @@ Crooked pine gripping stone.
 
 - Road. Required: wood deck. Built: **wood**.
 - Left. Required: chasm. Built: a drop. Right. Required: clouds. Built: a drop.
+- Corners: a hairpin right, a square corner left, a square corner right.
 - Crossings: a bridge (steel).
 - The country's own dressing: `jungle_tree`, `pine`, `fern`, `bush`, `green_karst`, `boulders_moss`, `long_banners`.
 

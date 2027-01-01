@@ -727,7 +727,7 @@ Written by `game/tools/febbre/world/docs.py`. Two sets that never mix:
 | Road warning sign | [Fish River Canyon](tracks/wt_na_3.md) | 1.75 × 2.98 × 0.205 | 40 |
 | Japanese vending machines | [Mount Fuji](tracks/wt_jp_1.md) | 4.03 × 1.9 × 0.839 | 1756 |
 | Honcho street shops | [Mount Fuji](tracks/wt_jp_1.md) | 26.2 × 8.38 × 8.78 | 4688 |
-| Japanese utility pole | [Mount Fuji](tracks/wt_jp_1.md) | 30.2 × 9.23 × 0.513 | 1488 |
+| Japanese utility pole | [Mount Fuji](tracks/wt_jp_1.md) | 28.6 × 9.23 × 2.2 | 1488 |
 | Chureito Pagoda | [Mount Fuji](tracks/wt_jp_1.md) | 11.5 × 28.8 × 11.5 | 4084 |
 | Shinkansen | [Mount Fuji](tracks/wt_jp_1.md) | 83 × 10.5 × 5 | 1414 |
 | Mount Fuji | [Mount Fuji](tracks/wt_jp_1.md) | 599 × 193 × 622 | 416 |

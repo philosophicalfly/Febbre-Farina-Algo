@@ -13,9 +13,8 @@ Game id `wt_cn_1`. Coordinates `29.0499, 110.4789`. Part of the [World Tour](../
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 4 lanes' worth (19 m), 2 lanes' worth (10.8 m), 2 lanes' worth (10.8 m) |
-| Height at the start, the two sector lines and the end | 0, 30, 280, 330 m |
+| Height at the start, the two sector lines and the end | 0, 40, 270, 400 m |
 | Sky | mist, clouds: broken, horizon: karst |
 | Season | summer |
 
@@ -23,6 +22,7 @@ Game id `wt_cn_1`. Coordinates `29.0499, 110.4789`. Part of the [World Tour](../
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: towers. Built: open land with hills up to 8 m. Right. Required: cableway. Built: open land with hills up to 8 m.
+- Corners: 500 m straight, a square corner left, 800 m straight, a sweeper left, 900 m straight.
 - Crossings: none.
 - The country's own dressing: `town`, `china_shops`, `china_house`, `flats`, `ginkgo`, `bamboo`, `paper_lanterns`, `scooters`, `stone_lions`, `parked_car`.
 
@@ -54,6 +54,7 @@ Strings of round red lanterns.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: rock wall. Built: a rock wall. Right. Required: drop. Built: a drop.
+- Corners: 4 hairpins one above the other, an omega right, 3 hairpins one above the other.
 - Crossings: a bridge (stone), a tunnel, a tunnel.
 - The country's own dressing: `bamboo`, `jungle_tree`, `fern`, `boulders_moss`, `dry_wall`, `green_karst`.
 
@@ -85,6 +86,7 @@ Green or white small coach.
 
 - Road. Required: stone paving. Built: **stone_slab**.
 - Left. Required: stairway. Built: open land with hills up to 30 m. Right. Required: arch. Built: a drop.
+- Corners: a hairpin right, 570 m straight, a long carousel left, a hairpin right, 460 m straight, a middling bend right, a double corner left, 300 m straight.
 - Crossings: a bridge (stone).
 - The country's own dressing: `pine`, `bamboo`, `fern`, `boulders`, `stone_lions`, `pilgrims`, `green_karst`.
 

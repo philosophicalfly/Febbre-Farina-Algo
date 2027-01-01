@@ -13,7 +13,6 @@ Game id `wt_aq_3`. Coordinates `-77.4667, 162.5167`. Part of the [World Tour](..
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | speedway: wide, fast sweepers |
 | Width, sector by sector | 4 lanes' worth (19 m), 5 lanes' worth (24 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 20, 60, 0 m |
 | Sky | dawn, clouds: few, horizon: alps |
@@ -23,6 +22,7 @@ Game id `wt_aq_3`. Coordinates `-77.4667, 162.5167`. Part of the [World Tour](..
 
 - Road. Required: gravel and snow. Built: **gravel**.
 - Left. Required: station buildings. Built: open land with hills up to 6 m. Right. Required: vehicles. Built: the sea.
+- Corners: 350 m straight, a square corner left, 550 m straight, a middling bend right, 300 m straight, a double corner left, a sweeper right, 400 m straight.
 - Crossings: none.
 - The country's own dressing: `boulders_snow`, `boulders_black`, `drums`, `containers`, `crates`, `wire_poles`, `snow_drift`, `icebergs`.
 
@@ -54,6 +54,7 @@ Square wooden hut with veranda.
 
 - Road. Required: lake ice. Built: **ice**.
 - Left. Required: brown valley walls. Built: a rock wall. Right. Required: glacier. Built: open land with hills up to 4 m.
+- Corners: 1500 m straight, a long carousel left, 760 m straight.
 - Crossings: none.
 - The country's own dressing: `ice_blocks`, `ice_spikes`, `boulders_snow`, `snow_poles`, `snow_crag`, `camp`.
 
@@ -85,6 +86,7 @@ Yellow pyramid tents.
 
 - Road. Required: rock and frost. Built: **gravel**.
 - Left. Required: carved boulders. Built: open land with hills up to 10 m. Right. Required: volcano. Built: open land with hills up to 10 m.
+- Corners: a hairpin right, 700 m straight, a sweeper right, a huge bend that closes into a tight one left, 760 m straight.
 - Crossings: none.
 - The country's own dressing: `boulders_black`, `boulders_snow`, `snow_drift`, `snow_crag`, `snow_poles`.
 

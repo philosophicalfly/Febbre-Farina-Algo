@@ -22,7 +22,11 @@ track("1.1", [
         ("Sugarloaf granite dome", x("sugarloaf", h=120), F(300, "R", 0.7)),
     ], "|sea", 22,
         "jungle_tree*2 coconut_palm jungle_giant fern banana latin_red latin_yellow boulders_moss crag parrots yacht"),
-], "regular", "flowing", "sunset", "few", "islands", lanes=(4, 3, 3), hills=6, heights=(0, 14, 34, 0), tunnels=(0, 1, 0), gorges=((), (), ("concrete",)), marks="american")
+], "regular", (
+    "s380 sweeperR s100",
+    "squareR s190 chicaneR s170 squareL s250",
+    "hairpinR s110 mediumL s140 hairpinR s30",
+), "sunset", "few", "islands", lanes=(4, 3, 3), hills=6, heights=(0, 14, 34, 0), tunnels=(0, 1, 0), gorges=((), (), ("concrete",)), marks="american")
 
 track("1.2", [
     sec("asphalt", "grass", [
@@ -43,7 +47,11 @@ track("1.2", [
         ("Curitiba-style roadside chapel", x("church", w=5, d=8, h=4, towers=1, tower_h=7, top="spire"), M(0.75, 17, "R")),
     ], "|drop", 18,
         "grass_green bush boulders latin_white dry_wall wood_fence cows wind_turbine"),
-], "sprint", "technical", "night", "broken", "forest", lanes=(3, 2, 3), hills=8, heights=(0, 70, 250, 290), gorges=(("concrete",), ("concrete",), ("stone",)), marks="american", effect="fireflies", season="autumn")
+], "sprint", (
+    "s500 sweeperR s130 closingR s260 mediumL s280 kinkL s420",
+    "stack8R s390 squareR s160",
+    "hairpinL s800 omegaR s270 mediumR s220 hairpinL s500",
+), "night", "broken", "forest", lanes=(3, 2, 3), hills=8, heights=(0, 40, 270, 330), gorges=(("concrete",), ("concrete",), ("stone",)), marks="american", effect="fireflies", season="autumn")
 
 track("1.3", [
     sec("sand", "sand", [
@@ -64,7 +72,11 @@ track("1.3", [
         ("Beach goat", x("quadruped", colour="f0e8dc", h=0.65, neck=0.35, horns="6a5a4a", patch="8a5a3a", n=5), S(8, 11, 24, "R")),
     ], "sea|", 4,
         "coconut_palm*2 fan_palm dune_grass palm_shelter fishing_boats goats gulls parasols thatch_hut"),
-], "sprint", "speedway", "noon", "few", "dunes", lanes=(4, 5, 4), hills=3, gorges=(("wood",), (), ()))
+], "sprint", (
+    "s700 sweeperL s740 kinkL s730",
+    "s180 sweeperR s160 closingL s900 mediumR s450",
+    "hairpinL s1100 kinkR s130 sweeperR s810",
+), "noon", "few", "dunes", lanes=(4, 5, 4), hills=3, gorges=(("wood",), (), ()))
 
 # ---------------------------------------------------------------- Bolivia
 track("2.1", [
@@ -86,7 +98,11 @@ track("2.1", [
         ("Salt hexagons and mounds", x("mounds", n=14, r=0.9, h=0.9, spread=16), R(50, 11, "L")),
     ], "|", 0,
         "salt_mounds*2 saguaro boulders camp pickup"),
-], "long", "speedway", "dawn", "clear", "cones", lanes=(4, 5, 5), hills=1)
+], "long", (
+    "s1100 hairpinR s110",
+    "s600 kinkL s430 mediumR s60",
+    "s500 carouselR s110 squareL s30",
+), "dawn", "clear", "cones", lanes=(4, 5, 5), hills=1)
 
 track("2.2", [
     sec("asphalt", "rock", [
@@ -107,7 +123,11 @@ track("2.2", [
         ("Coroico village houses", x("hill_village"), F(110, "L", 0.5)),
     ], "|drop", 20,
         "jungle_tree banana*2 fan_leaf_palm fern latin_yellow latin_green thatch_hut goats field_hands", water=("5a7a50", "8a9a6a")),
-], "sprint", "technical", "mist", "overcast", "alps", lanes=(3, 2, 2), hills=6, heights=(300, 200, 80, 0), tunnels=(1, 0, 0), gorges=(("concrete",), ("wood",), ("wood",)))
+], "sprint", (
+    "s350 closingL s100 mediumR s590 hairpinL s370 doubleR s340",
+    "squareL s330 mediumL s130 chicaneR s140 doubleR s330 hairpinL s240 squareR s210 mediumL s370",
+    "stack4R s160 omegaR s170 mediumR s50 closingL s280",
+), "mist", "overcast", "alps", lanes=(3, 2, 2), hills=6, heights=(330, 230, 90, 0), tunnels=(1, 0, 0), gorges=(("concrete",), ("wood",), ("wood",)))
 
 track("2.3", [
     sec("gravel", "tan", [
@@ -128,7 +148,11 @@ track("2.3", [
         ("Thermal pool", x("pool", w=12, d=9, water="70c0b0", rim="8a7a6a"), M(0.75, 14, "R")),
     ], "|", 10,
         "boulders_sand*2 grass_gold steam_vent adobe pickup hoodoo"),
-], "regular", "flowing", "golden", "few", "cones", lanes=(3, 4, 3), hills=9, heights=(0, 20, 10, 0))
+], "regular", (
+    "s350 sweeperR s130",
+    "carouselR s120 squareL s120 kinkL s30",
+    "closingR s50 mediumR s80",
+), "golden", "few", "cones", lanes=(3, 4, 3), hills=9, heights=(0, 20, 10, 0))
 
 # ---------------------------------------------------------------- Argentina
 track("3.1", [
@@ -150,7 +174,11 @@ track("3.1", [
         ("Humahuaca bell tower", x("tower", h=15, r=2.2, wall="f0e8d8", top="clock", roof="b08040", sides=4), M(0.7, 14, "R")),
     ], "|", 12,
         "town adobe adobe_pale saguaro poplar clay_pots strollers striped_ridge earth_wall"),
-], "regular", "technical", "morning", "few", "mesa", lanes=(2, 3, 2), hills=7, heights=(0, 24, 46, 0))
+], "regular", (
+    "s200 squareR s140 squareR s150 chicaneR s120",
+    "s350 sweeperR s130",
+    "squareR s70 doubleR s140 squareL s100",
+), "morning", "few", "mesa", lanes=(2, 3, 2), hills=7, heights=(0, 24, 46, 0))
 
 track("3.2", [
     sec("asphalt", "steppe", [
@@ -171,7 +199,11 @@ track("3.2", [
         ("Floating icebergs", x("icebergs", n=5, clear=True, ash=None), S(20, 24, 70, "R")),
     ], "|lake", 12,
         "beech*2 maple_red fern bush boulders strollers white_fence", water=("5a8a98", "b0d8e0")),
-], "sprint", "flowing", "overcast", "broken", "alps", lanes=(3, 3, 2), hills=8, heights=(0, 40, 90, 50), gorges=(("steel",), ("wood",), ("stone",)), season="autumn")
+], "sprint", (
+    "s900 kinkR s700 sweeperR s570",
+    "essesR s340 closingL s190 mediumR s500 openingR s300",
+    "carouselL s190 hairpinR s150 sweeperR s250 closingL s690",
+), "overcast", "broken", "alps", lanes=(3, 3, 2), hills=8, heights=(0, 40, 90, 50), gorges=(("steel",), ("wood",), ("stone",)), season="autumn")
 
 track("3.3", [
     sec("cobbles", "grass", [
@@ -194,7 +226,11 @@ track("3.3", [
         ("Cerro Tronador peak", x("mountain", r=190, h=130, kind="ridge", bands=("5a5650", "787470", "e8eef4"), cap="ffffff"), F(360, "R", 0.5)),
     ], "cliff|", 26,
         "snow_pine*2 maple_red bush_snow boulders_snow chalet_snow snow_wall log_pile snow_crag", strata=("5a5a60", "e8eef4", "68686e"), snow="eef4fa"),
-], "regular", "flowing", "morning", "broken", "alps", lanes=(3, 3, 2), hills=9, heights=(0, 30, 60, 0), tunnels=(0, 1, 0), season="winter")
+], "regular", (
+    "s250 squareL s70 squareR s80 kinkR s210",
+    "omegaR s170 mediumL s90",
+    "hairpinR s50 mediumL s160 hairpinR s70",
+), "morning", "broken", "alps", lanes=(3, 3, 2), hills=9, heights=(0, 30, 60, 0), tunnels=(0, 1, 0), season="winter")
 
 # ---------------------------------------------------------------- United States
 track("4.1", [
@@ -216,7 +252,11 @@ track("4.1", [
         ("Miami skyline", x("skyline"), F(150, "R", 0.6, own=False)),
     ], "|", 1,
         "town glass_tower stone_tower neon_tower neon_tower_teal office royal_palm hoarding_retro neon_posts parked_car strollers bulb_arch"),
-], "regular", "speedway", "neon", "few", "skyline", lanes=(4, 5, 4), hills=1, gorges=((), ("concrete",), ()), marks="neon")
+], "regular", (
+    "s450 squareR s60 squareR s210",
+    "s650 kinkL s140",
+    "squareR s100 squareR s80 chicaneR s230",
+), "neon", "few", "skyline", lanes=(4, 5, 4), hills=1, gorges=((), ("concrete",), ()), marks="neon")
 
 track("4.2", [
     sec("asphalt", "redsand", [
@@ -237,7 +277,11 @@ track("4.2", [
         ("Tumbleweed", "tumbleweed", S(50, 9, 26)),
     ], "|", 2,
         "sagebrush*2 bush_dry tumbleweed butte mesas wire_poles hoarding_retro shack crows"),
-], "long", "speedway", "golden", "few", "mesa", lanes=(3, 4, 4), hills=4, marks="american")
+], "long", (
+    "s800 sweeperR s130",
+    "closingR s140 mediumR s100 carouselL s80",
+    "s600 kinkR s160 hairpinR s150",
+), "golden", "few", "mesa", lanes=(3, 4, 4), hills=4, marks="american")
 
 track("4.3", [
     sec("asphalt", "pine", [
@@ -260,7 +304,11 @@ track("4.3", [
         ("Monterey cypress", x("tree", shape="flat", h=10, r=5, leaf="2c5034", trunk="5a4a3a"), S(24, 12, 40, "R")),
     ], "hill|sea", 14,
         "cypress pine grass_gold*2 pampas cows wood_fence boulders sea_rocks farmhouse"),
-], "sprint", "flowing", "mist", "broken", "sea", lanes=(3, 3, 3), hills=9, heights=(40, 70, 20, 50), gorges=(("concrete",), ("concrete",), ("concrete",)), marks="american")
+], "sprint", (
+    "s250 mediumR s180 omegaL s160 essesL s320 closingR s320",
+    "sweeperL s600 closingL s270 sweeperR s180 mediumR s220",
+    "sweeperR s280 carouselL s170 closingR s280 sweeperL s260",
+), "mist", "broken", "sea", lanes=(3, 3, 3), hills=13, heights=(40, 70, 20, 50), gorges=(("concrete",), ("concrete",), ("concrete",)), marks="american")
 
 # ---------------------------------------------------------------- Mexico
 track("5.1", [
@@ -282,7 +330,11 @@ track("5.1", [
         ("Mariachi band", x("mariachi"), M(0.45, 10, "R", own=False)),
     ], "|drop", 22,
         "prickly_pear saguaro bush_dry latin_yellow latin_blue latin_red dry_wall bougainvillea clay_pots"),
-], "short", "technical", "dusk", "few", "hills", lanes=(2, 3, 2), hills=7, heights=(0, 18, 40, 0), tunnels=(1, 1, 0), marks="mexican")
+], "short", (
+    "s260 squareR s30 mediumR s150",
+    "squareL s80 hairpinR s200 squareL s80",
+    "doubleR s50 squareR s130",
+), "dusk", "few", "hills", lanes=(2, 3, 2), hills=7, heights=(0, 18, 40, 0), tunnels=(1, 1, 0), marks="mexican")
 
 track("5.2", [
     sec("cobbles", "paved", [
@@ -304,7 +356,11 @@ track("5.2", [
         ("Mexican burro", x("quadruped", colour="8a847c", h=1.0, neck=0.45, ears=0.14, belly="d8d0c4", packs="a05030", n=2), S(6, 10, 22, "L")),
     ], "cliff|drop", 22,
         "prickly_pear*2 saguaro agave bush_dry boulders_sand goats dry_wall", strata=("b8946a", "a8845c", "c8a87c")),
-], "regular", "flowing", "golden", "few", "hills", lanes=(3, 3, 2), hills=9, heights=(0, 20, 60, 0))
+], "regular", (
+    "s200 squareR s40 chicaneR s170 squareL s190",
+    "stack3R s220",
+    "sweeperR s120 mediumR s30",
+), "golden", "few", "hills", lanes=(3, 3, 2), hills=9, heights=(0, 20, 80, 0))
 
 track("5.3", [
     sec("dirt", "pine", [
@@ -325,7 +381,11 @@ track("5.3", [
         ("Urique mission church", x("church", w=7, d=11, h=6, towers=1, tower_h=12, top="dome", wall="b06a48", roof="8a4a30"), M(0.75, 17, "R")),
     ], "cliff|lake", 24,
         "fan_palm prickly_pear*2 saguaro bush_dry adobe boulders_red goats citrus dry_wall", strata=("7a6a48", "a88a58", "5a6a38"), water=("2a6a60", "60a090"), cliff=(18, 44)),
-], "sprint", "technical", "noon", "few", "mesa", lanes=(3, 3, 2), hills=8, heights=(330, 300, 160, 0), tunnels=(0, 1, 0), gorges=((), ("wood",), ("stone",)))
+], "sprint", (
+    "s600 sweeperR s220 kinkR s500 essesR s160 squareR s200",
+    "closingL s420 mediumR s190 closingL s200 hairpinR s730",
+    "stack6R s140 squareR s390 mediumL s420",
+), "noon", "few", "mesa", lanes=(3, 3, 2), hills=8, heights=(330, 300, 200, 0), tunnels=(0, 1, 0), gorges=((), ("wood",), ("stone",)))
 
 # ---------------------------------------------------------------- Italy
 track("6.1", [
@@ -347,7 +407,11 @@ track("6.1", [
         ("Ceramic shop stall", x("ceramics"), R(55, 11, "R", own=False)),
     ], "|sea", 4,
         "medit_cream medit_ochre medit_rose town stone_pine citrus deck_parasols strollers fruit_stand fishing_boats iron_lamps doves"),
-], "regular", "technical", "noon", "few", "sea", lanes=(2, 2, 3), hills=8, heights=(0, 50, 10, 0), tunnels=(0, 1, 0), gorges=((), ("stone",), ()), marks="european")
+], "regular", (
+    "s150 hairpinR s40 squareL s100 mediumR s230",
+    "closingR s150 doubleL s100",
+    "squareR s190 hairpinR s50 chicaneR s120",
+), "noon", "few", "sea", lanes=(2, 2, 3), hills=8, heights=(0, 60, 20, 0), tunnels=(0, 1, 0), gorges=((), ("stone",), ()), marks="european")
 
 track("6.2", [
     sec("asphalt", "pine", [
@@ -370,7 +434,11 @@ track("6.2", [
         ("Brown Swiss cow", "dairy_cows", S(8, 12, 35)),
     ], "|", 18,
         "snow_pine bush_snow*2 boulders_snow*2 snow_poles snow_wall chalet_snow snow_crag snow_peaks", snow="eef4fa"),
-], "sprint", "technical", "afternoon", "few", "alps", lanes=(3, 2, 3), hills=6, heights=(0, 150, 300, 250), gorges=(("stone",), ("stone",), ()), marks="european")
+], "sprint", (
+    "s400 closingL s520 sweeperR s140 stack2R s370",
+    "stack9R s360",
+    "stack2L s490 mediumL s500 hairpinL s200 closingR s380",
+), "afternoon", "few", "alps", lanes=(3, 2, 3), hills=6, heights=(0, 90, 310, 420), gorges=(("stone",), ("stone",), ()), marks="european")
 
 track("6.3", [
     sec("gravel", "dry", [
@@ -393,7 +461,11 @@ track("6.3", [
         ("Iron street lantern", x("wall_lantern"), R(16, 9.2, "B")),
     ], "|drop", 8,
         "town medit_cream medit_ochre olive cypress bougainvillea fruit_stand strollers iron_lamps deck_parasols"),
-], "short", "technical", "golden", "few", "low", lanes=(2, 2, 2), hills=7, heights=(0, 40, 70, 0), tunnels=(0, 1, 0), marks="european")
+], "short", (
+    "s200 mediumR s210 squareR s30",
+    "squareR s80 chicaneR s100 hairpinL s150",
+    "squareR s140 doubleR s50",
+), "golden", "few", "low", lanes=(2, 2, 2), hills=7, heights=(0, 40, 75, 0), tunnels=(0, 1, 0), marks="european")
 
 # ---------------------------------------------------------------- Norway
 track("7.1", [
@@ -415,7 +487,11 @@ track("7.1", [
         ("Aurora borealis", x("aurora", w=280, h=70, y=90, colour="48f0a8"), F(280, "L", 0.5, every=2)),
     ], "hill|sea", 10,
         "snow_pine frost_tree bush_snow*2 boulders_snow nordic_red nordic_ochre snow_drift snow_poles", snow="e8f0f8"),
-], "regular", "flowing", "aurora", "none", "fjord", lanes=(3, 3, 3), hills=5, heights=(0, 16, 24, 0), tunnels=(0, 0, 1), gorges=((), ("concrete",), ()), season="winter")
+], "regular", (
+    "s250 sweeperR s30 squareR s110",
+    "kinkR s380 mediumL s260",
+    "hairpinR s320 mediumR s100",
+), "aurora", "none", "fjord", lanes=(3, 3, 3), hills=5, heights=(0, 16, 24, 0), tunnels=(0, 0, 1), gorges=((), ("concrete",), ()), season="winter")
 
 track("7.2", [
     sec("asphalt", "moss", [
@@ -436,7 +512,11 @@ track("7.2", [
         ("Herring gull", "gulls", S(10, 10, 40)),
     ], "sea|sea", 4,
         "heather*2 grass_green boulders_moss*2 sea_rocks gulls nordic_ochre lighthouse_stone"),
-], "sprint", "flowing", "storm", "storm", "fjord", lanes=(3, 3, 3), hills=5, heights=(0, 8, 2, 0), gorges=(("concrete",), ("concrete", "concrete"), ("concrete",)), effect="rain")
+], "sprint", (
+    "s500 sweeperR s560 doubleR s140 sweeperL s450",
+    "s300 mediumR s350 sweeperR s180 kinkL s300 squareL s810",
+    "kinkR s200 sweeperR s520 essesR s450 squareL s510",
+), "storm", "storm", "fjord", lanes=(3, 3, 3), hills=8, heights=(0, 8, 2, 0), gorges=(("concrete",), ("concrete", "concrete"), ("concrete",)), effect="rain")
 
 track("7.3", [
     sec("asphalt", "lush", [
@@ -457,7 +537,11 @@ track("7.3", [
         ("Stone cairns", x("cairns"), R(24, 10, "B")),
     ], "|drop", 20,
         "heather grass_green*2 boulders*2 cairns snow_drift snow_crag", snow="eef4fa"),
-], "regular", "technical", "overcast", "overcast", "fjord", lanes=(3, 2, 3), hills=7, heights=(0, 50, 120, 0), gorges=((), ("stone",), ()), effect="rain")
+], "sprint", (
+    "s900 sweeperR s700 kinkR s570",
+    "stack8R s640",
+    "stack3R s390 sweeperL s660 mediumL s400",
+), "overcast", "overcast", "fjord", lanes=(3, 2, 3), hills=7, heights=(0, 30, 230, 290), gorges=((), ("stone",), ()), effect="rain")
 
 # ---------------------------------------------------------------- Iceland
 track("8.1", [
@@ -479,7 +563,11 @@ track("8.1", [
         ("Sneaker waves", x("shore"), R(30, 17, "R")),
     ], "cliff|sea", 3,
         "dune_grass*2 basalt*2 boulders_black sea_rocks gulls", strata=("2e2c30", "3a383c", "242226"), water=("1c3448", "8aa8b8")),
-], "sprint", "flowing", "overcast", "broken", "cones", lanes=(3, 3, 4), hills=8, heights=(0, 40, 0, 0), gorges=(("steel",), (), ()))
+], "sprint", (
+    "s1000 sweeperR s800 kinkR s370",
+    "closingR s300 squareL s410 mediumR s490 squareL s90 sweeperL s240",
+    "s1300 sweeperR s470 kinkL s400",
+), "overcast", "broken", "cones", lanes=(3, 3, 4), hills=8, heights=(0, 40, 0, 0), gorges=(("steel",), (), ()))
 
 track("8.2", [
     sec("gravel", "dark", [
@@ -500,7 +588,11 @@ track("8.2", [
         ("Glacier tongue", x("glacier_wall", ash="3a3c40"), F(230, "L", 0.5, every=3)),
     ], "|sea", 8,
         "ice_blocks*2 boulders_black dune_grass icebergs sea_rocks gulls"),
-], "regular", "speedway", "afternoon", "broken", "alps", lanes=(4, 3, 4), hills=4, gorges=((), ("steel",), ()))
+], "regular", (
+    "s500 squareR s40 kinkR s30 squareR s50",
+    "s450 sweeperL s30",
+    "hairpinR s80 sweeperR s80",
+), "afternoon", "broken", "alps", lanes=(4, 3, 4), hills=4, gorges=((), ("steel",), ()))
 
 track("8.3", [
     sec("lava_gravel", "black", [
@@ -521,7 +613,11 @@ track("8.3", [
         ("Hot spring steam", x("steam", h=9, r=0.9, vent="d8c048", n=4, spread=7), S(9, 12, 40)),
     ], "|", 26,
         "heather*2 grass_green steam_vent*2 striped_ridge camp obsidian cairns"),
-], "regular", "technical", "overcast", "few", "cones", lanes=(3, 3, 3), hills=11, heights=(0, 30, 70, 0))
+], "regular", (
+    "s200 mediumL s50 hairpinR s130 kinkR s130",
+    "chicaneR s200 essesR s170",
+    "hairpinR s160 squareL s90 mediumR s80",
+), "overcast", "few", "cones", lanes=(3, 3, 3), hills=11, heights=(0, 30, 70, 0))
 
 # ---------------------------------------------------------------- Montenegro
 track("9.1", [
@@ -543,7 +639,11 @@ track("9.1", [
         ("Bay cruise ship", x("boat", l=90, kind="cruise", hull="f4f4f8"), F(190, "R", 0.75)),
     ], "|sea", 10,
         "cypress stone_pine olive medit_cream medit_ochre bougainvillea fishing_boats yacht dry_wall"),
-], "sprint", "technical", "afternoon", "few", "fjord", lanes=(2, 2, 3), hills=6, heights=(0, 30, 250, 60), gorges=((), ("stone",), ("stone",)), marks="european")
+], "sprint", (
+    "s250 squareL s210 squareL s240 chicaneR s300 hairpinR s200 doubleL s210 sweeperR s220",
+    "stack9R s360",
+    "stack3L s450 closingR s540 mediumL s440",
+), "afternoon", "few", "fjord", lanes=(2, 2, 3), hills=6, heights=(0, 30, 250, 60), gorges=((), ("stone",), ("stone",)), marks="european")
 
 track("9.2", [
     sec("cobbles", "paved", [
@@ -564,7 +664,11 @@ track("9.2", [
         ("Seaside stone tower", x("tower", h=8, r=5, wall="b8a888", top="battlement", sides=8), M(0.8, 18, "R")),
     ], "sea|sea", 8,
         "stone_pine cypress dune_grass medit_cream parasols*2 bathers yacht white_sails"),
-], "regular", "flowing", "morning", "few", "islands", lanes=(3, 3, 4), hills=8, heights=(0, 30, 8, 0), tunnels=(0, 1, 0), marks="european")
+], "regular", (
+    "s200 squareL s320 doubleR s80",
+    "sweeperR s180 mediumR s150",
+    "s400 hairpinR s170",
+), "morning", "few", "islands", lanes=(3, 3, 4), hills=8, heights=(0, 30, 8, 0), tunnels=(0, 1, 0), marks="european")
 
 track("9.3", [
     sec("dirt", "pine", [
@@ -585,7 +689,11 @@ track("9.3", [
         ("Grazing sheep flock", [("quadruped", dict(colour="ece8dc", h=0.7, neck=0.3, body=1.3, head="3a342c", n=14, spread=8)), ("people", dict(n=1, spread=0.1, shirts=("5a4030",), hat="3a2c20", at=(9, 0, 0)))], M(0.6, 20, "R", own=False)),
     ], "|", 20,
         "grass_green*2 daisies boulders*2 log_cabin cows snow_crag cairns"),
-], "regular", "technical", "noon", "broken", "alps", lanes=(3, 3, 3), hills=9, heights=(0, 24, 60, 0), gorges=((), ("concrete", "concrete"), ()), marks="european")
+], "regular", (
+    "s200 mediumR s200 squareR s260",
+    "s400 closingR s60",
+    "hairpinR s20 squareL s30 essesL s30",
+), "noon", "broken", "alps", lanes=(3, 3, 3), hills=9, heights=(0, 24, 60, 0), gorges=((), ("concrete", "concrete"), ()), marks="european")
 
 # ---------------------------------------------------------------- Egypt
 track("10.1", [
@@ -607,7 +715,11 @@ track("10.1", [
         ("Obelisk", x("obelisk", h=22, stone="c88a78"), M(0.25, 12, "R")),
     ], "|", 2,
         "date_palm*2 bush_dry arab_house strollers parked_car street_lamps old_columns"),
-], "regular", "speedway", "sunset", "clear", "dunes", lanes=(4, 4, 4), hills=3)
+], "regular", (
+    "s550 squareR s260",
+    "carouselR s70 squareL s70 kinkL s120",
+    "s350 squareR s20 squareR s30 kinkR s30",
+), "sunset", "clear", "dunes", lanes=(4, 4, 4), hills=3)
 
 track("10.2", [
     sec("sand", "sand", [
@@ -628,7 +740,11 @@ track("10.2", [
         ("Ram-headed sphinx row", x("ram_sphinxes"), R(26, 10.5, "B", own=True)),
     ], "|cliff", 6,
         "date_palm*2 bush_dry boulders_sand robed_walkers street_lamps", strata=("c89a68", "b88858", "d8b080"), cliff=(12, 24)),
-], "short", "flowing", "golden", "clear", "low", lanes=(3, 3, 4), hills=5, heights=(0, 12, 6, 0))
+], "short", (
+    "s230 squareR s20 mediumR s40 kinkL s40",
+    "sweeperR s30 kinkR s120",
+    "hairpinR s100 mediumL s100",
+), "golden", "clear", "low", lanes=(3, 3, 4), hills=5, heights=(0, 12, 6, 0))
 
 track("10.3", [
     sec("dirt", "sand", [
@@ -650,4 +766,8 @@ track("10.3", [
         ("Fennec fox", x("quadruped", colour="e8d4a8", h=0.35, neck=0.35, ears=0.3, body=1.1, n=2), S(4, 9, 16, "R")),
     ], "|", 4,
         "boulders_sand*2 slate_stacks dune camp foxes nomad_tents"),
-], "regular", "flowing", "starry", "none", "dunes", lanes=(3, 3, 4), hills=6, heights=(0, 20, 8, 0))
+], "regular", (
+    "s350 kinkR s20 mediumR s50 squareR s130",
+    "s70 essesL s50 kinkL s150 squareR s20",
+    "omegaR s220",
+), "starry", "none", "dunes", lanes=(3, 3, 4), hills=6, heights=(0, 20, 8, 0))

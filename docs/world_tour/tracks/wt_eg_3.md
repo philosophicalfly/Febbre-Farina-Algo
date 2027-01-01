@@ -13,7 +13,6 @@ Game id `wt_eg_3`. Coordinates `27.2773, 28.2004`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 20, 8, 0 m |
 | Sky | starry, clouds: none, horizon: dunes |
@@ -23,6 +22,7 @@ Game id `wt_eg_3`. Coordinates `27.2773, 28.2004`. Part of the [World Tour](../.
 
 - Road. Required: dirt. Built: **dirt**.
 - Left. Required: palm gardens. Built: open land with hills up to 5 m. Right. Required: mud walls. Built: open land with hills up to 5 m.
+- Corners: 350 m straight, a kink right, a middling bend right, a square corner right.
 - Crossings: none.
 - The country's own dressing: `date_palm`, `reeds`, `adobe`, `earth_wall`, `camels`, `goats`, `clay_pots`.
 
@@ -54,6 +54,7 @@ Low striped cloth windbreaks and carpets.
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: black-capped hills. Built: open land with hills up to 8 m. Right. Required: yellow sand. Built: open land with hills up to 8 m.
+- Corners: esses left, a kink left, a square corner right.
 - Crossings: none.
 - The country's own dressing: `boulders_black`, `bush_dry`, `ash_cone`, `camp`, `pickup`, `obsidian`.
 
@@ -85,6 +86,7 @@ Loaded white 4x4 with roof rack.
 
 - Road. Required: white sand. Built: **sand**.
 - Left. Required: mushroom rocks. Built: open land with hills up to 4 m. Right. Required: open plain. Built: open land with hills up to 4 m.
+- Corners: an omega right.
 - Crossings: none.
 - The country's own dressing: `boulders_sand`, `slate_stacks`, `dune`, `camp`, `foxes`, `nomad_tents`.
 

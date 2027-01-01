@@ -8,9 +8,6 @@ import sys
 
 import numpy as np
 
-# in the order of the enum in native/search.c
-MOTIFS = ("hairpin", "square", "medium", "sweeper", "kink", "chicane", "esses", "double", "tightening", "opening", "bay")
-
 
 def library():
     system, suffix = {"darwin": ("macos", "dylib"), "win32": ("windows", "dll")}.get(sys.platform, ("linux", "so"))
@@ -25,8 +22,6 @@ def library():
     pointer, whole, real = ctypes.c_void_p, ctypes.c_int64, ctypes.c_double
     small, single = ctypes.c_int32, ctypes.c_float
     for name, result, takes in (
-            ("febbre_search_room", ctypes.c_size_t, []),
-            ("febbre_search", small, [pointer] * 5),
             ("febbre_shade", None, [pointer, whole] + [pointer] * 6),
             ("febbre_pack", None, [pointer, whole] + [pointer] * 3),
             ("febbre_in_view", None, [pointer, whole, pointer, small, pointer, real] + [single] * 5 + [pointer] * 2),
@@ -64,42 +59,6 @@ def pack(data):
     size = LIB.libdeflate_gzip_compress(packer, data.ctypes, len(data), out.ctypes, len(out))
     LIB.libdeflate_free_compressor(packer)
     return out[:size].tobytes()
-
-
-class Mark(ctypes.Structure):
-    """How many numbers the dice have drawn, and the unused half of the last one."""
-    _fields_ = [("count", ctypes.c_uint64), ("has_half", ctypes.c_int32), ("half", ctypes.c_uint32)]
-
-
-class Plan(ctypes.Structure):
-    _fields_ = [(name, ctypes.c_double) for name in ("shrink", "min_r", "apart", "near_x", "hard_radius", "hard_under", "window", "closes", "race")] + [
-        (name, ctypes.c_int32) for name in ("eight", "musts", "rests")] + [("must", ctypes.c_int32 * 8), ("rest", ctypes.c_int32 * 8)]
-
-
-def search(rng, eight, race, must, rest, **rules):
-    """Which try of algo_tracks.search wins: the dice before it and after the last try, as states of `rng`; None if that
-    is for Python to find out (no library, no lap found, or a decision too close to call)."""
-    if LIB is None:
-        return None
-    plan = Plan(eight=eight, race=race, musts=len(must), rests=len(rest), **rules)
-    for k, name in enumerate(must):
-        plan.must[k] = MOTIFS.index(name)
-    for k, name in enumerate(rest):
-        plan.rest[k] = MOTIFS.index(name)
-    before = rng.bit_generator.state
-    words = [word for key in ("state", "inc") for word in divmod(before["state"][key], 1 << 64)]
-    won, end = Mark(0, before["has_uint32"], before["uinteger"]), Mark()
-    room = ctypes.create_string_buffer(LIB.febbre_search_room())
-    if LIB.febbre_search(ctypes.byref(plan), (ctypes.c_uint64 * 4)(*words), ctypes.byref(won), ctypes.byref(end), room) != 1:
-        return None
-    return [advanced(before, mark) for mark in (won, end)]
-
-
-def advanced(state, mark):
-    bits = np.random.PCG64()
-    bits.state = state
-    bits.advance(mark.count)
-    return dict(bits.state, has_uint32=mark.has_half, uinteger=mark.half)
 
 
 class Clearance(ctypes.Structure):

@@ -13,7 +13,6 @@ Game id `wt_jo_1`. Coordinates `30.3285, 35.4444`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 3 lanes' worth (15 m), 2 lanes' worth (10.8 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 40, 0, 14, 40 m |
 | Sky | afternoon, clouds: clear, horizon: mesa |
@@ -23,6 +22,7 @@ Game id `wt_jo_1`. Coordinates `30.3285, 35.4444`. Part of the [World Tour](../.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: stone houses. Built: open land with hills up to 26 m. Right. Required: desert hills. Built: open land with hills up to 26 m.
+- Corners: 350 m straight, a hairpin right, a middling bend right.
 - Crossings: none.
 - The country's own dressing: `town`, `arab_house`, `adobe_pale`, `adobe`, `date_palm`, `bush_dry`, `market`, `robed_walkers`, `parked_car`, `dry_wall`.
 
@@ -54,6 +54,7 @@ Small two-wheeled carriage.
 
 - Road. Required: sand and stone. Built: **sand**.
 - Left. Required: narrow red walls. Built: a rock wall. Right. Required: niches. Built: a rock wall.
+- Corners: a chicane left, a double corner right, a chicane right.
 - Crossings: none.
 - The country's own dressing: `boulders_red`, `bush_dry`, `strollers`.
 
@@ -85,6 +86,7 @@ Four carved obelisks over a facade.
 
 - Road. Required: dirt. Built: **dirt**.
 - Left. Required: tombs. Built: open land with hills up to 16 m. Right. Required: colonnade. Built: open land with hills up to 16 m.
+- Corners: a tight bend that opens into a huge one right, a square corner left.
 - Crossings: none.
 - The country's own dressing: `boulders_red`, `bush_dry`, `olive`, `old_columns`, `pilgrims`, `camels`, `striped_ridge`.
 

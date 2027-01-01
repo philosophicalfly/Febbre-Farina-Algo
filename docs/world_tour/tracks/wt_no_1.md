@@ -13,7 +13,6 @@ Game id `wt_no_1`. Coordinates `67.9324, 13.0887`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 0, 16, 24, 0 m |
 | Sky | aurora, clouds: none, horizon: fjord |
@@ -23,6 +22,7 @@ Game id `wt_no_1`. Coordinates `67.9324, 13.0887`. Part of the [World Tour](../.
 
 - Road. Required: wet asphalt. Built: **wet_asphalt**.
 - Left. Required: drying racks. Built: open land with hills up to 3 m. Right. Required: boats. Built: the sea.
+- Corners: a sweeper right, a square corner right.
 - Crossings: none.
 - The country's own dressing: `nordic_red`, `nordic_white`, `birch`, `grass_green`, `boulders`, `rowing_boats`, `fishing_boats`, `sea_rocks`, `drums`, `street_lamps`.
 
@@ -54,6 +54,7 @@ Small boat with wheelhouse, 12 m.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: sea channels. Built: the sea. Right. Required: granite peaks. Built: a rock wall.
+- Corners: a kink right, 380 m straight, a middling bend left.
 - Crossings: a bridge (concrete).
 - The country's own dressing: `birch`, `grass_green`, `heather`, `boulders`, `nordic_red`, `crag`, `gulls`, `sea_rocks`.
 
@@ -85,6 +86,7 @@ Brown bird, white tail, 2.4 m span.
 
 - Road. Required: asphalt with snow. Built: **snow**.
 - Left. Required: wooden church. Built: open land with hills up to 10 m. Right. Required: northern lights. Built: the sea.
+- Corners: a hairpin right, 320 m straight, a middling bend right.
 - Crossings: a tunnel.
 - The country's own dressing: `snow_pine`, `frost_tree`, `bush_snow`, `boulders_snow`, `nordic_red`, `nordic_ochre`, `snow_drift`, `snow_poles`.
 

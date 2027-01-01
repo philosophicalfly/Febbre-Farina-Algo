@@ -13,9 +13,8 @@ Game id `wt_mx_2`. Coordinates `16.866, -96.276`. Part of the [World Tour](../..
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 2 lanes' worth (10.8 m) |
-| Height at the start, the two sector lines and the end | 0, 20, 60, 0 m |
+| Height at the start, the two sector lines and the end | 0, 20, 80, 0 m |
 | Sky | golden, clouds: few, horizon: hills |
 | Season | summer |
 
@@ -23,6 +22,7 @@ Game id `wt_mx_2`. Coordinates `16.866, -96.276`. Part of the [World Tour](../..
 
 - Road. Required: cobbles. Built: **cobbles**.
 - Left. Required: colonial facades. Built: open land with hills up to 8 m. Right. Required: market. Built: open land with hills up to 8 m.
+- Corners: a square corner right, a chicane right, a square corner left.
 - Crossings: none.
 - The country's own dressing: `town`, `latin_red`, `latin_blue`, `latin_yellow`, `latin_green`, `citrus`, `agave`, `bougainvillea`, `market`, `strollers`, `paper_flags`, `iron_lamps`.
 
@@ -54,6 +54,7 @@ One-storey houses in strong colours.
 
 - Road. Required: red dirt. Built: **red_dirt**.
 - Left. Required: agave rows. Built: open land with hills up to 16 m. Right. Required: mountains. Built: open land with hills up to 16 m.
+- Corners: 3 hairpins one above the other.
 - Crossings: none.
 - The country's own dressing: `agave_rows`, `agave`, `prickly_pear`, `bush_dry`, `adobe`, `field_hands`, `dry_wall`, `boulders_red`, `wine_barrels`.
 
@@ -85,6 +86,7 @@ Straight green columns, 4 m.
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: pools on cliff edge. Built: a rock wall. Right. Required: stone cascade. Built: a drop.
+- Corners: a sweeper right, a middling bend right.
 - Crossings: none.
 - The country's own dressing: `prickly_pear`, `saguaro`, `agave`, `bush_dry`, `boulders_sand`, `goats`, `dry_wall`.
 

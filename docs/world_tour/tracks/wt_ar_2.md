@@ -13,7 +13,6 @@ Game id `wt_ar_2`. Coordinates `-50.5, -73.1333`. Part of the [World Tour](../..
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 2 lanes' worth (10.8 m) |
 | Height at the start, the two sector lines and the end | 0, 40, 90, 50 m |
 | Sky | overcast, clouds: broken, horizon: alps |
@@ -23,6 +22,7 @@ Game id `wt_ar_2`. Coordinates `-50.5, -73.1333`. Part of the [World Tour](../..
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: golden grass. Built: open land with hills up to 8 m. Right. Required: turquoise lake. Built: a lake or river.
+- Corners: 900 m straight, a kink right, 700 m straight, a sweeper right, 570 m straight.
 - Crossings: a bridge (steel).
 - The country's own dressing: `grass_gold`, `poplar`, `bush_dry`, `ranch_fence`, `horses`, `farmhouse`, `boulders`, `sheep`.
 
@@ -54,6 +54,7 @@ Milky turquoise water with brown hills.
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: beech woods. Built: open land with hills up to 14 m. Right. Required: lake inlets. Built: a lake or river.
+- Corners: esses right, 340 m straight, a huge bend that closes into a tight one left, a middling bend right, 500 m straight, a tight bend that opens into a huge one right, 300 m straight.
 - Crossings: a bridge (wood).
 - The country's own dressing: `maple_orange`, `maple_red`, `beech`, `bush_red`, `fern`, `crows`, `wood_fence`, `boulders_moss`.
 
@@ -85,6 +86,7 @@ White passenger catamaran, 25 m.
 
 - Road. Required: wet asphalt and ice. Built: **wet_asphalt**.
 - Left. Required: viewing walkways. Built: open land with hills up to 12 m. Right. Required: blue ice wall. Built: a lake or river.
+- Corners: a long carousel left, a hairpin right, a sweeper right, a huge bend that closes into a tight one left, 690 m straight.
 - Crossings: a bridge (stone).
 - The country's own dressing: `beech`, `maple_red`, `fern`, `bush`, `boulders`, `strollers`, `white_fence`.
 

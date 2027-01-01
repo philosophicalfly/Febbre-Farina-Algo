@@ -13,9 +13,8 @@ Game id `wt_it_1`. Coordinates `40.6337, 14.6026`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 2 lanes' worth (10.8 m), 2 lanes' worth (10.8 m), 3 lanes' worth (15 m) |
-| Height at the start, the two sector lines and the end | 0, 50, 10, 0 m |
+| Height at the start, the two sector lines and the end | 0, 60, 20, 0 m |
 | Sky | noon, clouds: few, horizon: sea |
 | Season | summer |
 
@@ -23,6 +22,7 @@ Game id `wt_it_1`. Coordinates `40.6337, 14.6026`. Part of the [World Tour](../.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: stacked houses. Built: open land with hills up to 24 m. Right. Required: sea. Built: the sea.
+- Corners: a hairpin right, a square corner left, a middling bend right.
 - Crossings: none.
 - The country's own dressing: `medit_rose`, `medit_cream`, `medit_ochre`, `town`, `stone_pine`, `citrus`, `bougainvillea`, `scooters`, `market`, `yacht`, `white_sails`, `iron_lamps`.
 
@@ -54,6 +54,7 @@ Rounded pastel scooter, 1.8 m.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: limestone wall. Built: a rock wall. Right. Required: stone parapet over sea. Built: the sea.
+- Corners: a huge bend that closes into a tight one right, a double corner left.
 - Crossings: a bridge (stone), a tunnel.
 - The country's own dressing: `citrus`, `cypress`, `stone_pine`, `bougainvillea`, `dry_wall`, `white_wall`, `medit_cream`, `boulders`, `fishing_boats`.
 
@@ -85,6 +86,7 @@ Small wooden boat, painted hull, 6 m.
 
 - Road. Required: cobbles. Built: **cobbles**.
 - Left. Required: cathedral steps. Built: open land with hills up to 4 m. Right. Required: harbour. Built: the sea.
+- Corners: a square corner right, a hairpin right, a chicane right.
 - Crossings: none.
 - The country's own dressing: `medit_cream`, `medit_ochre`, `medit_rose`, `town`, `stone_pine`, `citrus`, `deck_parasols`, `strollers`, `fruit_stand`, `fishing_boats`, `iron_lamps`, `doves`.
 

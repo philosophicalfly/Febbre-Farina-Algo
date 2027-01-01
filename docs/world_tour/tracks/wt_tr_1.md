@@ -13,7 +13,6 @@ Game id `wt_tr_1`. Coordinates `38.6431, 34.8289`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 2 lanes' worth (10.8 m), 3 lanes' worth (15 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 0, 20, 40, 0 m |
 | Sky | dawn, clouds: few, horizon: mesa |
@@ -23,6 +22,7 @@ Game id `wt_tr_1`. Coordinates `38.6431, 34.8289`. Part of the [World Tour](../.
 
 - Road. Required: cobbles. Built: **cobbles**.
 - Left. Required: cave houses. Built: open land with hills up to 14 m. Right. Required: castle rock. Built: open land with hills up to 14 m.
+- Corners: a square corner left, a tight bend that opens into a huge one right.
 - Crossings: none.
 - The country's own dressing: `town`, `adobe`, `adobe_pale`, `medit_cream`, `poplar`, `citrus`, `clay_pots`, `market`, `strollers`, `dry_wall`.
 
@@ -54,6 +54,7 @@ Red clay pots stacked outside.
 
 - Road. Required: dirt. Built: **dirt**.
 - Left. Required: fairy chimneys. Built: open land with hills up to 12 m. Right. Required: vineyards. Built: open land with hills up to 12 m.
+- Corners: esses right, a square corner right, a square corner right, a middling bend left.
 - Crossings: none.
 - The country's own dressing: `poplar`, `bush_dry`, `vineyard`, `hoodoo`, `boulders_sand`, `horses`, `ox_cart`.
 
@@ -85,6 +86,7 @@ Small four-wheel bikes in dust.
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: balloons. Built: open land with hills up to 18 m. Right. Required: valley. Built: open land with hills up to 18 m.
+- Corners: a sweeper left, a hairpin right.
 - Crossings: none.
 - The country's own dressing: `hoodoo`, `grass_gold`, `poplar`, `vineyard`, `horses`, `boulders_sand`, `balloons`.
 

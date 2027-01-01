@@ -13,7 +13,6 @@ Game id `wt_nz_3`. Coordinates `-38.1368, 176.2497`. Part of the [World Tour](..
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 3 lanes' worth (15 m), 2 lanes' worth (10.8 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 0, 16, 6, 0 m |
 | Sky | overcast, clouds: broken, horizon: hills |
@@ -23,6 +22,7 @@ Game id `wt_nz_3`. Coordinates `-38.1368, 176.2497`. Part of the [World Tour](..
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: Tudor bath house. Built: open land with hills up to 4 m. Right. Required: lake. Built: a lake or river.
+- Corners: 350 m straight, a square corner right, a sweeper right.
 - Crossings: none.
 - The country's own dressing: `oak`, `willow`, `daisies`, `hydrangea`, `gabled_cream`, `white_fence`, `swans`, `rowing_boats`, `strollers`, `iron_lamps`.
 
@@ -54,6 +54,7 @@ White paddle boat.
 
 - Road. Required: dirt. Built: **dirt**.
 - Left. Required: redwoods. Built: open land with hills up to 12 m. Right. Required: ferns. Built: open land with hills up to 12 m.
+- Corners: esses left, a hairpin right.
 - Crossings: a bridge (wood).
 - The country's own dressing: `redwood`, `fern_tree`, `fern`, `log_cabin`, `boulders_moss`, `wood_fence`.
 
@@ -85,6 +86,7 @@ Rope bridges with lanterns between trunks.
 
 - Road. Required: sulphur-crusted road. Built: **concrete**.
 - Left. Required: steaming pools. Built: open land with hills up to 6 m. Right. Required: geyser. Built: open land with hills up to 6 m.
+- Corners: a square corner left, a chicane left, a middling bend right, a square corner right.
 - Crossings: none.
 - The country's own dressing: `dead_tree`, `bush_red`, `heather`, `steam_vent`, `boulders_sand`, `old_fence`, `strollers`.
 

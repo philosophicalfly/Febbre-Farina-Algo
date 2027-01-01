@@ -13,7 +13,6 @@ Game id `wt_ar_3`. Coordinates `-41.0903, -71.3356`. Part of the [World Tour](..
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 2 lanes' worth (10.8 m) |
 | Height at the start, the two sector lines and the end | 0, 30, 60, 0 m |
 | Sky | morning, clouds: broken, horizon: alps |
@@ -23,6 +22,7 @@ Game id `wt_ar_3`. Coordinates `-41.0903, -71.3356`. Part of the [World Tour](..
 
 - Road. Required: cobbles. Built: **cobbles**.
 - Left. Required: stone and timber halls. Built: open land with hills up to 8 m. Right. Required: lake. Built: a lake or river.
+- Corners: a square corner left, a square corner right, a kink right.
 - Crossings: none.
 - The country's own dressing: `chalet`, `log_cabin`, `spruce`, `maple_red`, `iron_lamps`, `market`, `strollers`, `lupins`, `town`.
 
@@ -54,6 +54,7 @@ Pale stone neo-gothic church, pointed spire, 70 m.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: pine forest. Built: open land with hills up to 20 m. Right. Required: deep blue water. Built: a lake or river.
+- Corners: an omega right, a middling bend left.
 - Crossings: a tunnel.
 - The country's own dressing: `pine_tall`, `spruce`, `maple_orange`, `fern`, `chalet`, `boulders_moss`, `log_pile`, `rowing_boats`.
 
@@ -85,6 +86,7 @@ Dark conical conifer, 20 m.
 
 - Road. Required: gravel and snow. Built: **gravel**.
 - Left. Required: rock peaks. Built: a rock wall. Right. Required: ski slopes. Built: open land with hills up to 26 m.
+- Corners: a hairpin right, a middling bend left, a hairpin right.
 - Crossings: none.
 - The country's own dressing: `snow_pine`, `maple_red`, `bush_snow`, `boulders_snow`, `chalet_snow`, `snow_wall`, `log_pile`, `snow_crag`.
 

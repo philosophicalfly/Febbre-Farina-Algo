@@ -13,9 +13,8 @@ Game id `wt_ma_1`. Coordinates `35.1714, -5.2697`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 3 lanes' worth (15 m), 2 lanes' worth (10.8 m), 2 lanes' worth (10.8 m) |
-| Height at the start, the two sector lines and the end | 0, 50, 80, 0 m |
+| Height at the start, the two sector lines and the end | 0, 50, 90, 0 m |
 | Sky | morning, clouds: few, horizon: hills |
 | Season | summer |
 
@@ -23,6 +22,7 @@ Game id `wt_ma_1`. Coordinates `35.1714, -5.2697`. Part of the [World Tour](../.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: olive terraces. Built: open land with hills up to 20 m. Right. Required: mountains. Built: a drop.
+- Corners: a huge bend that closes into a tight one right, a square corner left.
 - Crossings: a bridge (stone).
 - The country's own dressing: `olive`, `oak`, `bush`, `dry_wall`, `arab_house_white`, `goats`, `poppies`.
 
@@ -54,6 +54,7 @@ Donkey with woven panniers.
 
 - Road. Required: cobbles. Built: **cobbles**.
 - Left. Required: blue walls. Built: open land with hills up to 16 m. Right. Required: flower pots. Built: open land with hills up to 16 m.
+- Corners: a square corner left, a hairpin right, a chicane right, a square corner right.
 - Crossings: none.
 - The country's own dressing: `town`, `arab_house_white`, `white_cube`, `white_dome`, `citrus`, `bougainvillea`, `clay_pots`, `strollers`, `iron_lamps`.
 
@@ -85,6 +86,7 @@ Coloured pots and textiles on blue wall.
 
 - Road. Required: stone paving. Built: **stone_slab**.
 - Left. Required: red kasbah. Built: open land with hills up to 14 m. Right. Required: cafes. Built: open land with hills up to 14 m.
+- Corners: a double corner left, a hairpin right.
 - Crossings: none.
 - The country's own dressing: `town`, `arab_house`, `arab_house_white`, `olive`, `citrus`, `market`, `robed_walkers`, `iron_lamps`, `deck_parasols`.
 

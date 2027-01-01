@@ -13,7 +13,6 @@ Game id `wt_is_1`. Coordinates `63.4035, -19.0474`. Part of the [World Tour](../
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 40, 0, 0 m |
 | Sky | overcast, clouds: broken, horizon: cones |
@@ -23,6 +22,7 @@ Game id `wt_is_1`. Coordinates `63.4035, -19.0474`. Part of the [World Tour](../
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: green cliffs. Built: a rock wall. Right. Required: waterfall. Built: open land with hills up to 14 m.
+- Corners: 1000 m straight, a sweeper right, 800 m straight, a kink right, 370 m straight.
 - Crossings: a bridge (steel).
 - The country's own dressing: `grass_green`, `heather`, `boulders_moss`, `ranch_fence`, `turf_house`, `sheep`, `hay_bales`, `nordic_white`, `waterfall`.
 
@@ -54,6 +54,7 @@ Small sturdy horse, long mane, 1.35 m.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: lupins. Built: open land with hills up to 20 m. Right. Required: hills. Built: open land with hills up to 20 m.
+- Corners: a huge bend that closes into a tight one right, 300 m straight, a square corner left, 410 m straight, a middling bend right, 490 m straight, a square corner left, a sweeper left.
 - Crossings: none.
 - The country's own dressing: `lupins`, `grass_green`, `birch`, `nordic_white`, `nordic_red`, `ranch_fence`, `horses`, `boulders_moss`.
 
@@ -85,6 +86,7 @@ Black and white bird, orange beak.
 
 - Road. Required: black sand. Built: **ash**.
 - Left. Required: basalt wall. Built: a rock wall. Right. Required: surf. Built: the sea.
+- Corners: 1300 m straight, a sweeper right, 470 m straight, a kink left, 400 m straight.
 - Crossings: none.
 - The country's own dressing: `dune_grass`, `basalt`, `boulders_black`, `sea_rocks`, `gulls`.
 

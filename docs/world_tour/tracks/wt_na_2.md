@@ -13,7 +13,6 @@ Game id `wt_na_2`. Coordinates `-26.7041, 15.2324`. Part of the [World Tour](../
 | | |
 |---|---|
 | Layout | loop, 4 laps of about 2.0 km |
-| Character | speedway: wide, fast sweepers |
 | Width, sector by sector | 3 lanes' worth (15 m), 4 lanes' worth (19 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 12, 6, 0 m |
 | Sky | noon, clouds: few, horizon: dunes |
@@ -23,6 +22,7 @@ Game id `wt_na_2`. Coordinates `-26.7041, 15.2324`. Part of the [World Tour](../
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: German houses. Built: open land with hills up to 6 m. Right. Required: harbour. Built: the sea.
+- Corners: 420 m straight, a square corner right, a kink right.
 - Crossings: none.
 - The country's own dressing: `nordic_white`, `gabled_cream`, `nordic_ochre`, `town`, `bush_dry`, `boulders`, `street_lamps`, `gulls`, `fishing_boats`, `sea_rocks`.
 
@@ -54,6 +54,7 @@ Brown seals crowding rocks.
 
 - Road. Required: gravel with sand drifts. Built: **gravel**.
 - Left. Required: fence. Built: open land with hills up to 5 m. Right. Required: diamond area signs. Built: open land with hills up to 5 m.
+- Corners: a square corner right, a middling bend left, a kink left.
 - Crossings: none.
 - The country's own dressing: `dune`, `grass_gold`, `bush_dry`, `boulders_sand`, `old_fence`, `antelopes`, `wire_poles`, `rusty_wreck`.
 
@@ -85,6 +86,7 @@ Rusted tanks and carts.
 
 - Road. Required: sand. Built: **sand**.
 - Left. Required: half-buried houses. Built: open land with hills up to 12 m. Right. Required: dunes. Built: open land with hills up to 12 m.
+- Corners: a hairpin right, a middling bend right.
 - Crossings: none.
 - The country's own dressing: `dune`, `dune_grass`, `dead_tree`, `shack`, `old_fence`, `crates`, `rusty_wreck`.
 

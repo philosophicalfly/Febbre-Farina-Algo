@@ -13,7 +13,6 @@ Game id `wt_us_3`. Coordinates `36.3714, -121.9019`. Part of the [World Tour](..
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 40, 70, 20, 50 m |
 | Sky | mist, clouds: broken, horizon: sea |
@@ -23,6 +22,7 @@ Game id `wt_us_3`. Coordinates `36.3714, -121.9019`. Part of the [World Tour](..
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: giant trunks. Built: open land with hills up to 16 m. Right. Required: creek. Built: a drop.
+- Corners: a middling bend right, an omega left, esses left, 320 m straight, a huge bend that closes into a tight one right, 320 m straight.
 - Crossings: a bridge (concrete).
 - The country's own dressing: `redwood`, `pine_tall`, `fern`, `log_cabin`, `log_pile`, `camp`, `deer`, `wood_fence`, `boulders_moss`.
 
@@ -54,6 +54,7 @@ Weathered wooden rails, 1 m.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: cliff. Built: a rock wall. Right. Required: Pacific surf. Built: the sea.
+- Corners: a sweeper left, 600 m straight, a huge bend that closes into a tight one left, a sweeper right, a middling bend right.
 - Crossings: a bridge (concrete).
 - The country's own dressing: `pine`, `bush`, `pampas`, `poppies`, `boulders`, `ranch_fence`, `gulls`, `parked_classic`, `sea_rocks`.
 
@@ -85,6 +86,7 @@ Dark body with white fins rising from the sea.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: golden grass headland. Built: open land with hills up to 14 m. Right. Required: fog. Built: the sea.
+- Corners: a sweeper right, a long carousel left, a huge bend that closes into a tight one right, a sweeper left.
 - Crossings: a bridge (concrete).
 - The country's own dressing: `cypress`, `pine`, `grass_gold`, `pampas`, `cows`, `wood_fence`, `boulders`, `sea_rocks`, `farmhouse`.
 

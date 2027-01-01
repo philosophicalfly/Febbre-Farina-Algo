@@ -13,9 +13,8 @@ Game id `wt_br_2`. Coordinates `-28.4072, -49.5461`. Part of the [World Tour](..
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 3 lanes' worth (15 m), 2 lanes' worth (10.8 m), 3 lanes' worth (15 m) |
-| Height at the start, the two sector lines and the end | 0, 70, 250, 290 m |
+| Height at the start, the two sector lines and the end | 0, 40, 270, 330 m |
 | Sky | night, clouds: broken, horizon: forest |
 | Season | autumn, in the air: fireflies |
 
@@ -23,6 +22,7 @@ Game id `wt_br_2`. Coordinates `-28.4072, -49.5461`. Part of the [World Tour](..
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: pasture and farmhouses. Built: open land with hills up to 26 m. Right. Required: forested foothills. Built: open land with hills up to 26 m.
+- Corners: 500 m straight, a sweeper right, a huge bend that closes into a tight one right, a middling bend left, a kink left, 420 m straight.
 - Crossings: a bridge (concrete).
 - The country's own dressing: `stone_pine`, `jungle_tree`, `fern`, `latin_white`, `farmhouse`, `cows`, `wood_fence`, `hay_bales`, `bush`, `field_hands`.
 
@@ -54,6 +54,7 @@ Dry-stone wall about 1.5 m, moss covered.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: wet rock cliff. Built: a rock wall. Right. Required: concrete barrier over the drop. Built: a drop.
+- Corners: 8 hairpins one above the other, 390 m straight, a square corner right.
 - Crossings: a bridge (concrete).
 - The country's own dressing: `jungle_tree`, `fern_tree`, `fern`, `banana`, `boulders_moss`, `iron_lamps`.
 
@@ -85,6 +86,7 @@ Brown raccoon-like animal, ringed tail held upright, 50 cm.
 
 - Road. Required: asphalt with fog. Built: **wet_asphalt**.
 - Left. Required: grass plateau. Built: open land with hills up to 18 m. Right. Required: viewpoint railing. Built: a drop.
+- Corners: a hairpin left, 800 m straight, an omega right, a middling bend right, a hairpin left, 500 m straight.
 - Crossings: a bridge (stone).
 - The country's own dressing: `grass_green`, `bush`, `boulders`, `latin_white`, `dry_wall`, `wood_fence`, `cows`, `wind_turbine`.
 

@@ -9,7 +9,7 @@ const PREFIX := "algo_"
 ## WORLD_DIR, the scenery is built on the player's machine into `built_dir` (world_forge.gd).
 const WORLD := "wt_"
 const WORLD_DIR := "res://assets/world/tracks"
-const WORLD_BUILD := 3 ## up when the builder's output changes: what was built before is built again
+const WORLD_BUILD := 4 ## up when the builder's output changes: what was built before is built again
 const BUILT: Array[String] = [".scene.json", ".bin.gz", "_shade.gz", ".view"]
 const SUFFIXES: Array[String] = [".json", ".bin.gz", "_top.png", "_route.json"]
 const NAME_MAX := 22
@@ -17,7 +17,7 @@ const NAME_MAX := 22
 ## PER_STYLE of each ready, and a championship is one of each.
 const STYLES: Array[String] = ["power", "flowing", "technical", "speedway", "grand prix"]
 const PER_STYLE := 2
-const VERSION := 11 ## of the generator (algo_tracks.py VERSION)
+const VERSION := 12 ## of the generator (algo_tracks.py VERSION)
 
 static var _cards: Dictionary = {}
 ## Tool runs set this so that they never touch the player's tracks.

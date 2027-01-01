@@ -13,7 +13,6 @@ Game id `wt_kg_1`. Coordinates `42.15, 77.35`. Part of the [World Tour](../../WO
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 4 lanes' worth (19 m), 3 lanes' worth (15 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 0, 20, 50, 0 m |
 | Sky | noon, clouds: few, horizon: alps |
@@ -23,6 +22,7 @@ Game id `wt_kg_1`. Coordinates `42.15, 77.35`. Part of the [World Tour](../../WO
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: huge lake. Built: a lake or river. Right. Required: snow range. Built: open land with hills up to 4 m.
+- Corners: 450 m straight, a sweeper right.
 - Crossings: none.
 - The country's own dressing: `poplar`, `birch`, `grass_gold`, `gabled_blue`, `wood_fence`, `sheep`, `hay_bales`, `wire_poles`.
 
@@ -54,6 +54,7 @@ Concrete shelter with mosaic.
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: poplars. Built: open land with hills up to 8 m. Right. Required: yurts. Built: open land with hills up to 8 m.
+- Corners: an omega right, a square corner right.
 - Crossings: none.
 - The country's own dressing: `grass_gold`, `bush_dry`, `poplar`, `horses`, `boulders`, `ox_cart`, `ranch_fence`.
 
@@ -85,6 +86,7 @@ Bronze horseman on plinth.
 
 - Road. Required: red dirt. Built: **red_dirt**.
 - Left. Required: clay ridges. Built: a rock wall. Right. Required: gullies. Built: open land with hills up to 16 m.
+- Corners: a hairpin left, a kink right, a middling bend right, a square corner right.
 - Crossings: none.
 - The country's own dressing: `bush_dry`, `boulders_red`, `hoodoo`, `grass_gold`, `camels`, `striped_ridge`.
 

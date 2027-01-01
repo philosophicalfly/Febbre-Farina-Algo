@@ -13,7 +13,6 @@ Game id `wt_br_3`. Coordinates `-2.5333, -43.1167`. Part of the [World Tour](../
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | speedway: wide, fast sweepers |
 | Width, sector by sector | 4 lanes' worth (19 m), 5 lanes' worth (24 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 0, 0, 0 m |
 | Sky | noon, clouds: few, horizon: dunes |
@@ -23,6 +22,7 @@ Game id `wt_br_3`. Coordinates `-2.5333, -43.1167`. Part of the [World Tour](../
 
 - Road. Required: packed sand. Built: **sand**.
 - Left. Required: mangrove and river. Built: a lake or river. Right. Required: palm-roofed houses. Built: open land with hills up to 3 m.
+- Corners: 700 m straight, a sweeper left, 740 m straight, a kink left, 730 m straight.
 - Crossings: a bridge (wood).
 - The country's own dressing: `fan_palm`, `coconut_palm`, `reeds`, `dune_grass`, `palm_shelter`, `thatch_hut`, `rowing_boats`, `canoes`, `goats`, `herons`.
 
@@ -54,6 +54,7 @@ Open hut, palm thatch roof, wooden posts, 4 m.
 
 - Road. Required: loose sand. Built: **sand**.
 - Left. Required: white dune slopes. Built: open land with hills up to 5 m. Right. Required: turquoise lagoon. Built: a lake or river.
+- Corners: a sweeper right, a huge bend that closes into a tight one left, 900 m straight, a middling bend right, 450 m straight.
 - Crossings: none.
 - The country's own dressing: `dune`, `dune_grass`, `coconut_palm`, `pickup`, `strollers`, `boulders_sand`, `palm_shelter`.
 
@@ -85,6 +86,7 @@ Raised 4x4 pickup with open bench seats, 5 m.
 
 - Road. Required: wet sand with water splashes. Built: **wet_sand**.
 - Left. Required: sea and kites. Built: the sea. Right. Required: dunes and goats. Built: open land with hills up to 4 m.
+- Corners: a hairpin left, 1100 m straight, a kink right, a sweeper right, 810 m straight.
 - Crossings: none.
 - The country's own dressing: `coconut_palm`, `fan_palm`, `dune_grass`, `palm_shelter`, `fishing_boats`, `goats`, `gulls`, `parasols`, `thatch_hut`.
 

@@ -13,7 +13,6 @@ Game id `wt_aq_2`. Coordinates `-62.9583, -60.6417`. Part of the [World Tour](..
 | | |
 |---|---|
 | Layout | loop, 4 laps of about 2.0 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 3 lanes' worth (15 m), 4 lanes' worth (19 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 20, 8, 0 m |
 | Sky | overcast, clouds: overcast, horizon: cones |
@@ -23,6 +22,7 @@ Game id `wt_aq_2`. Coordinates `-62.9583, -60.6417`. Part of the [World Tour](..
 
 - Road. Required: black gravel. Built: **lava_gravel**.
 - Left. Required: red cliffs. Built: open land with hills up to 24 m. Right. Required: narrow inlet. Built: the sea.
+- Corners: a square corner right, a middling bend right, a square corner left.
 - Crossings: none.
 - The country's own dressing: `boulders_black`, `ice_blocks`, `snow_drift`, `ash_cone`, `sea_rocks`, `icebergs`.
 
@@ -54,6 +54,7 @@ Lone rock pinnacle.
 
 - Road. Required: black sand. Built: **ash**.
 - Left. Required: rusted tanks. Built: open land with hills up to 4 m. Right. Required: steam. Built: the sea.
+- Corners: a long carousel right, a square corner left.
 - Crossings: none.
 - The country's own dressing: `boulders_black`, `steam_vent`, `rusty_wreck`, `drums`, `old_fence`, `sea_rocks`, `crates`.
 
@@ -85,6 +86,7 @@ Bleached boat hulls in black sand.
 
 - Road. Required: snow and ash. Built: **snow**.
 - Left. Required: striped glacier. Built: open land with hills up to 12 m. Right. Required: bay. Built: the sea.
+- Corners: a hairpin right, a kink right.
 - Crossings: none.
 - The country's own dressing: `boulders_snow`, `snow_drift`, `ice_blocks`, `snow_poles`, `icebergs`.
 

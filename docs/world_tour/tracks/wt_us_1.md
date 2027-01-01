@@ -13,7 +13,6 @@ Game id `wt_us_1`. Coordinates `25.7819, -80.1363`. Part of the [World Tour](../
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | speedway: wide, fast sweepers |
 | Width, sector by sector | 4 lanes' worth (19 m), 5 lanes' worth (24 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 0, 0, 0 m |
 | Sky | neon, clouds: few, horizon: skyline |
@@ -23,6 +22,7 @@ Game id `wt_us_1`. Coordinates `25.7819, -80.1363`. Part of the [World Tour](../
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: Art Deco hotels. Built: open land with hills up to 1 m. Right. Required: palms and park. Built: the sea.
+- Corners: 450 m straight, a square corner right, a square corner right.
 - Crossings: none.
 - The country's own dressing: `royal_palm`, `coconut_palm`, `deco_rose`, `deco_mint`, `deco_lemon`, `deco_lilac`, `town`, `parasols`, `surfboards`, `parked_classic`, `neon_posts`, `bathers`, `yacht`.
 
@@ -54,6 +54,7 @@ Smooth grey trunk, green crown, 20 m.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: bay with cruise ships. Built: a lake or river. Right. Required: yachts. Built: a lake or river.
+- Corners: 650 m straight, a kink left.
 - Crossings: a bridge (concrete).
 - The country's own dressing: `royal_palm`, `coconut_palm`, `bush`, `yacht`, `white_sails`, `gulls`, `street_lamps`.
 
@@ -85,6 +86,7 @@ Long flat bridge road over turquoise water.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: glass towers. Built: open land with hills up to 1 m. Right. Required: neon. Built: open land with hills up to 1 m.
+- Corners: a square corner right, a square corner right, a chicane right.
 - Crossings: none.
 - The country's own dressing: `town`, `glass_tower`, `stone_tower`, `neon_tower`, `neon_tower_teal`, `office`, `royal_palm`, `hoarding_retro`, `neon_posts`, `parked_car`, `strollers`, `bulb_arch`.
 

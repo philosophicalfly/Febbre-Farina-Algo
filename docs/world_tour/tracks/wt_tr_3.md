@@ -13,7 +13,6 @@ Game id `wt_tr_3`. Coordinates `41.0453, 29.0344`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 20, 40, 0 m |
 | Sky | night, clouds: few, horizon: skyline |
@@ -23,6 +22,7 @@ Game id `wt_tr_3`. Coordinates `41.0453, 29.0344`. Part of the [World Tour](../.
 
 - Road. Required: cobbles. Built: **cobbles**.
 - Left. Required: mosques. Built: open land with hills up to 6 m. Right. Required: tulips. Built: open land with hills up to 6 m.
+- Corners: a square corner right, a double corner left, a square corner right.
 - Crossings: none.
 - The country's own dressing: `town`, `timbered_ochre`, `medit_rose`, `medit_ochre`, `medit_cream`, `cypress`, `tulips_red`, `iron_lamps`, `market`, `strollers`, `parked_car`.
 
@@ -54,6 +54,7 @@ Small red and white tram.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: tower. Built: open land with hills up to 10 m. Right. Required: ferries. Built: the sea.
+- Corners: a sweeper right, a middling bend right.
 - Crossings: a tunnel.
 - The country's own dressing: `town`, `medit_rose`, `medit_ochre`, `timbered`, `cypress`, `iron_lamps`, `yacht`, `cargo_ship`, `strollers`.
 
@@ -85,6 +86,7 @@ Small tower on an islet.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: suspension bridge. Built: open land with hills up to 14 m. Right. Required: strait. Built: the sea.
+- Corners: 450 m straight, a hairpin right.
 - Crossings: a bridge (steel).
 - The country's own dressing: `cypress`, `stone_pine`, `medit_cream`, `medit_rose`, `street_lamps`, `cargo_ship`, `yacht`, `flats`.
 

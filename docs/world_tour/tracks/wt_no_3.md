@@ -12,10 +12,9 @@ Game id `wt_no_3`. Coordinates `62.4667, 7.6667`. Part of the [World Tour](../..
 
 | | |
 |---|---|
-| Layout | loop, 3 laps of about 2.7 km |
-| Character | technical: tight sequences and hairpins |
+| Layout | point to point, once over about 8.1 km |
 | Width, sector by sector | 3 lanes' worth (15 m), 2 lanes' worth (10.8 m), 3 lanes' worth (15 m) |
-| Height at the start, the two sector lines and the end | 0, 50, 120, 0 m |
+| Height at the start, the two sector lines and the end | 0, 30, 230, 290 m |
 | Sky | overcast, clouds: overcast, horizon: fjord |
 | Season | summer, in the air: rain |
 
@@ -23,6 +22,7 @@ Game id `wt_no_3`. Coordinates `62.4667, 7.6667`. Part of the [World Tour](../..
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: green meadows. Built: a rock wall. Right. Required: rock walls. Built: open land with hills up to 14 m.
+- Corners: 900 m straight, a sweeper right, 700 m straight, a kink right, 570 m straight.
 - Crossings: none.
 - The country's own dressing: `birch`, `spruce`, `fern`, `turf_house`, `nordic_red`, `boulders_moss`, `goats`, `wood_fence`, `camp`.
 
@@ -54,6 +54,7 @@ White and grey goats, 80 cm.
 
 - Road. Required: wet asphalt. Built: **wet_asphalt**.
 - Left. Required: cliff. Built: a rock wall. Right. Required: stone guard blocks. Built: a drop.
+- Corners: 8 hairpins one above the other, 640 m straight.
 - Crossings: a bridge (stone).
 - The country's own dressing: `birch`, `fern`, `grass_green`, `boulders`, `boulders_moss`, `waterfall`.
 
@@ -85,6 +86,7 @@ Row of rough granite blocks.
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: snow patches. Built: open land with hills up to 20 m. Right. Required: viewpoint. Built: a drop.
+- Corners: 3 hairpins one above the other, 390 m straight, a sweeper left, 660 m straight, a middling bend left, 400 m straight.
 - Crossings: none.
 - The country's own dressing: `heather`, `grass_green`, `boulders`, `cairns`, `snow_drift`, `snow_crag`.
 

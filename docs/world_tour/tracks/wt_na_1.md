@@ -13,7 +13,6 @@ Game id `wt_na_1`. Coordinates `-24.7398, 15.2876`. Part of the [World Tour](../
 | | |
 |---|---|
 | Layout | loop, 2 laps of about 4.05 km |
-| Character | speedway: wide, fast sweepers |
 | Width, sector by sector | 4 lanes' worth (19 m), 4 lanes' worth (19 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 10, 0, 0 m |
 | Sky | morning, clouds: clear, horizon: dunes |
@@ -23,6 +22,7 @@ Game id `wt_na_1`. Coordinates `-24.7398, 15.2876`. Part of the [World Tour](../
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: rusty wrecks. Built: open land with hills up to 4 m. Right. Required: grass plain. Built: open land with hills up to 4 m.
+- Corners: 900 m straight, a hairpin left, a square corner right, a middling bend right.
 - Crossings: none.
 - The country's own dressing: `bush_dry`, `grass_gold`, `acacia`, `boulders_sand`, `ranch_fence`, `shack`, `antelopes`.
 
@@ -54,6 +54,7 @@ Smooth trunk, forked crown, 6 m.
 
 - Road. Required: packed sand. Built: **sand**.
 - Left. Required: red dunes. Built: open land with hills up to 8 m. Right. Required: dry riverbed. Built: open land with hills up to 8 m.
+- Corners: a sweeper right, 500 m straight, a middling bend right.
 - Crossings: none.
 - The country's own dressing: `acacia`, `red_dune`, `grass_gold`, `antelopes`, `bush_dry`.
 
@@ -85,6 +86,7 @@ Flat-topped thorn tree, 8 m.
 
 - Road. Required: white clay. Built: **sand**.
 - Left. Required: dead trees. Built: open land with hills up to 14 m. Right. Required: high dunes. Built: open land with hills up to 14 m.
+- Corners: 700 m straight, a long carousel right.
 - Crossings: none.
 - The country's own dressing: `dead_tree`, `red_dune`, `dune`, `grass_gold`, `camp`, `antelopes`.
 

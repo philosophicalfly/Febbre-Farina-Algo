@@ -13,9 +13,8 @@ Game id `wt_jo_3`. Coordinates `31.5, 35.48`. Part of the [World Tour](../../WOR
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 4 lanes' worth (19 m) |
-| Height at the start, the two sector lines and the end | 280, 150, 0, 0 m |
+| Height at the start, the two sector lines and the end | 300, 130, 40, 0 m |
 | Sky | dawn, clouds: few, horizon: low |
 | Season | summer |
 
@@ -23,6 +22,7 @@ Game id `wt_jo_3`. Coordinates `31.5, 35.48`. Part of the [World Tour](../../WOR
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: mosaic church. Built: open land with hills up to 20 m. Right. Required: brown hills. Built: a drop.
+- Corners: 3 hairpins one above the other, a sweeper right, 430 m straight, a huge bend that closes into a tight one right, 300 m straight.
 - Crossings: none.
 - The country's own dressing: `olive`, `cypress`, `bush_dry`, `arab_house`, `adobe_pale`, `dry_wall`, `sheep`, `poppies`.
 
@@ -54,6 +54,7 @@ Rows of olives on dry soil.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: canyon mouth. Built: a rock wall. Right. Required: sea. Built: a lake or river.
+- Corners: esses left, 480 m straight, a hairpin left, 400 m straight, a long carousel right, a middling bend left, 590 m straight.
 - Crossings: a bridge (concrete).
 - The country's own dressing: `bush_dry`, `boulders_sand`, `striped_ridge`, `parked_car`, `goats`.
 
@@ -85,6 +86,7 @@ Tan goat with huge curved horns.
 
 - Road. Required: salt crust. Built: **salt**.
 - Left. Required: salt formations. Built: open land with hills up to 4 m. Right. Required: resorts. Built: a lake or river.
+- Corners: 1200 m straight, a sweeper right, 380 m straight, a kink left, 590 m straight.
 - Crossings: a bridge (concrete).
 - The country's own dressing: `date_palm`, `salt_mounds`, `bush_dry`, `parasols`, `strollers`.
 

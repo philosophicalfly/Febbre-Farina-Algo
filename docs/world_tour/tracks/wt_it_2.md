@@ -13,9 +13,8 @@ Game id `wt_it_2`. Coordinates `46.5286, 10.4528`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 3 lanes' worth (15 m), 2 lanes' worth (10.8 m), 3 lanes' worth (15 m) |
-| Height at the start, the two sector lines and the end | 0, 150, 300, 250 m |
+| Height at the start, the two sector lines and the end | 0, 90, 310, 420 m |
 | Sky | afternoon, clouds: few, horizon: alps |
 | Season | summer |
 
@@ -23,6 +22,7 @@ Game id `wt_it_2`. Coordinates `46.5286, 10.4528`. Part of the [World Tour](../.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: larch forest. Built: open land with hills up to 26 m. Right. Required: stream. Built: a lake or river.
+- Corners: 400 m straight, a huge bend that closes into a tight one left, 520 m straight, a sweeper right, 2 hairpins one above the other, 370 m straight.
 - Crossings: a bridge (stone).
 - The country's own dressing: `larch_gold`, `spruce`, `fern`, `chalet`, `barn_red`, `cows`, `wood_fence`, `hay_bales`, `boulders`.
 
@@ -54,6 +54,7 @@ White church with pointed spire.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: stone walls. Built: a rock wall. Right. Required: bare slopes. Built: a drop.
+- Corners: 9 hairpins one above the other, 360 m straight.
 - Crossings: a bridge (stone).
 - The country's own dressing: `larch_gold`, `spruce`, `boulders`, `grass_green`, `dry_wall`, `snow_crag`, `pickup`.
 
@@ -85,6 +86,7 @@ Rider in bright jersey on road bike.
 
 - Road. Required: asphalt and snow. Built: **asphalt**.
 - Left. Required: snow banks. Built: open land with hills up to 18 m. Right. Required: hotels. Built: open land with hills up to 18 m.
+- Corners: 2 hairpins one above the other, 490 m straight, a middling bend left, 500 m straight, a hairpin left, a huge bend that closes into a tight one right, 380 m straight.
 - Crossings: none.
 - The country's own dressing: `snow_pine`, `bush_snow`, `boulders_snow`, `snow_poles`, `snow_wall`, `chalet_snow`, `snow_crag`, `snow_peaks`.
 

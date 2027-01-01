@@ -13,7 +13,6 @@ Game id `wt_vn_1`. Coordinates `16.2, 108.1333`. Part of the [World Tour](../../
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 4 lanes' worth (19 m), 2 lanes' worth (10.8 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 20, 220, 10 m |
 | Sky | afternoon, clouds: broken, horizon: sea |
@@ -23,6 +22,7 @@ Game id `wt_vn_1`. Coordinates `16.2, 108.1333`. Part of the [World Tour](../../
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: lagoon. Built: a lake or river. Right. Required: fishing frames. Built: open land with hills up to 3 m.
+- Corners: 900 m straight, a sweeper left, 940 m straight, a kink left, 330 m straight.
 - Crossings: none.
 - The country's own dressing: `coconut_palm`, `banana`, `reeds`, `rice_steps`, `thatch_hut`, `china_house`, `ox_cart`, `fishing_boats`, `field_hands`.
 
@@ -54,6 +54,7 @@ Grey buffalo with wide horns.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: jungle slope. Built: a rock wall. Right. Required: sea. Built: the sea.
+- Corners: a huge bend that closes into a tight one left, a hairpin right, 380 m straight, a middling bend right, 310 m straight, a hairpin left, 370 m straight, a long carousel right.
 - Crossings: a bridge (stone), a tunnel.
 - The country's own dressing: `jungle_tree`, `fan_leaf_palm`, `banana`, `fern`, `boulders_moss`, `scooters`.
 
@@ -85,6 +86,7 @@ Dense tropical green.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: old fort. Built: open land with hills up to 6 m. Right. Required: city. Built: a lake or river.
+- Corners: a hairpin left, 880 m straight, an omega left, a sweeper right, 600 m straight.
 - Crossings: none.
 - The country's own dressing: `coconut_palm`, `banana`, `office`, `flats`, `scooters`, `fruit_stand`, `street_lamps`, `longtails`, `bush`.
 

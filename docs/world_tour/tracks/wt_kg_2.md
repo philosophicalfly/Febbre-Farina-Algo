@@ -13,7 +13,6 @@ Game id `wt_kg_2`. Coordinates `41.8333, 75.1667`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | speedway: wide, fast sweepers |
 | Width, sector by sector | 2 lanes' worth (10.8 m), 4 lanes' worth (19 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 220, 240, 200 m |
 | Sky | afternoon, clouds: broken, horizon: alps |
@@ -23,6 +22,7 @@ Game id `wt_kg_2`. Coordinates `41.8333, 75.1667`. Part of the [World Tour](../.
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: steep green slopes. Built: open land with hills up to 34 m. Right. Required: snow patches. Built: a drop.
+- Corners: 6 hairpins one above the other, 640 m straight, a middling bend right.
 - Crossings: a bridge (stone).
 - The country's own dressing: `spruce`, `grass_green`, `daisies`, `boulders`, `cows`, `wood_fence`, `snow_crag`.
 
@@ -54,6 +54,7 @@ Boxy Soviet six-wheel truck.
 
 - Road. Required: dirt. Built: **dirt**.
 - Left. Required: grassland. Built: open land with hills up to 12 m. Right. Required: blue lake. Built: a lake or river.
+- Corners: 900 m straight, a sweeper right, 600 m straight, a kink right, 670 m straight.
 - Crossings: none.
 - The country's own dressing: `grass_green`, `daisies`, `horses`, `sheep`, `yurts`, `boulders`.
 
@@ -85,6 +86,7 @@ Group of white yurts.
 
 - Road. Required: grass. Built: **grass**.
 - Left. Required: riders. Built: open land with hills up to 8 m. Right. Required: markers. Built: open land with hills up to 8 m.
+- Corners: 1100 m straight, a sweeper right, 430 m straight, a middling bend left, 600 m straight.
 - Crossings: none.
 - The country's own dressing: `grass_green`, `daisies`, `poppies`, `sheep`, `horses`, `yurts`, `ranch_fence`.
 

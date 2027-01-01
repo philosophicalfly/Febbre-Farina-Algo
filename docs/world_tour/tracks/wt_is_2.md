@@ -13,7 +13,6 @@ Game id `wt_is_2`. Coordinates `64.0703, -16.2117`. Part of the [World Tour](../
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | speedway: wide, fast sweepers |
 | Width, sector by sector | 4 lanes' worth (19 m), 3 lanes' worth (15 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 0, 0, 0 m |
 | Sky | afternoon, clouds: broken, horizon: alps |
@@ -23,6 +22,7 @@ Game id `wt_is_2`. Coordinates `64.0703, -16.2117`. Part of the [World Tour](../
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: mossy boulders. Built: open land with hills up to 6 m. Right. Required: glacier horizon. Built: open land with hills up to 6 m.
+- Corners: 500 m straight, a square corner right, a kink right, a square corner right.
 - Crossings: none.
 - The country's own dressing: `grass_green`, `heather`, `boulders_moss`, `turf_house`, `sheep`, `cairns`, `ranch_fence`.
 
@@ -54,6 +54,7 @@ Tiny wooden church sunk under turf.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: icebergs. Built: open land with hills up to 4 m. Right. Required: river. Built: a lake or river.
+- Corners: 450 m straight, a sweeper left.
 - Crossings: a bridge (steel).
 - The country's own dressing: `grass_gold`, `heather`, `boulders_black`, `icebergs`, `parked_car`, `cairns`.
 
@@ -85,6 +86,7 @@ Yellow or grey boat with wheels, 10 m.
 
 - Road. Required: black sand and ice. Built: **ice**.
 - Left. Required: clear ice chunks. Built: open land with hills up to 8 m. Right. Required: sea. Built: the sea.
+- Corners: a hairpin right, a sweeper right.
 - Crossings: none.
 - The country's own dressing: `ice_blocks`, `boulders_black`, `dune_grass`, `icebergs`, `sea_rocks`, `gulls`.
 

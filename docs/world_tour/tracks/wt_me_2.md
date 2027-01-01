@@ -13,7 +13,6 @@ Game id `wt_me_2`. Coordinates `42.2558, 18.8911`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 30, 8, 0 m |
 | Sky | morning, clouds: few, horizon: islands |
@@ -23,6 +22,7 @@ Game id `wt_me_2`. Coordinates `42.2558, 18.8911`. Part of the [World Tour](../.
 
 - Road. Required: cobbles. Built: **cobbles**.
 - Left. Required: stone walls. Built: open land with hills up to 6 m. Right. Required: marina. Built: the sea.
+- Corners: a square corner left, 320 m straight, a double corner right.
 - Crossings: none.
 - The country's own dressing: `medit_cream`, `medit_ochre`, `town`, `coconut_palm`, `stone_pine`, `bougainvillea`, `deck_parasols`, `strollers`, `yacht`, `iron_lamps`.
 
@@ -54,6 +54,7 @@ White masts in rows.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: olive groves. Built: open land with hills up to 16 m. Right. Required: pebble coves. Built: the sea.
+- Corners: a sweeper right, a middling bend right.
 - Crossings: a tunnel.
 - The country's own dressing: `olive`, `cypress`, `stone_pine`, `bush`, `dry_wall`, `medit_ochre`, `goats`, `boulders`, `white_sails`.
 
@@ -85,6 +86,7 @@ Umbrella pines over red rocks.
 
 - Road. Required: sand and stone. Built: **sand**.
 - Left. Required: pink beach. Built: the sea. Right. Required: walled island. Built: the sea.
+- Corners: 400 m straight, a hairpin right.
 - Crossings: none.
 - The country's own dressing: `stone_pine`, `cypress`, `dune_grass`, `medit_cream`, `parasols`, `bathers`, `yacht`, `white_sails`.
 

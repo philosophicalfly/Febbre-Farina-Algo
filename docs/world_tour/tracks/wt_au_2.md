@@ -13,7 +13,6 @@ Game id `wt_au_2`. Coordinates `-25.345, 131.0361`. Part of the [World Tour](../
 | | |
 |---|---|
 | Layout | loop, 2 laps of about 4.05 km |
-| Character | speedway: wide, fast sweepers |
 | Width, sector by sector | 4 lanes' worth (19 m), 4 lanes' worth (19 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 0, 0, 0 m |
 | Sky | golden, clouds: clear, horizon: low |
@@ -23,6 +22,7 @@ Game id `wt_au_2`. Coordinates `-25.345, 131.0361`. Part of the [World Tour](../
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: roadhouse. Built: open land with hills up to 2 m. Right. Required: red plain. Built: open land with hills up to 2 m.
+- Corners: 1200 m straight, a kink right.
 - Crossings: none.
 - The country's own dressing: `gum`, `bush_dry`, `grass_gold`, `shack`, `rusty_wreck`, `drums`, `wire_poles`, `crows`.
 
@@ -54,6 +54,7 @@ Steel windpump beside round tank.
 
 - Road. Required: red dirt. Built: **red_dirt**.
 - Left. Required: spinifex. Built: open land with hills up to 3 m. Right. Required: desert oaks. Built: open land with hills up to 3 m.
+- Corners: a square corner right, a square corner right, 340 m straight, a kink left, 420 m straight.
 - Crossings: none.
 - The country's own dressing: `gum`, `acacia`, `bush_dry`, `grass_gold`, `boulders_red`, `parrots`.
 
@@ -85,6 +86,7 @@ Weeping dark needle tree.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: dunes. Built: open land with hills up to 6 m. Right. Required: Uluru far off. Built: open land with hills up to 6 m.
+- Corners: 500 m straight, a long carousel right.
 - Crossings: none.
 - The country's own dressing: `acacia`, `grass_gold`, `bush_dry`, `boulders_red`, `red_dune`, `pickup`.
 

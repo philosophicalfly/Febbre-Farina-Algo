@@ -28,7 +28,7 @@ time. Full rules and machinery: [world_tour/ENGINE.md](world_tour/ENGINE.md). As
 | 6.3 | [Matera](world_tour/tracks/wt_it_3.md) | Italy | loop | golden | built |
 | 7.1 | [Reine, Lofoten](world_tour/tracks/wt_no_1.md) | Norway | loop | aurora | built |
 | 7.2 | [Atlantic Ocean Road](world_tour/tracks/wt_no_2.md) | Norway | point to point | storm | built |
-| 7.3 | [Trollstigen](world_tour/tracks/wt_no_3.md) | Norway | loop | overcast | built |
+| 7.3 | [Trollstigen](world_tour/tracks/wt_no_3.md) | Norway | point to point | overcast | built |
 | 8.1 | [Reynisfjara](world_tour/tracks/wt_is_1.md) | Iceland | point to point | overcast | built |
 | 8.2 | [Jokulsarlon](world_tour/tracks/wt_is_2.md) | Iceland | loop | afternoon | built |
 | 8.3 | [Landmannalaugar](world_tour/tracks/wt_is_3.md) | Iceland | loop | overcast | built |

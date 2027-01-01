@@ -13,7 +13,6 @@ Game id `wt_aq_1`. Coordinates `-65.133, -64.0`. Part of the [World Tour](../../
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 4 lanes' worth (19 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 0, 10, 20, 0 m |
 | Sky | snow, clouds: broken, horizon: fjord |
@@ -23,6 +22,7 @@ Game id `wt_aq_1`. Coordinates `-65.133, -64.0`. Part of the [World Tour](../../
 
 - Road. Required: packed snow. Built: **snow**.
 - Left. Required: station huts. Built: open land with hills up to 4 m. Right. Required: penguins. Built: the sea.
+- Corners: a tight bend that opens into a huge one right.
 - Crossings: none.
 - The country's own dressing: `boulders_snow`, `ice_blocks`, `snow_drift`, `drums`, `snow_poles`, `icebergs`, `gulls`.
 
@@ -54,6 +54,7 @@ Huge bleached vertebrae and ribs.
 
 - Road. Required: sea ice. Built: **ice**.
 - Left. Required: icebergs. Built: open land with hills up to 8 m. Right. Required: peaks. Built: the sea.
+- Corners: a long carousel right, a middling bend left, a square corner left.
 - Crossings: none.
 - The country's own dressing: `ice_blocks`, `ice_spikes`, `snow_drift`, `icebergs`, `snow_poles`.
 
@@ -85,6 +86,7 @@ Black inflatable with people in red.
 
 - Road. Required: ice. Built: **ice**.
 - Left. Required: black cliffs. Built: a rock wall. Right. Required: mirror water. Built: the sea.
+- Corners: a huge bend that closes into a tight one right.
 - Crossings: none.
 - The country's own dressing: `boulders_snow`, `ice_blocks`, `snow_crag`, `icebergs`.
 

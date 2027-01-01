@@ -13,9 +13,8 @@ Game id `wt_bo_2`. Coordinates `-16.2903, -67.8271`. Part of the [World Tour](..
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 3 lanes' worth (15 m), 2 lanes' worth (10.8 m), 2 lanes' worth (10.8 m) |
-| Height at the start, the two sector lines and the end | 300, 200, 80, 0 m |
+| Height at the start, the two sector lines and the end | 330, 230, 90, 0 m |
 | Sky | mist, clouds: overcast, horizon: alps |
 | Season | summer |
 
@@ -23,6 +22,7 @@ Game id `wt_bo_2`. Coordinates `-16.2903, -67.8271`. Part of the [World Tour](..
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: snow-streaked rock. Built: a rock wall. Right. Required: cold lake. Built: a lake or river.
+- Corners: 350 m straight, a huge bend that closes into a tight one left, a middling bend right, 590 m straight, a hairpin left, 370 m straight, a double corner right, 340 m straight.
 - Crossings: a bridge (concrete), a tunnel.
 - The country's own dressing: `boulders`, `grass_gold`, `bush_dry`, `adobe`, `llamas`, `snow_drift`, `market`.
 
@@ -54,6 +54,7 @@ White statue on a plinth by the pass.
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: vertical jungle rock. Built: a rock wall. Right. Required: sheer drop in cloud. Built: a drop.
+- Corners: a square corner left, 330 m straight, a middling bend left, a chicane right, a double corner right, 330 m straight, a hairpin left, a square corner right, a middling bend left, 370 m straight.
 - Crossings: a bridge (wood).
 - The country's own dressing: `jungle_tree`, `fern_tree`, `fern`, `banana`, `boulders_moss`, `white_crosses`.
 
@@ -85,6 +86,7 @@ Narrow dirt shelf cut into green cliff.
 
 - Road. Required: mud. Built: **mud**.
 - Left. Required: banana plants. Built: open land with hills up to 20 m. Right. Required: river. Built: a drop.
+- Corners: 4 hairpins one above the other, an omega right, a middling bend right, a huge bend that closes into a tight one left.
 - Crossings: a bridge (wood).
 - The country's own dressing: `jungle_tree`, `banana`, `fan_leaf_palm`, `fern`, `latin_yellow`, `latin_green`, `thatch_hut`, `goats`, `field_hands`.
 

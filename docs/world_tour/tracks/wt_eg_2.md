@@ -13,7 +13,6 @@ Game id `wt_eg_2`. Coordinates `22.3369, 31.6256`. Part of the [World Tour](../.
 | | |
 |---|---|
 | Layout | loop, 4 laps of about 2.0 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 12, 6, 0 m |
 | Sky | golden, clouds: clear, horizon: low |
@@ -23,6 +22,7 @@ Game id `wt_eg_2`. Coordinates `22.3369, 31.6256`. Part of the [World Tour](../.
 
 - Road. Required: sand. Built: **sand**.
 - Left. Required: painted houses. Built: open land with hills up to 3 m. Right. Required: Nile. Built: a lake or river.
+- Corners: a square corner right, a middling bend right, a kink left.
 - Crossings: none.
 - The country's own dressing: `date_palm`, `reeds`, `arab_house_white`, `white_dome`, `dhows`, `market`, `herons`, `clay_pots`.
 
@@ -54,6 +54,7 @@ Olive-green, 4 m.
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: blue water. Built: a lake or river. Right. Required: bare hills. Built: open land with hills up to 8 m.
+- Corners: a sweeper right, a kink right.
 - Crossings: none.
 - The country's own dressing: `date_palm`, `bush_dry`, `boulders_sand`, `reeds`, `dhows`, `herons`, `striped_ridge`.
 
@@ -85,6 +86,7 @@ White birds, 50 cm.
 
 - Road. Required: stone paving. Built: **stone_slab**.
 - Left. Required: colossi. Built: open land with hills up to 6 m. Right. Required: cliff. Built: a rock wall.
+- Corners: a hairpin right, a middling bend left.
 - Crossings: none.
 - The country's own dressing: `date_palm`, `bush_dry`, `boulders_sand`, `robed_walkers`, `street_lamps`.
 

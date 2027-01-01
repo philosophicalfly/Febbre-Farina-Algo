@@ -34,6 +34,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import assets  # noqa: E402
 import bridges  # noqa: E402
 import build_tracks as bt  # noqa: E402
+import circuit  # noqa: E402
+from circuit import RUN_OFF, RUN_UP, arc_gap  # noqa: E402
 import exact  # noqa: E402
 import fast  # noqa: E402
 import scenery  # noqa: E402
@@ -44,520 +46,19 @@ import vibes  # noqa: E402
 from placer import Placer, emptiest  # noqa: E402
 from surfaces import LANES, SURFACES  # noqa: E402
 
-VERSION = 11  # algo_lib.gd replaces undriven tracks older than its own VERSION
-SHRINK = 0.8               # a lap is laid out, then built this much smaller
+VERSION = 12  # algo_lib.gd replaces undriven tracks older than its own VERSION
 # The kinds of track, one of each in turn: every race is about 8.1 km. race = metres of one lap as
 # built (or of the whole road), laps = how often it is driven.
 TYPES = {"long": dict(race=4050.0, laps=2),
          "regular": dict(race=2700.0, laps=3), "short": dict(race=2025.0, laps=4),
          "eight": dict(race=4050.0, laps=2)}
 SPRINT = dict(race=8100.0, laps=1)  # point to point: World Tour only
-RUN_UP, RUN_OFF = 260.0, 484.0  # built metres of an open road before the start and after the finish; the last of
-# them (roads.LAST_STRETCH) are straight and level, with nothing else ahead: the game repeats them for ever
-MIN_R = 132.0              # the tightest ordinary bend as laid out (105 m built)
-APART = 105.0              # two stretches of road never come nearer than this, but at the crossing
-NEAR_X = 240.0             # metres along the road either side of a crossing that may come nearer
 BUMP, BUMP_HALF = 10.5, 270.0  # the over road climbs this much, over this far each side
 DRIVE = 6.9                # drivable metres beyond the road edge (ArcadeDriver.VERGE)
 CEIL = 8.5                 # tunnel height
+GOLD = 1.2                 # the time of a gold medal over that of circuit.speeds
 
 lin = bt.lin
-
-
-# ---------------------------------------------------------------- layout
-
-def seg_cross(xz):
-    """Where a closed polyline crosses itself: [(i, j, acute angle in degrees)]."""
-    d = np.roll(xz, -1, 0) - xz
-    # only pieces that start within two lengths of each other can meet
-    i, j = bt.near_pairs(xz, 2 * np.sqrt((d * d).sum(1).max()) + 1, 2)
-    (ax, az), one, two = (xz[j] - xz[i]).T, d[i], d[j]
-    den = one[:, 0] * two[:, 1] - one[:, 1] * two[:, 0]
-    safe = np.where(np.abs(den) < 1e-9, 1.0, den)
-    t = (ax * two[:, 1] - az * two[:, 0]) / safe
-    u = (ax * one[:, 1] - az * one[:, 0]) / safe
-    hit = (np.abs(den) > 1e-9) & (t >= 0) & (t < 1) & (u >= 0) & (u < 1)
-    out = []
-    for p, q in zip(i[hit], j[hit]):
-        c = abs(float(exact.dot(d[p], d[q])) / (exact.norm(d[p]) * exact.norm(d[q])))
-        out.append((int(p), int(q), math.degrees(exact.acos(min(c, 1.0)))))
-    return sorted(out)
-
-
-def arc_gap(a, b, length):
-    return np.abs((a - b + length / 2) % length - length / 2)
-
-
-def separated(xz, length, cross):
-    """No two stretches of road near each other, save the two branches around a crossing."""
-    n = len(xz)
-    s = np.arange(n) * length / n
-    i, j = bt.near_pairs(xz, APART, 230.0 * n / length - 1)
-    bad = arc_gap(s[i], s[j], length) > 230.0
-    if cross:
-        na = arc_gap(s, s[cross[0]], length) < NEAR_X
-        nb = arc_gap(s, s[cross[1]], length) < NEAR_X
-        bad &= ~((na[i] & nb[j]) | (nb[i] & na[j]))
-    return not bad.any()
-
-
-# ---------------------------------------------------------------- circuit design
-# A lap is written as a sequence of corner motifs taken from real circuits (hairpin into a straight,
-# chicane, esses, double apex, a bend that tightens or opens) with straights between them. The
-# straights' lengths are then solved so that the lap closes on itself at the length asked for,
-# the curvature is eased in and out of every corner, and the most varied of many sound candidates
-# is the one that is built. After McMillan, "A rational approach to racing game track design"
-# (corner variety, straights with a purpose) and the diversity measure of Loiacono, Cardamone and
-# Lanzi (variety of curvature along the lap).
-
-CHARACTERS = {
-    # name: (what the card says, motifs that must appear, motifs to draw the rest from)
-    "power": ("Long straights into heavy braking", ("hairpin", "hairpin"), ("square", "kink", "chicane", "sweeper")),
-    "flowing": ("Linked esses and fast sweepers", ("esses", "sweeper"), ("sweeper", "opening", "medium", "kink")),
-    "technical": ("Hairpins, chicanes, double apexes", ("hairpin", "chicane", "double"), ("square", "medium", "esses")),
-    "speedway": ("Fast and wide open", ("sweeper", "sweeper"), ("kink", "medium", "chicane", "tightening", "opening")),
-    "grand prix": ("A bit of everything", ("hairpin", "esses", "tightening"), ("sweeper", "chicane", "double", "square")),
-}
-
-
-class Dice:
-    """Throws exactly what a numpy Generator (PCG64) would, many times faster: a search for a lap throws a million
-    single dice. `settle` leaves the generator where its own throws would have."""
-
-    def __init__(self, rng):
-        self.bits = rng.bit_generator
-        self.before = self.bits.state
-        self.has_half, self.half = self.before["has_uint32"], self.before["uinteger"]  # numpy keeps the unused half of a number
-        self.pool, self.fetched = [], 0  # numbers to come, the next one last
-
-    def raw(self):
-        if not self.pool:
-            self.pool = self.bits.random_raw(4096)[::-1].tolist()
-            self.fetched += 4096
-        return self.pool.pop()
-
-    def random(self):
-        return (self.raw() >> 11) * 2.0 ** -53
-
-    def uniform(self, low, high):
-        raw = self.pool.pop() if self.pool else self.raw()  # not through random(): this is the busiest line of all
-        return low + (high - low) * ((raw >> 11) * 2.0 ** -53)
-
-    def integers(self, low, high):
-        """Lemire's method on 32 bits, as numpy does for a small range."""
-        size = high - low
-        if size == 1:
-            return low
-        while True:
-            if self.has_half:
-                number, self.has_half = self.half, 0
-            else:
-                number = self.raw()
-                self.half, self.has_half = number >> 32, 1
-                number &= 0xFFFFFFFF
-            number *= size
-            if number & 0xFFFFFFFF >= (1 << 32) % size:
-                return low + (number >> 32)
-
-    def settle(self):
-        self.bits.state = self.before
-        self.bits.advance(self.fetched - len(self.pool))
-        self.bits.state = dict(self.bits.state, has_uint32=self.has_half, uinteger=self.half)
-
-
-def motif(rng, name, d):
-    """Corner(s) turning towards d (+1 / -1): [("c", degrees, radius) | ("g", length)], and
-    which of its corners may be opened or closed to make the lap add up."""
-    u = rng.uniform
-    if name == "hairpin":
-        return [("c", d * u(150, 180), u(MIN_R, 150))]
-    if name == "square":
-        return [("c", d * u(75, 105), u(MIN_R, 165))]
-    if name == "medium":
-        return [("c", d * u(45, 95), u(150, 220))]
-    if name == "sweeper":
-        return [("c", d * u(60, 130), u(230, 320))]
-    if name == "kink":
-        return [("c", d * u(15, 32), u(280, 450))]
-    if name == "chicane":
-        a, r = u(36, 52), u(MIN_R, 150)
-        return [("c", d * a, r), ("g", u(15, 40)), ("c", -d * a, r)]
-    if name == "esses":
-        out = []
-        for k in range(int(rng.integers(3, 5))):
-            out += [("c", d * (-1) ** k * u(38, 66), u(MIN_R, 190)), ("g", u(0, 25))]
-        return out[:-1]
-    if name == "double":
-        r = u(MIN_R, 165)
-        return [("c", d * u(55, 75), r), ("g", u(70, 120)), ("c", d * u(55, 75), r * u(0.9, 1.15))]
-    parts = [("c", d * u(28, 42), u(240, 300)), ("c", d * u(34, 50), u(160, 190)), ("c", d * u(36, 58), u(MIN_R, 145))]
-    return parts if name == "tightening" else parts[::-1]
-
-
-# also in native/search.c
-ADJUSTABLE = {"square": (60, 125), "medium": (30, 120), "sweeper": (40, 160), "hairpin": (130, 195), "kink": (10, 45)}
-
-
-def side(rng, character, must, count, target, bay):
-    """Motifs whose turning adds up to `target` degrees (the `must` ones among `count`, more if
-    the sum needs them), or None. `bay`: one of them is a big corner the other way."""
-    rest = CHARACTERS[character][2]
-    way = 1 if target > 0 else -1
-    built = []
-
-    def put(name, d):
-        built.insert(int(rng.integers(0, len(built) + 1)), [name, motif(rng, name, d)])
-
-    for n in list(must) + [rest[rng.integers(0, len(rest))] for _ in range(max(count - len(must), 0))]:
-        # now and then a corner the other way: that is what gives a circuit its inward bays
-        put(n, -way if n in ("square", "medium", "sweeper") and rng.random() < 0.15 else way)
-    if bay:
-        put("bay", -way)
-    for _extra in range(4):
-        turns, free = [], []  # the degrees of every corner; (where in them, parts, sign, least, most) of those that may change
-        for n, parts in built:
-            if n in ADJUSTABLE:
-                free.append((len(turns), parts, math.copysign(1.0, parts[0][1]), *ADJUSTABLE[n]))
-            turns += [p[1] for p in parts if p[0] == "c"]
-        for _ in range(6):
-            left = target - sum(turns)
-            if abs(left) < 0.01 or not free:
-                break
-            for k, _, sign, low, high in free:
-                turns[k] = sign * min(max(sign * turns[k] + sign * left / len(free), low), high)
-        for k, parts, *_ in free:
-            parts[0] = ("c", turns[k], parts[0][2])
-        if abs(left) < 0.01:
-            return [parts for _, parts in built]
-        put(("square", "medium", "sweeper")[rng.integers(0, 3)], way if left * way > 0 else -way)
-    return None
-
-
-CLOSES = 4.0  # metres a lap may miss its own start, or its length, by: `trace` spreads them over the lap
-# ways to look at whether a lap can close: every 15 degrees, each with the lap's length counted for, against or not at all
-WAYS = np.array([(exact.cos(a), exact.sin(a), k) for a in np.arange(24) * math.pi / 12 for k in (-1.0, -0.5, 0.0, 0.5, 1.0)])
-WAYS_SPAN = np.abs(WAYS).sum(1)
-
-
-def pseudo_inverse(A):
-    """Of three equations, or None where they are not independent: all the straights run in two directions."""
-    square = exact.dot(A, A.T)
-    inverse = np.stack([np.cross(square[(i + 1) % 3], square[(i + 2) % 3]) for i in range(3)], 1)
-    size = (square[0] * inverse[:, 0]).sum()
-    return None if abs(size) < 1e-10 else exact.dot(A.T, inverse / size)
-
-
-def assemble(rng, kind, character, total):
-    """A candidate lap: its pieces, with the straights' lengths solved."""
-    pieces, free = [], []  # free: (index in pieces, shortest, longest)
-    must = CHARACTERS[character][1]
-
-    def straight(low, high):
-        free.append((len(pieces), low, high))
-        pieces.append(["g", float(rng.uniform(low, high))])
-
-    scale = total / 3365.0
-    long_ = min(max(scale, 0.75), 1.2)
-
-    def add(motifs):
-        for k, parts in enumerate(motifs):
-            if k:
-                straight(20, 320)
-            pieces.extend([list(p) for p in parts])
-
-    if kind == "loop":
-        motifs = side(rng, character, must, int(round(rng.integers(4, 7) * min(max(scale, 0.75), 1.6))), 360.0,
-                      rng.random() < 0.85)
-        if motifs is None:
-            return None
-        straight(450 * long_, 750 * long_)  # the main straight
-        add(motifs)
-        k = int(rng.integers(1, len(free)))  # and one more long one, somewhere
-        free[k] = (free[k][0], 250 * long_, 560 * long_)
-    else:
-        turn = rng.uniform(245, 290)
-        more = min(max(scale, 1.0), 1.5)
-        first = side(rng, character, must[::2], int(round(rng.integers(2, 4) * more)), turn, rng.random() < 0.25)
-        second = side(rng, character, must[1::2], int(round(rng.integers(2, 4) * more)), -turn, rng.random() < 0.25)
-        if first is None or second is None:
-            return None
-        straight(300, 700)
-        add(first)
-        straight(300, 700)
-        add(second)
-    # most laps are too long or too short however their straights are chosen
-    arcs = 0.0
-    free_at = {f[0] for f in free}
-    for k, p in enumerate(pieces):
-        if p[0] == "c":
-            arcs += p[2] * abs(math.radians(p[1]))
-        elif k not in free_at:
-            arcs += p[1]
-    if len(free) < 3 or arcs + sum(f[1] for f in free) > total or arcs + sum(f[2] for f in free) < total:
-        return None
-    # solve the straights: the headings give two closing equations, the lap length the third
-    heading, x_end, z_end, rows = 0.0, 0.0, 0.0, []
-    for k, p in enumerate(pieces):
-        if p[0] == "c":
-            a = math.radians(p[1])
-            r = math.copysign(p[2], a)
-            x_end += r * (exact.sin(heading + a) - exact.sin(heading))
-            z_end += r * (exact.cos(heading) - exact.cos(heading + a))
-            heading += a
-        elif k in free_at:
-            rows.append((exact.cos(heading), exact.sin(heading), 1.0))
-        else:
-            x_end += p[1] * exact.cos(heading)
-            z_end += p[1] * exact.sin(heading)
-    A = np.array(rows).T
-    b = np.array([-x_end, -z_end, total - arcs])
-    low, high = np.array([f[1] for f in free], float), np.array([f[2] for f in free], float)
-    # no choice of straights reaches far enough some way: it cannot close
-    push = exact.dot(WAYS, A)
-    if (np.where(push > 0, push * high, push * low).sum(1) < exact.dot(WAYS, b) - CLOSES * WAYS_SPAN).any():
-        return None
-    x = np.array([pieces[f[0]][1] for f in free])
-    pinv = pseudo_inverse(A)
-    if pinv is None:
-        return None
-    aim, keep = exact.dot(pinv, b), np.eye(len(x)) - exact.dot(pinv, A)
-    for _ in range(20):
-        for _ in range(10):
-            was, x = x, np.minimum(np.maximum(aim + exact.dot(keep, x), low), high)
-        if (x == was).all():
-            break
-    if np.abs(exact.dot(A, x) - b).max() > CLOSES:
-        return None
-    for f, length in zip(free, x):
-        pieces[f[0]][1] = float(length)
-    return pieces
-
-
-def trace(pieces):
-    """The lap as points every 2 m, the curvature eased into and out of each corner."""
-    at, turned = [0.0], [0.0]
-    for p in pieces:
-        length = p[2] * math.radians(abs(p[1])) if p[0] == "c" else p[1]
-        at.append(at[-1] + length)
-        turned.append(turned[-1] + (math.radians(p[1]) if p[0] == "c" else 0.0))
-    total = at[-1]
-    n = int(round(total / 2.0))
-    ds = total / n
-    k = np.diff(exact.interp(np.arange(n + 1) * ds, at, turned)) / ds
-    for _ in range(2):  # two passes of a moving average: a clothoid-like entry and exit
-        k = exact.smoothed(np.concatenate([k[-8:], k, k[:8]]), 17)
-    heading = np.cumsum(k * ds)
-    xz = np.cumsum(np.stack([exact.cos(heading), exact.sin(heading)], 1) * ds, axis=0)
-    xz -= np.outer(np.arange(1, n + 1) / n, xz[-1] - xz[0] + np.array([exact.cos(heading[0]), exact.sin(heading[0])]) * ds)
-    return xz - xz.mean(0), total, k
-
-
-def hull_area(pts):
-    pts = sorted(map(tuple, pts))
-
-    def half(seq):
-        out = []
-        for p in seq:
-            while len(out) > 1 and (out[-1][0] - out[-2][0]) * (p[1] - out[-2][1]) - (out[-1][1] - out[-2][1]) * (p[0] - out[-2][0]) <= 0:
-                out.pop()
-            out.append(p)
-        return out[:-1]
-
-    h = np.array(half(pts) + half(pts[::-1]))
-    return abs(float(exact.dot(h[:, 0], np.roll(h[:, 1], -1)) - exact.dot(h[:, 1], np.roll(h[:, 0], -1)))) / 2
-
-
-def interest(xz, k, pieces, beat):
-    """How much there is to drive: variety of curvature, changes of direction, a real straight,
-    a shape with bays rather than a blob. Its shape is only measured if it could still score more than `beat`."""
-    ak = np.abs(k)
-    band = np.digitize(ak, [1 / 600, 1 / 220, 1 / 140]) * np.where(k >= 0, 1, -1)
-    share = np.unique(band, return_counts=True)[1] / len(k)
-    entropy = float(-(share * exact.log(share)).sum())
-    corners = [p[1] for p in pieces if p[0] == "c"]
-    changes = sum(1 for a, b in zip(corners, corners[1:] + corners[:1]) if a * b < 0)
-    longest = max(p[1] for p in pieces if p[0] == "g")
-    straight = float((ak < 1 / 600).mean())
-    if 2.0 * entropy + 0.25 * min(changes, 8) + min(longest, 650) / 260.0 + 2.2 - 4.0 * abs(straight - 0.40) < beat:
-        return -math.inf
-    bays = 1.0 - min(abs(float(exact.dot(xz[:, 0], np.roll(xz[:, 1], -1)) - exact.dot(xz[:, 1], np.roll(xz[:, 0], -1)))) / 2
-                     / hull_area(xz[::6]), 1.0)
-    (x, z), mid = xz.T, (xz * xz).sum() / 2
-    off = exact.hypot(((x * x).sum() - (z * z).sum()) / 2, (x * z).sum())
-    return (2.0 * entropy + 0.25 * min(changes, 8) + min(longest, 650) / 260.0 + 7.0 * min(bays, 0.30)
-            - 4.0 * abs(straight - 0.40) - 0.8 * max(math.sqrt((mid + off) / (mid - off)) - 2.2, 0.0))
-
-
-def attempt(dice, kind, character, race):
-    """One try at a lap: (its pieces, points and curvature as drawn; xz every 2 m, length and crossing distances or None
-    as built), or None if it is not sound."""
-    pieces = assemble(dice, kind, character, dice.uniform(0.98, 1.02) * race / SHRINK)
-    if pieces is None:
-        return None
-    drawn, length, k_drawn = trace(pieces)
-    if np.abs(k_drawn).max() > 1.0 / (MIN_R - 1.0):
-        return None
-    # built smaller, then one or two corners sharpened into hard ones
-    flat = bt.tighten(drawn * SHRINK)
-    flat, _, length = bt.resample(flat, np.zeros((len(flat), 1)), 2.0)
-    if not 1 <= bt.hard_corners(flat, length / len(flat)) <= 2:
-        return None
-    coarse = flat[::2]
-    cross = None
-    if kind == "loop":
-        if not separated(coarse, length, None) or seg_cross(coarse):
-            return None
-    else:
-        hits = seg_cross(coarse)
-        if len(hits) != 1 or hits[0][2] < 55.0:
-            return None
-        i, j = 2 * hits[0][0], 2 * hits[0][1]
-        n = len(flat)
-        if arc_gap(i, j, n) * 2.0 < 900.0:
-            return None
-        # the road runs nearly straight where it crosses
-        turn = exact.atan2(*np.diff(np.vstack([flat, flat[:2]]), axis=0).T[::-1])
-        k = ((np.diff(turn) + math.pi) % (2 * math.pi) - math.pi)[:n] / (length / n)
-        if max(np.abs(k[np.arange(c - 40, c + 41) % n]).max() for c in (i, j)) > 1.0 / 220.0:
-            return None
-        if not separated(coarse, length, hits[0][:2]):
-            return None
-        cross = (i * length / n, j * length / n)
-    return pieces, drawn, k_drawn, (flat, length, cross)
-
-
-def search(dice, kind, character, race):
-    """The best of many sound laps, or None. native/search.c does the same: keep the two alike."""
-    best, found = None, 0
-    for _ in range(9000):
-        if found >= (30 if kind == "loop" else 14):
-            break
-        lap = attempt(dice, kind, character, race)
-        if lap is None:
-            continue
-        found += 1
-        pieces, drawn, k_drawn, built = lap
-        score = interest(drawn, k_drawn, pieces, best[0] if best else -math.inf)
-        if best is None or score > best[0]:
-            best = (score, built)
-    return best and best[1]
-
-
-def layout(rng, kind, character, race):
-    """The circuit: (xz every 2 m, length, crossing distances or None)."""
-    _, must, rest = CHARACTERS[character]
-    states = fast.search(rng, kind != "loop", race, must, rest, shrink=SHRINK, min_r=MIN_R, apart=APART, near_x=NEAR_X, closes=CLOSES,
-                         hard_radius=bt.HARD_RADIUS, hard_under=bt.HARD_UNDER, window=bt.WINDOW)
-    if states:  # only the winning try is left to do
-        rng.bit_generator.state, after = states
-        built = attempt(Dice(rng), kind, character, race)[-1]
-        rng.bit_generator.state = after
-        return built
-    dice = Dice(rng)
-    built = search(dice, kind, character, race)
-    dice.settle()
-    return built or plain_layout(kind, race)
-
-
-def plain_layout(kind, race):
-    """The dull shape that always passes (never seen unless the dice fail 9000 times)."""
-    t = np.linspace(0, 2 * math.pi, 1500, endpoint=False)
-    if kind == "loop":
-        xz = np.stack([1.25 * exact.cos(t), exact.sin(t)], 1) * 450.0
-    else:
-        xz = np.stack([exact.sin(t), 1.35 * exact.sin(t) * exact.cos(t)], 1) * 560.0
-    xz, _, length = bt.resample(xz, np.zeros((len(xz), 1)), 2.0)
-    xz = xz * (race / length)
-    xz, _, length = bt.resample(xz, np.zeros((len(xz), 1)), 2.0)
-    n = len(xz)
-    if kind == "loop":
-        return xz, length, None
-    i, j, _ = seg_cross(xz[::2])[0]
-    return xz, length, (2 * i * length / n, 2 * j * length / n)
-
-
-def trace_open(pieces):
-    """An open road as points every 2 m, curvature eased like a lap's."""
-    at, turned = [0.0], [0.0]
-    for p in pieces:
-        length = p[2] * math.radians(abs(p[1])) if p[0] == "c" else p[1]
-        at.append(at[-1] + length)
-        turned.append(turned[-1] + (math.radians(p[1]) if p[0] == "c" else 0.0))
-    n = int(at[-1] // 2.0)
-    k = np.diff(exact.interp(np.arange(n + 1) * 2.0, at, turned)) / 2.0
-    for _ in range(2):
-        k = exact.smoothed(np.pad(k, 8, mode="edge"), 17)
-    heading = np.cumsum(k * 2.0)
-    return np.cumsum(np.stack([exact.cos(heading), exact.sin(heading)], 1) * 2.0, axis=0), k
-
-
-def resample_open(xz, step=2.0):
-    d = np.concatenate([[0], np.cumsum(exact.norm(np.diff(xz, axis=0), axis=1))])
-    u = np.arange(int(d[-1] // step)) * step
-    return np.stack([exact.interp(u, d, xz[:, k]) for k in range(2)], 1)
-
-
-def layout_open(rng, character, race):
-    """A road from a start to a finish: straights and corner motifs that keep on heading the
-    same general way, so it never comes back on itself; two or three of the corners are hard."""
-    must, rest = CHARACTERS[character][1], CHARACTERS[character][2]
-    target = race / SHRINK
-    best, found = None, 0
-    for _try in range(3000):
-        if found >= 10:
-            break
-        lead = rng.uniform(220, 380)
-        pieces = [["g", RUN_UP / SHRINK + lead]]
-        heading, body = 0.0, lead
-        names = [str(x) for x in must]
-        hard = sorted(rng.uniform(0.15, 0.9, int(rng.integers(2, 4))))
-        while body < target - 650:
-            d = (1 if rng.random() < 0.5 else -1) if abs(heading) < 30 else (-1 if heading > 0 else 1)
-            if hard and body > hard[0] * target:
-                parts = [("c", d * rng.uniform(95, 140), bt.HARD_RADIUS / SHRINK)]
-                hard.pop(0)
-            else:
-                name = names.pop(0) if names and rng.random() < 0.6 else str(rest[rng.integers(0, len(rest))])
-                parts = motif(rng, name, d)
-            turn = sum(p[1] for p in parts if p[0] == "c")
-            if abs(heading + turn) > 110:  # the other way round
-                parts = [("c", -p[1], p[2]) if p[0] == "c" else p for p in parts]
-                turn = -turn
-            if abs(heading + turn) > 150:
-                continue
-            heading += turn
-            gap = rng.uniform(70, 420)
-            pieces += [list(p) for p in parts] + [["g", gap]]
-            body += gap + sum(p[2] * math.radians(abs(p[1])) if p[0] == "c" else p[1] for p in parts)
-        if target - body < 180:
-            continue
-        pieces.append(["g", target - body + RUN_OFF / SHRINK])
-        xz, k = trace_open(pieces)
-        xz = resample_open(xz * SHRINK)
-        coarse = xz[::2]
-        s = np.arange(len(coarse)) * 4.0
-        dist = exact.hypot(coarse[:, None, 0] - coarse[None, :, 0], coarse[:, None, 1] - coarse[None, :, 1])
-        if ((np.abs(s[:, None] - s[None, :]) > 230.0) & (dist < APART)).any():
-            continue
-        if not runs_on(xz):
-            continue
-        found += 1
-        corners = [p[1] for p in pieces if p[0] == "c"]
-        changes = sum(1 for a, b in zip(corners, corners[1:]) if a * b < 0)
-        score = changes / max(len(corners), 1) + float(np.std(np.abs(k))) * 300.0
-        if best is None or score > best[0]:
-            best = (score, xz)
-    if best is None:  # never seen: a long gentle S
-        x = np.arange(0.0, race + RUN_UP + RUN_OFF, 2.0)
-        best = (0, resample_open(np.stack([x, 220.0 * exact.sin(x / 700.0)], 1)))
-    return best[1] - best[1].mean(0)
-
-
-def runs_on(xz):
-    """Whether the whole road lies behind its last stretch, so that this can go on for ever."""
-    ahead = xz[-1] - xz[-20]
-    past = exact.dot(xz - xz[-1], ahead / exact.norm(ahead))
-    return past[:-int(roads.LAST_STRETCH / 2) - 1].max() < -roads.LAST_STRETCH + 1.0
 
 
 def smoothstep(t):
@@ -597,20 +98,16 @@ def climb(metres, race, heights, closed):
             + (-2 * t3 + 3 * t2) * y[k + 1] + (t3 - t2) * h * m[k + 1])
 
 
-def road(rng, kind, character, form, grade=0.075):
+def road(rng, kind, line, form, grade=0.075):
     """A road by its `form` (shape): the array build_tracks works on (a: x y z fx fz hw surf flags dist bank,
-    every 2 m), the road dictionary (info), its bridge and tunnel samples, where it crosses itself (cross)
-    and its bridges (spans, bridges.py). `kind`: one of TYPES, or sprint."""
+    every 2 m), the road dictionary (info), its bridge and tunnel samples, where it crosses itself (cross),
+    its bridges (spans, bridges.py) and what it is like (circuit.profile). `kind`: one of TYPES, or sprint. `line`: its
+    temper (circuit.CHARACTERS), or the words of its three sectors."""
     target = (SPRINT if kind == "sprint" else TYPES[kind])["race"]
     closed = kind != "sprint"
     for tried in range(12):
-        cross = None
-        if closed:
-            xz, _, cross = layout(rng, "eight" if kind == "eight" else "loop", character, target)
-            length = float(exact.norm(np.diff(np.vstack([xz, xz[:1]]), axis=0), axis=1).sum())
-        else:
-            xz = layout_open(rng, character, target)
-            length = len(xz) * 2.0
+        made = circuit.written(rng, line, target, closed) if isinstance(line, tuple) else circuit.lap(rng, line, target, kind == "eight")
+        xz, length, cross = made.xz, made.length, made.cross
         n = len(xz)
         step = length / n
         s = np.arange(n) * step
@@ -634,18 +131,18 @@ def road(rng, kind, character, form, grade=0.075):
             keep_off = (arc_gap(s, over, length) < 330.0) | (arc_gap(s, under_at, length) < 330.0)
 
         # the start: a straight with room for the grid behind it, clear of the crossing, sector lines too
-        if closed:
+        if made.start is not None:
+            race, start = length if closed else length - RUN_UP - RUN_OFF, made.start
+        else:  # on the main straight, with which a lap's words begin, if that is free
             race, start = length, None
-            for a in rng.permutation(np.arange(0.0, length, 12.0)):
-                if (bend[span(a - 170, a + 130)] < 300.0).any() or keep_off[span(a - 130, a + 90)].any():
+            for a in np.concatenate([rng.permutation(np.arange(160.0, made.profile.longest, 12.0)), rng.permutation(np.arange(0.0, length, 12.0))]):
+                if (bend[span(a - 160, a + 80)] < 200.0).any() or keep_off[span(a - 130, a + 90)].any():
                     continue
                 if not any(crossing[span(a + length * k / 3 - 45, a + length * k / 3 + 45)].any() for k in (1, 2)):
                     start = float(a)
                     break
             if start is None:
                 continue
-        else:
-            race, start = length - RUN_UP - RUN_OFF, RUN_UP
         metres = (s - start) % race if closed else s - start
         third = race / 3
 
@@ -714,7 +211,7 @@ def road(rng, kind, character, form, grade=0.075):
             a[0, 3:5], a[-1, 3:5] = a[1, 3:5], a[-2, 3:5]
         info = dict(length=float(race), total=float(length), closed=closed, target=target,
                     start_s=float(start), surfaces=["tarmac"] * 3, verge=bt.BAND)
-        return SimpleNamespace(a=a, info=info, bridge=bridge, tunnel=tunnel, cross=cross, spans=spans)
+        return SimpleNamespace(a=a, info=info, bridge=bridge, tunnel=tunnel, cross=cross, spans=spans, profile=made.profile)
     raise ValueError("no room for the start line")
 
 
@@ -732,7 +229,6 @@ TAILS = {"long": _LOOP, "regular": _LOOP, "short": _LOOP,
 SEASON = {"petals": "spring", "leaves": "autumn", "snow": "winter"}
 TIME_CHIP = {"noon": "SUNNY DAY", "golden": "GOLDEN HOUR", "neon": "NEON NIGHT", "starry": "STARRY NIGHT", "aurora": "AURORA",
              "mist": "MIST", "snow": "WINTER SUN"}
-LANE_MIX = ((3, 4, 3), (4, 3, 4), (3, 2, 4), (4, 5, 3), (2, 3, 3), (3, 3, 4))
 
 
 def design(rng, plan):
@@ -761,11 +257,15 @@ def design(rng, plan):
     gorges = [(), (), ()]
     if plan["bridge"]:
         gorges[int(rng.integers(0, 3))] = (vibe.bridge,)
-    top = vibe.climb * float(rng.uniform(0.6, 1.0))
+    # a temper of the plan's style that suits the height of the place
+    tempers = circuit.CHARACTERS[plan["character"]]
+    suits = [1.0 / (0.2 + abs(float(exact.log((mood.climb + 6.0) / (1.5 * vibe.climb + 6.0))))) * rng.random() for mood in tempers]
+    mood = tempers[suits.index(max(suits))]
+    top = (mood.climb + vibe.climb) / 2 * float(rng.uniform(0.7, 1.1)) * TYPES[plan["kind"]]["race"] / 2700.0
     form = shape(heights=(0.0, top * float(rng.uniform(0.3, 1.0)), top * float(rng.uniform(0.0, 1.0)), 0.0),
-                 hills=[max(vibe.hills * 0.7, 1.0)] * 3, lanes=LANE_MIX[int(rng.integers(0, len(LANE_MIX)))],
+                 hills=[(mood.hills + vibe.hills * 0.7) / 2] * 3, lanes=mood.lanes[int(rng.integers(0, len(mood.lanes)))],
                  tunnels=share, gorges=gorges)
-    return SimpleNamespace(vibe=vibe, looks=looks, dressing=dressing, paving=paving, sky=sky, clouds=clouds, light=light, form=form)
+    return SimpleNamespace(vibe=vibe, looks=looks, dressing=dressing, paving=paving, sky=sky, clouds=clouds, light=light, form=form, mood=mood)
 
 
 # the colour of bare rock on each kind of ground
@@ -1008,11 +508,8 @@ def check(way, tris, ground, steepest=0.085, deepest=6.0):
         broken.append("uneven samples %.2f..%.2f" % (steps.min(), steps.max()))
     bends = bt.radii(pos[:, [0, 2]], length / n)
     radius = (bends if closed else bends[8:-8]).min()
-    if radius < 52.0:
+    if radius < 34.0:
         broken.append("bend radius %.0f" % radius)
-    hard = bt.hard_corners(pos[:, [0, 2]], length / n, closed)
-    if not 1 <= hard <= (2 if closed else 5):
-        broken.append("%d hard corners" % hard)
     rises = np.abs(np.roll(pos[:, 1], -4) - np.roll(pos[:, 1], 4))
     grade = (rises if closed else rises[4:-4]).max() / (8 * length / n)
     if grade > steepest:
@@ -1187,7 +684,7 @@ def make(out, seed, plan, tell):
             made = design(rng, plan)
             vibe, looks = made.vibe, made.looks
             th = lamplight(made.light, sky)
-            way = road(rng, kind, character, made.form)
+            way = road(rng, kind, made.mood, made.form, made.mood.grade)
             name = named(rng, vibe, kind)
             info, tunnel, cross = way.info, way.tunnel, way.cross
             info["surfaces"] = [SURFACES[p["surface"]]["feel"] for p in made.paving]
@@ -1204,7 +701,7 @@ def make(out, seed, plan, tell):
 
             def finish(meta, blob, data):
                 tell(0.82, "Testing every metre")
-                broken = check(way, world["soup"].triangles(), world["ground"], deepest=40.0 if any(lk["drop"] or lk["lakes"] for lk in looks) else 9.0)
+                broken = check(way, world["soup"].triangles(), world["ground"], made.mood.grade + 0.01, 40.0 if any(lk["drop"] or lk["lakes"] for lk in looks) else 9.0)
                 if broken:
                     raise ValueError("; ".join(broken))
                 tell(0.95, "Saving")
@@ -1218,8 +715,8 @@ def make(out, seed, plan, tell):
                                     clouds=made.clouds, tunnels=n_tunnels, looks=[lk["name"] for lk in looks], dressing=made.dressing)
                 meta["card"] = dict(
                     id=tid, laps=laps, open=False, name=name, name_jp="", chip=chip(vibe, sky),
-                    tagline="%d laps of %.1f km. %s%s." % (laps, km, CHARACTERS[character][0], ", " + ", ".join(extras) if extras else ""),
-                    season=SEASON.get(vibe.effect, "summer"), medals=medals(info["length"]))
+                    tagline="%d laps of %.1f km. %s%s." % (laps, km, made.mood.tells, ", " + ", ".join(extras) if extras else ""),
+                    season=SEASON.get(vibe.effect, "summer"), medals=medals(way.profile))
                 path = os.path.join(out, tid)
                 with open(path + ".bin.gz", "wb") as f:
                     f.write(fast.pack(blob))
@@ -1247,9 +744,9 @@ def make(out, seed, plan, tell):
     raise RuntimeError("could not build %s: %s" % (tid, failures[-1]))
 
 
-def medals(length):
-    """Seconds a lap for gold, silver and bronze."""
-    gold = length / 61.0
+def medals(profile):
+    """Seconds a lap for gold, silver and bronze, from how fast the road can be driven."""
+    gold = profile.time * GOLD
     return dict(gold=round(gold, 1), silver=round(gold * 1.08, 1), bronze=round(gold * 1.26, 1))
 
 
@@ -1265,7 +762,7 @@ def plans(seed, count, recent=()):
             out += [cards[k] for k in rng.permutation(len(cards))]
         return out[:count]
 
-    kinds, characters = deal(list(TYPES)), deal(list(CHARACTERS))
+    kinds, characters = deal(list(TYPES)), deal(list(circuit.CHARACTERS))
     order = [str(v) for v in rng.permutation(list(vibes.VIBES))]
     order.sort(key=lambda v: v in recent)
     nights = max(count // 3, 1)
@@ -1283,6 +780,8 @@ def plans(seed, count, recent=()):
         chosen.append(vibe.key)
         times.append(vibes.pick(rng, choices))
     tunnels = set(rng.choice(count, min(count, int(rng.integers(2, 5))), replace=False).tolist())
+    # a technical lap has no stretch straight enough for a figure of eight to cross itself on
+    kinds = ["long" if kind == "eight" and character == "technical" else kind for kind, character in zip(kinds, characters)]
     return [dict(vibe=chosen[i], sky=times[i], character=characters[i], kind=kinds[i], bridge=bool(rng.random() < 0.5),
                  tunnels=int(rng.integers(1, 3)) if i in tunnels else 0) for i in range(count)]
 
@@ -1412,7 +911,7 @@ def main():
     publish()
     try:
         every = plans(args.seed, args.count, args.recent.split(","))
-        for key, asked, known in (("character", args.character, CHARACTERS), ("vibe", args.vibe, vibes.VIBES)):
+        for key, asked, known in (("character", args.character, circuit.CHARACTERS), ("vibe", args.vibe, vibes.VIBES)):
             for plan, value in zip(every, asked.split(",") if asked else []):
                 if value not in known:
                     raise ValueError("unknown %s: %s" % (key, value))

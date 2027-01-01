@@ -13,7 +13,6 @@ Game id `wt_us_2`. Coordinates `36.9833, -110.1`. Part of the [World Tour](../..
 | | |
 |---|---|
 | Layout | loop, 2 laps of about 4.05 km |
-| Character | speedway: wide, fast sweepers |
 | Width, sector by sector | 3 lanes' worth (15 m), 4 lanes' worth (19 m), 4 lanes' worth (19 m) |
 | Height at the start, the two sector lines and the end | 0, 0, 0, 0 m |
 | Sky | golden, clouds: few, horizon: mesa |
@@ -23,6 +22,7 @@ Game id `wt_us_2`. Coordinates `36.9833, -110.1`. Part of the [World Tour](../..
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: wooden buildings. Built: open land with hills up to 3 m. Right. Required: red flats. Built: open land with hills up to 3 m.
+- Corners: 800 m straight, a sweeper right.
 - Crossings: none.
 - The country's own dressing: `saguaro`, `sagebrush`, `bush_dry`, `general_store`, `shack`, `hoarding_retro`, `parked_classic`, `rusty_wreck`, `wire_poles`, `boulders_red`, `butte`.
 
@@ -54,6 +54,7 @@ Orange locomotives and long wagons.
 
 - Road. Required: red dirt. Built: **red_dirt**.
 - Left. Required: sagebrush. Built: open land with hills up to 4 m. Right. Required: giant buttes. Built: open land with hills up to 4 m.
+- Corners: a huge bend that closes into a tight one right, a middling bend right, a long carousel left.
 - Crossings: none.
 - The country's own dressing: `sagebrush`, `grass_gold`, `boulders_red`, `butte`, `hoodoo`, `horses`, `ranch_fence`.
 
@@ -85,6 +86,7 @@ Grey-green round shrub, 1 m.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: endless desert. Built: open land with hills up to 2 m. Right. Required: mesa horizon. Built: open land with hills up to 2 m.
+- Corners: 600 m straight, a kink right, a hairpin right.
 - Crossings: none.
 - The country's own dressing: `sagebrush`, `bush_dry`, `tumbleweed`, `butte`, `mesas`, `wire_poles`, `hoarding_retro`, `shack`, `crows`.
 

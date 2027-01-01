@@ -13,7 +13,6 @@ Game id `wt_bo_3`. Coordinates `-22.1986, -67.7811`. Part of the [World Tour](..
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 3 lanes' worth (15 m), 4 lanes' worth (19 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 0, 20, 10, 0 m |
 | Sky | golden, clouds: few, horizon: cones |
@@ -23,6 +22,7 @@ Game id `wt_bo_3`. Coordinates `-22.1986, -67.7811`. Part of the [World Tour](..
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: wind-carved rocks. Built: open land with hills up to 8 m. Right. Required: brown plain. Built: open land with hills up to 8 m.
+- Corners: 350 m straight, a sweeper right.
 - Crossings: none.
 - The country's own dressing: `grass_gold`, `bush_dry`, `boulders_red`, `hoodoo`, `llamas`, `slate_stacks`.
 
@@ -54,6 +54,7 @@ Round yellow spiky grass clumps, 0.6 m.
 
 - Road. Required: sand and gravel. Built: **gravel**.
 - Left. Required: red water. Built: a lake or river. Right. Required: white borax banks. Built: open land with hills up to 6 m.
+- Corners: a long carousel right, a square corner left, a kink left.
 - Crossings: none.
 - The country's own dressing: `grass_gold`, `salt_mounds`, `boulders_red`, `llamas`, `flamingos`, `pickup`.
 
@@ -85,6 +86,7 @@ Symmetrical brown cone, snow on top.
 
 - Road. Required: dirt. Built: **dirt**.
 - Left. Required: steaming vents. Built: open land with hills up to 10 m. Right. Required: yellow and red mud. Built: open land with hills up to 10 m.
+- Corners: a huge bend that closes into a tight one right, a middling bend right.
 - Crossings: none.
 - The country's own dressing: `boulders_sand`, `grass_gold`, `steam_vent`, `adobe`, `pickup`, `hoodoo`.
 

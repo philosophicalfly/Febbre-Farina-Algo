@@ -13,9 +13,8 @@ Game id `wt_mx_3`. Coordinates `27.5161, -107.7658`. Part of the [World Tour](..
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 3 lanes' worth (15 m), 3 lanes' worth (15 m), 2 lanes' worth (10.8 m) |
-| Height at the start, the two sector lines and the end | 330, 300, 160, 0 m |
+| Height at the start, the two sector lines and the end | 330, 300, 200, 0 m |
 | Sky | noon, clouds: few, horizon: mesa |
 | Season | summer |
 
@@ -23,6 +22,7 @@ Game id `wt_mx_3`. Coordinates `27.5161, -107.7658`. Part of the [World Tour](..
 
 - Road. Required: dirt. Built: **dirt**.
 - Left. Required: pine forest. Built: open land with hills up to 14 m. Right. Required: log houses. Built: open land with hills up to 14 m.
+- Corners: 600 m straight, a sweeper right, a kink right, 500 m straight, esses right, a square corner right.
 - Crossings: none.
 - The country's own dressing: `pine_tall`, `oak`, `fern`, `log_cabin`, `hoodoo`, `log_pile`, `horses`, `wood_fence`, `boulders_red`.
 
@@ -54,6 +54,7 @@ Tall pine with red-brown trunk.
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: track and bridges. Built: a rock wall. Right. Required: canyon. Built: a drop.
+- Corners: a huge bend that closes into a tight one left, 420 m straight, a middling bend right, a huge bend that closes into a tight one left, a hairpin right, 730 m straight.
 - Crossings: a bridge (wood), a tunnel.
 - The country's own dressing: `pine`, `oak`, `bush_dry`, `boulders_red`, `ranch_fence`, `market`, `goats`.
 
@@ -85,6 +86,7 @@ Railed platform above layered canyon.
 
 - Road. Required: rocky dirt. Built: **lava_gravel**.
 - Left. Required: rock walls. Built: a rock wall. Right. Required: river. Built: a lake or river.
+- Corners: 6 hairpins one above the other, a square corner right, 390 m straight, a middling bend left, 420 m straight.
 - Crossings: a bridge (stone).
 - The country's own dressing: `fan_palm`, `prickly_pear`, `saguaro`, `bush_dry`, `adobe`, `boulders_red`, `goats`, `citrus`, `dry_wall`.
 

@@ -13,7 +13,6 @@ Game id `wt_br_1`. Coordinates `-22.9494, -43.1567`. Part of the [World Tour](..
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | flowing: linked medium-speed curves |
 | Width, sector by sector | 4 lanes' worth (19 m), 3 lanes' worth (15 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 0, 14, 34, 0 m |
 | Sky | sunset, clouds: few, horizon: islands |
@@ -23,6 +22,7 @@ Game id `wt_br_1`. Coordinates `-22.9494, -43.1567`. Part of the [World Tour](..
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: beach and sea. Built: the sea. Right. Required: hotel towers. Built: open land with hills up to 2 m.
+- Corners: 380 m straight, a sweeper right.
 - Crossings: none.
 - The country's own dressing: `coconut_palm`, `royal_palm`, `bush`, `latin_white`, `latin_yellow`, `flats`, `office`, `town`, `parasols`, `bathers`, `surfboards`, `strollers`, `white_sails`, `yacht`, `iron_lamps`.
 
@@ -54,6 +54,7 @@ Low glass and steel beach bar, 3 m, with coconut palms around.
 
 - Road. Required: cobbles. Built: **cobbles**.
 - Left. Required: white colonial walls. Built: open land with hills up to 14 m. Right. Required: painted houses on a slope. Built: open land with hills up to 14 m.
+- Corners: a square corner right, a chicane right, a square corner left.
 - Crossings: a tunnel.
 - The country's own dressing: `town`, `latin_yellow`, `latin_blue`, `latin_red`, `latin_green`, `coconut_palm`, `bougainvillea`, `market`, `strollers`, `fruit_stand`, `iron_lamps`, `doves`.
 
@@ -85,6 +86,7 @@ Open-sided yellow wooden tram, 9 m, on rails.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: rainforest rock wall. Built: open land with hills up to 22 m. Right. Required: drop to Guanabara Bay. Built: the sea.
+- Corners: a hairpin right, a middling bend left, a hairpin right.
 - Crossings: a bridge (concrete).
 - The country's own dressing: `jungle_tree`, `coconut_palm`, `jungle_giant`, `fern`, `banana`, `latin_red`, `latin_yellow`, `boulders_moss`, `crag`, `parrots`, `yacht`.
 

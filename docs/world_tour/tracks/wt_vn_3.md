@@ -13,9 +13,8 @@ Game id `wt_vn_3`. Coordinates `23.2408, 105.4108`. Part of the [World Tour](../
 | | |
 |---|---|
 | Layout | point to point, once over about 8.1 km |
-| Character | technical: tight sequences and hairpins |
 | Width, sector by sector | 2 lanes' worth (10.8 m), 2 lanes' worth (10.8 m), 2 lanes' worth (10.8 m) |
-| Height at the start, the two sector lines and the end | 0, 120, 290, 200 m |
+| Height at the start, the two sector lines and the end | 0, 90, 300, 200 m |
 | Sky | overcast, clouds: broken, horizon: karst |
 | Season | summer |
 
@@ -23,6 +22,7 @@ Game id `wt_vn_3`. Coordinates `23.2408, 105.4108`. Part of the [World Tour](../
 
 - Road. Required: stone paving. Built: **stone_slab**.
 - Left. Required: stone houses. Built: open land with hills up to 24 m. Right. Required: market. Built: open land with hills up to 24 m.
+- Corners: a square corner left, a chicane left, 550 m straight, a hairpin right, a huge bend that closes into a tight one left, a middling bend right, a square corner right.
 - Crossings: a bridge (stone).
 - The country's own dressing: `blossom_white`, `bamboo`, `rice_steps`, `china_house`, `dry_wall`, `scooters`, `field_hands`, `boulders`.
 
@@ -54,6 +54,7 @@ Pink flowering gnarled tree.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: buckwheat. Built: open land with hills up to 30 m. Right. Required: karst cones. Built: a drop.
+- Corners: 6 hairpins one above the other, a middling bend right, 440 m straight, a kink left.
 - Crossings: a bridge (stone).
 - The country's own dressing: `rice_steps`, `bamboo`, `fern`, `green_karst`, `boulders`, `goats`, `dry_wall`.
 
@@ -85,6 +86,7 @@ Curved green and gold steps.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: limestone wall. Built: a rock wall. Right. Required: river gorge. Built: a drop.
+- Corners: an omega left, a double corner right, 460 m straight, a huge bend that closes into a tight one right, a long carousel left.
 - Crossings: a bridge (wood).
 - The country's own dressing: `fern`, `bush`, `boulders`, `green_karst`, `scooters`, `goats`.
 

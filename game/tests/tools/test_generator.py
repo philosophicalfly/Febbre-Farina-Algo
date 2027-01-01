@@ -13,23 +13,10 @@ import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "febbre"))
 import algo_tracks as at  # noqa: E402
 import build_tracks as bt  # noqa: E402
+import circuit  # noqa: E402
+import exact  # noqa: E402
 import fast  # noqa: E402
-
-# Dice throws what numpy throws, and leaves the generator where numpy would
-for seed in range(20):
-    plain, dice_rng, mix = np.random.default_rng(seed), np.random.default_rng(seed), np.random.default_rng(1000 + seed)
-    for rng in (plain, dice_rng)[:2 if seed % 2 else 0]:
-        rng.integers(0, 5)  # half a number is left over
-    for _ in range(3):
-        dice = at.Dice(dice_rng)
-        for _ in range(int(mix.integers(0, 6000))):
-            what, low = mix.integers(0, 3), int(mix.integers(0, 5))
-            args = [(), (-2.5, 40.0), (low, low + int(mix.integers(1, 9)))][what]
-            name = ("random", "uniform", "integers")[what]
-            mine, theirs = getattr(dice, name)(*args), getattr(plain, name)(*args)
-            assert abs(mine - theirs) < 1e-12, (name, args, mine, theirs)
-        dice.settle()
-        assert plain.bit_generator.state == dice_rng.bit_generator.state
+import preview  # noqa: E402
 
 # near_pairs finds what the table of all distances shows
 rng = np.random.default_rng(0)
@@ -43,7 +30,7 @@ for k in range(200):
     assert set(zip(i[far], j[far])) == set(zip(*bt.near_pairs(xz, reach, apart, closed)))
 
 # intrusions counts what a look at every point and every metre of road counts
-way = at.road(np.random.default_rng(3), "eight", "flowing", at.shape(), 0.075).a.astype(float)
+way = at.road(exact.Rng(3), "eight", circuit.CHARACTERS["flowing"][0], at.shape()).a.astype(float)
 pos, hw, fwd = way[:, :3], way[:, 5], way[:, 3:5]
 at_road = pos[rng.integers(0, len(pos), 6000)] + rng.uniform((-25, -4, -25), (25, 9, 25), (6000, 3))
 tris = at_road[:, None] + rng.uniform(-3, 3, (6000, 3, 3))
@@ -55,20 +42,7 @@ for part in np.array_split(points, 60):
     count += int((hit & (along <= 1.15) & (rise < 5.5)).any(1).sum())
 assert count > 1000 and at.intrusions(tris, pos, hw, fwd) == count, (count, at.intrusions(tris, pos, hw, fwd))
 
-# the C finds the lap that the Python search finds, and leaves the dice where that leaves them
 assert fast.LIB, "no native library for this machine: see tools/febbre/native/build.sh"
-import preview  # noqa: E402
-
-library = fast.LIB
-for seed in range(40):
-    kind, race = (("loop", 4050.0), ("loop", 2700.0), ("loop", 2025.0), ("eight", 4050.0))[seed % 4]
-    found = []
-    for fast.LIB in (library, None):
-        rng = np.random.default_rng([seed, 5])
-        xz, length, cross = at.layout(rng, kind, list(at.CHARACTERS)[seed % 5], race)
-        found.append((xz.tobytes(), length, cross, rng.bit_generator.state))
-    assert found[0] == found[1], (seed, kind, race)
-fast.LIB = library
 
 # a track built with the C is the track built without it
 with tempfile.TemporaryDirectory() as native, tempfile.TemporaryDirectory() as python:

@@ -13,7 +13,6 @@ Game id `wt_nz_2`. Coordinates `-43.7333, 170.0956`. Part of the [World Tour](..
 | | |
 |---|---|
 | Layout | loop, 3 laps of about 2.7 km |
-| Character | speedway: wide, fast sweepers |
 | Width, sector by sector | 4 lanes' worth (19 m), 4 lanes' worth (19 m), 3 lanes' worth (15 m) |
 | Height at the start, the two sector lines and the end | 0, 10, 40, 0 m |
 | Sky | noon, clouds: few, horizon: alps |
@@ -23,6 +22,7 @@ Game id `wt_nz_2`. Coordinates `-43.7333, 170.0956`. Part of the [World Tour](..
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: lupins. Built: open land with hills up to 8 m. Right. Required: turquoise lake. Built: a lake or river.
+- Corners: 600 m straight, a square corner right, a square corner right.
 - Crossings: none.
 - The country's own dressing: `lupins`, `pine`, `grass_gold`, `sheep`, `ranch_fence`, `farmhouse`, `boulders`.
 
@@ -54,6 +54,7 @@ White domes on a brown hill.
 
 - Road. Required: asphalt. Built: **asphalt**.
 - Left. Required: milky lake. Built: a lake or river. Right. Required: tussock. Built: open land with hills up to 6 m.
+- Corners: a sweeper left.
 - Crossings: none.
 - The country's own dressing: `grass_gold`, `lupins`, `pine`, `sheep`, `ranch_fence`, `boulders`, `parked_car`.
 
@@ -85,6 +86,7 @@ Golden clumps, 0.8 m.
 
 - Road. Required: gravel. Built: **gravel**.
 - Left. Required: moraine. Built: open land with hills up to 20 m. Right. Required: glacier. Built: open land with hills up to 20 m.
+- Corners: a hairpin right, a kink right, a square corner right.
 - Crossings: a bridge (steel).
 - The country's own dressing: `grass_gold`, `snow_grass`, `boulders`, `pine`, `snow_crag`, `camp`.
 
