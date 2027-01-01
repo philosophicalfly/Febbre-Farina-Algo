@@ -82,12 +82,12 @@ func _process(delta: float) -> bool:
 				_shot("1-menu")
 				_ok(main.ui.online.page == "home", "online opens")
 				if not _has("--watch"):
-					online.open("TESTER", [3, {"bots": 0, "car": 0, "colour": 0, "flags": 0}])
+					online.open("TESTER", [3, {"bots": 0, "car": 0, "colour": 0, "flags": 0, "gems": 0}])
 				_next()
 		2:
 			if _has("--watch"):
 				if FileAccess.file_exists(code_file) and t > 12.0: # their race is on by now
-					online.open("TESTER", [4, {"code": FileAccess.get_file_as_string(code_file), "car": 0, "colour": 0}])
+					online.open("TESTER", [4, {"code": FileAccess.get_file_as_string(code_file), "car": 0, "colour": 0, "gems": 0}])
 					step = 3
 					_next()
 			elif not online.room().is_empty():
