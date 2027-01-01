@@ -5,7 +5,7 @@
 ## Connection
 
 ENet, 2 channels. Channel 0 reliable ordered (lobby, results). Channel 1 `FLAG_UNSEQUENCED` (inputs,
-snapshots, ping). `VERSION = 7`. `RULES` is a fingerprint of the files both ends must share, kept as a constant because an
+snapshots, ping). `VERSION = 8`. `RULES` is a fingerprint of the files both ends must share, kept as a constant because an
 exported game has no source to hash; `tests/net/test_rules.gd` fails and names the new value when they change.
 On a public server all of it is DTLS, with the server's own certificate, which is built into the game.
 
