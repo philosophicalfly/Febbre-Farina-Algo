@@ -459,6 +459,9 @@ func _set_gem(rows: Array) -> void:
 		return
 	_gem = UIApi.game().world_tour.gems.get(str(result["map_id"]), Amethyst.random())
 	_gem_line.text = "AMETHYST  ·  " + Amethyst.credit(rows)
+	var opened: Dictionary = UIApi.game().new_car
+	if not opened.is_empty():
+		_gem_line.text += "\nNEW CAR IN THE GARAGE: " + str(opened["name"]).to_upper()
 	_gem_line.visible = true
 	_gem_in = 0.0
 	UIApi.stinger(&"record")

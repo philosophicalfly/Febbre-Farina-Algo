@@ -9,8 +9,8 @@ const Race := preload("res://scripts/net/race_wire.gd")
 const LAYOUT := {
 	P.Msg.HELLO: [["protocol", "u16"], ["version", "u32"], ["rules", "u32"], ["name", "str"]],
 	P.Msg.WELCOME: [["player_id", "u32"], ["tick_rate", "u16"], ["snapshot_every", "u16"]],
-	P.Msg.CREATE: [["bots", "u8"], ["car", "u8"], ["colour", "u8"], ["flags", "u8"]],
-	P.Msg.JOIN: [["code", "str"], ["car", "u8"], ["colour", "u8"]],
+	P.Msg.CREATE: [["bots", "u8"], ["car", "u8"], ["colour", "u8"], ["flags", "u8"], ["gems", "u8"]],
+	P.Msg.JOIN: [["code", "str"], ["car", "u8"], ["colour", "u8"], ["gems", "u8"]],
 	P.Msg.REJOIN: [["code", "str"], ["token", "u64"]],
 	P.Msg.SET: [["car", "u8"], ["colour", "u8"], ["bots", "u8"], ["state", "u8"], ["loaded", "u8"]],
 	P.Msg.PICK: [["cup", "u8"], ["track", "str"]],

@@ -55,6 +55,7 @@ var _reset := false
 var _beat := -1
 var _waiting_grid: Dictionary = {} ## it came while the track was still loading
 var _name := ""
+var _gems := 0 ## the amethysts we came in with
 var _entry: Array = [] ## the lobby message that gets us in: [type, body]
 var _seat: Dictionary = {} ## {"code", "token"} once we have one
 var tracks: Array = [] ## the rows of the last TRACKS: what may be raced, and what this room has chosen
@@ -100,6 +101,7 @@ func track_row(id: String) -> Dictionary:
 func open(driver_name: String, message: Array) -> void:
 	leave()
 	_name = driver_name
+	_gems = message[1]["gems"]
 	if server == "":
 		_drop("THERE IS NO PUBLIC SERVER YET")
 		return
@@ -298,7 +300,7 @@ func _on_error(code: int, final: bool) -> void:
 	var why: String = MESSAGES.get(code, "SOMETHING WENT WRONG")
 	if code == P.Err.BAD_CODE and _entry[0] == P.Msg.REJOIN:
 		# our seat is no longer held: go back in as somebody new
-		_entry = [P.Msg.JOIN, {"code": _seat["code"], "car": _mine["car"], "colour": _mine["colour"]}]
+		_entry = [P.Msg.JOIN, {"code": _seat["code"], "car": _mine["car"], "colour": _mine["colour"], "gems": _gems}]
 		_seat = {}
 		client.send(_entry[0], _entry[1])
 	elif code == P.Err.VERSION:

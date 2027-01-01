@@ -33,6 +33,7 @@ const CHOICES := [
 ]
 const DEVELOPER := [
 	["world_open_all", "World Tour", [false, true], ["Earned", "All open"]],
+	["cars_open_all", "Cars", [false, true], ["By amethyst", "All open"]],
 ]
 const VOLUMES := [["master_volume", "Master"], ["music_volume", "Music"], ["sfx_volume", "Effects"]]
 
@@ -265,7 +266,7 @@ func _redo_tour(raced: bool, button: InkButton) -> void:
 	if not missing.is_empty():
 		more += " %d tracks are then built, about %d MB." % [missing.size(), _megabytes(missing)]
 	if await _confirm.ask("Complete the World Tour?" if raced else "Reset the World Tour?",
-			more if raced else "All its medals, amethysts and opened countries are lost.",
+			more if raced else "All its medals, amethysts, opened countries and the cars they opened are lost.",
 			"Cancel", "Complete" if raced else "Reset"):
 		UIApi.game().redo_world_tour(raced)
 	button.grab_focus()

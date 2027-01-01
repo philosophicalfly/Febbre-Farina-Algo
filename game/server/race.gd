@@ -63,16 +63,18 @@ var level := "" ## the bots' difficulty, "": none
 var _news := 0 ## bit per slot: something has happened to this car since the last snapshots
 
 
-## Fifteen bots, strongest first, each with a name and a car: [{"bot", "name", "car", "colour"}].
-static func draw_bots(dice: RandomNumberGenerator) -> Array:
+## Fifteen bots, strongest first, each with a name and one of the cars that the host's amethysts allow them:
+## [{"bot", "name", "car", "colour"}].
+static func draw_bots(dice: RandomNumberGenerator, gems: int) -> Array:
 	var names := Bots.names(dice)
+	var cars := Specs.bot_cars(gems)
 	return range(Bots.COUNT).map(func(rank: int) -> Dictionary: return {"bot": rank, "name": names[rank],
-			"car": dice.randi_range(0, P.CARS - 1), "colour": dice.randi_range(0, P.COLOURS - 1)})
+			"car": cars[dice.randi_range(0, cars.size() - 1)], "colour": dice.randi_range(0, P.COLOURS - 1)})
 
 
 ## `humans`: [{"id", "name", "car", "colour"}] in the order they joined. `bots`: their difficulty, "" for none;
-## they fill the grid, those of `regulars` (as draw_bots) or else any.
-func setup(data: RefCounted, humans: Array, bots: String, lap_count: int, race_seed: int, now_tick: int, regulars: Array = []) -> void:
+## they fill the grid, those of `regulars` (as draw_bots) or else any that `gems` allow.
+func setup(data: RefCounted, humans: Array, bots: String, lap_count: int, race_seed: int, now_tick: int, gems: int, regulars: Array = []) -> void:
 	seed_value = race_seed
 	laps = lap_count if data.track.closed else 1
 	t0 = now_tick
@@ -87,7 +89,7 @@ func setup(data: RefCounted, humans: Array, bots: String, lap_count: int, race_s
 		d.car = h["car"]
 		d.colour = h["colour"]
 		drivers.append(d)
-	var bench := regulars if not regulars.is_empty() else draw_bots(dice)
+	var bench := regulars if not regulars.is_empty() else draw_bots(dice, gems)
 	for b: Dictionary in bench.slice(0, P.MAX_PLAYERS - drivers.size()) if level != "" else []:
 		var d := Driver.new()
 		d.bot = b["bot"]

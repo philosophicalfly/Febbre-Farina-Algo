@@ -113,11 +113,11 @@ func _heard(link: Link, msg: Dictionary) -> void:
 			if args["mode"] != "silent":
 				link.hello()
 			if args["mode"] == "places" and links.find(link) % 2 == 0:
-				link.say(P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0})
+				link.say(P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0, "gems": 0})
 		P.Msg.ROOM when args["mode"] == "places":
 			var i := links.find(link)
 			if i % 2 == 0 and msg["members"].size() == 1:
-				links[i + 1].say(P.Msg.JOIN, {"code": msg["code"], "car": 0, "colour": 0})
+				links[i + 1].say(P.Msg.JOIN, {"code": msg["code"], "car": 0, "colour": 0, "gems": 0})
 			elif i % 2 == 0 and msg["phase"] == P.Phase.LOBBY:
 				link.say(P.Msg.START)
 		P.Msg.TRACK:

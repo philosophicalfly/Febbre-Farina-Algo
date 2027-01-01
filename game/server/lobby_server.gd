@@ -305,7 +305,7 @@ func _pick(peer: int, p: Peer, msg: Dictionary) -> void:
 			return
 		var dice := RandomNumberGenerator.new()
 		dice.seed = _crypto.generate_random_bytes(4).decode_u32(0)
-		cup = Cup.new(five, dice)
+		cup = Cup.new(five, dice, room.host_gems())
 	elif msg["track"] != "" and not tracks.offers(msg["track"]):
 		_error(peer, P.Err.TRACK_GONE)
 		return
@@ -383,6 +383,7 @@ func _seat(peer: int, p: Peer, room: Room, msg: Dictionary) -> void:
 	m.name = p.name
 	m.car = msg["car"]
 	m.colour = msg["colour"]
+	m.gems = msg["gems"]
 	room.members.append(m)
 	room.empty_since = -1.0
 	room.touched = now
@@ -494,7 +495,7 @@ func _begin(room: Room) -> void:
 		return
 	var race := Race.new()
 	race.setup(tracks.data(room.track["id"]), humans, Bots.LEVELS[room.bots], config.laps,
-			_crypto.generate_random_bytes(4).decode_u32(0), tick_count, room.cup.bots if room.cup != null else [])
+			_crypto.generate_random_bytes(4).decode_u32(0), tick_count, room.host_gems(), room.cup.bots if room.cup != null else [])
 	room.race = race
 	tracks.raced(room.track["id"])
 	room.phase = P.Phase.RACING

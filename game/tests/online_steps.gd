@@ -122,7 +122,7 @@ func _guest(name: String, code: String) -> NetClient:
 	var g := NetClient.new()
 	var i := guests.size() + 1
 	g.name = name
-	g.welcomed.connect(func() -> void: g.send(P.Msg.JOIN, {"code": code, "car": i * 5 % P.CARS, "colour": i % P.COLOURS}))
+	g.welcomed.connect(func() -> void: g.send(P.Msg.JOIN, {"code": code, "car": i * 5 % P.CARS, "colour": i % P.COLOURS, "gems": 0}))
 	g.track_named.connect(func(t: Dictionary) -> void: g.send(P.Msg.TRACK_READY, {"id": t["id"], "ok": 1}))
 	g.gridded.connect(func(_g: Dictionary) -> void: g.send(P.Msg.BUILT))
 	g.connect_to("127.0.0.1:%d" % port)

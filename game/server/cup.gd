@@ -13,9 +13,9 @@ var round_index := 0 ## races run
 var _points := {} ## of a player by id, of a bot by -1 - its number
 
 
-func _init(five: Array[String], dice: RandomNumberGenerator) -> void:
+func _init(five: Array[String], dice: RandomNumberGenerator, gems: int) -> void:
 	tracks = five
-	bots = Race.draw_bots(dice)
+	bots = Race.draw_bots(dice, gems)
 
 
 func track() -> String:

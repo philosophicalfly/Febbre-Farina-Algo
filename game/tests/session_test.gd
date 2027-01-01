@@ -11,7 +11,7 @@ const Lobby := preload("res://server/lobby_server.gd")
 const Config := preload("res://server/config.gd")
 
 const PORT := 7560
-const HOST := [P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0}]
+const HOST := [P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0, "gems": 0}]
 
 
 ## One server process's worth of server. `frozen`: it hears and says nothing.
@@ -98,7 +98,7 @@ func _host(server: String) -> bool:
 func _guest(code: String) -> void:
 	var g := NetClient.new()
 	g.name = "GUEST"
-	g.welcomed.connect(func() -> void: g.send(P.Msg.JOIN, {"code": code, "car": 1, "colour": 1}))
+	g.welcomed.connect(func() -> void: g.send(P.Msg.JOIN, {"code": code, "car": 1, "colour": 1, "gems": 0}))
 	g.track_named.connect(func(t: Dictionary) -> void: g.send(P.Msg.TRACK_READY, {"id": t["id"], "ok": 1}))
 	g.gridded.connect(func(_g: Dictionary) -> void: g.send(P.Msg.BUILT))
 	g.connect_to("127.0.0.1:%d" % PORT)
@@ -170,7 +170,7 @@ func _run() -> void:
 	session.open("TESTER", HOST)
 	_ok(await _until(func() -> bool: return told.size() == 2) and told[-1].begins_with("THE SERVER IS BEING UPDATED"), "also at the door")
 	main.lobby.draining = false
-	session.open("TESTER", [P.Msg.JOIN, {"code": "099999", "car": 0, "colour": 0}])
+	session.open("TESTER", [P.Msg.JOIN, {"code": "099999", "car": 0, "colour": 0, "gems": 0}])
 	_ok(await _until(func() -> bool: return told.size() == 3) and told[-1] == "NO ROOM WITH THAT CODE", "a wrong code")
 	main.lobby.config.max_peers = 0
 	session.open("TESTER", HOST)

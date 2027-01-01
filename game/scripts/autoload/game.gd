@@ -332,10 +332,12 @@ const GRID_LUCK := 0.25 ## how far luck moves a rival on a first grid, as a shar
 const RENAMED := {"Beia Tartari": "Bella Tartari", "Vilmar Bardo": "Ma Antonio"}
 
 const Bots := preload("res://scripts/sim/bots.gd")
+const CarSpecs := preload("res://scripts/sim/car_specs.gd")
 const Resolutions := preload("res://scripts/game/resolutions.gd")
 
 const DEFAULT_SETTINGS := {
 	"difficulty": "normal", ## Bots.DIFFICULTY
+	"cars_open_all": false, ## every car open; off locks those the amethysts have not opened
 	"world_open_all": false, ## World Tour: every country open; off gives back what was earned
 	"master_volume": 1.0,
 	"music_volume": 1.0,
@@ -389,6 +391,7 @@ var championship_active := false
 ## World Tour progress, and whether the race being run belongs to it.
 var world_tour := WorldTour.new(WorldTour.load_countries())
 var world_race := false
+var new_car: Dictionary = {} ## the car that the amethyst of the last race opened
 var world_news: Dictionary = {} ## what the last World Tour race changed, until the globe tells it
 ## Humans in the race: 1, or 2 to 4 in split screen.
 var players := 1
@@ -476,6 +479,7 @@ func redo_world_tour(raced: bool) -> void:
 			if world_tour.medal(id) == "gold" and randf() < 0.5:
 				world_tour.gems[id] = Amethyst.random()
 	world_news = {}
+	_swap_locked_cars()
 	_save()
 
 
@@ -487,6 +491,8 @@ func _take_gem(rows: Array, leaving := false) -> void:
 	var home := rows.all(func(row: Dictionary) -> bool: return row["finished"])
 	if (home or leaving) and Amethyst.won(rows):
 		world_tour.gems[map_id] = Amethyst.random()
+		var opened := CARS.find_custom(func(c: Dictionary) -> bool: return CarSpecs.gems_for(CARS.find(c)) == world_tour.gems.size())
+		new_car = CARS[opened] if opened >= 0 and not settings["cars_open_all"] else {}
 		_save()
 
 
@@ -667,6 +673,7 @@ func roster() -> Array:
 func rival_field() -> Array:
 	var names: Array = roster() if _series() != null else Bots.names(RandomNumberGenerator.new())
 	var first_car := hash(names[0])
+	var allowed := CarSpecs.bot_cars(car_gems())
 	var taken := range(players).map(func(k: int) -> Array: return [get_setting(car_key(k)), int(get_setting(color_key(k)))])
 	var out: Array[Dictionary] = []
 	var level: String = get_setting("difficulty")
@@ -676,7 +683,10 @@ func rival_field() -> Array:
 		if i > 0:
 			share = clampf(snappedf(share + randf_range(-0.012, 0.012), 0.01), Bots.share(level, Bots.COUNT - 1), above)
 		above = share
-		var entry: Dictionary = CARS[(first_car + i) % CARS.size()]
+		var drives := (first_car + i) % CARS.size()
+		if not drives in allowed:
+			drives = allowed[drives % allowed.size()]
+		var entry: Dictionary = CARS[drives]
 		var paint := 0
 		while [entry["id"], paint] in taken:
 			paint += 1 # not a player's twin
@@ -850,6 +860,8 @@ func set_setting(key: String, value: Variant) -> void:
 		push_warning("Unknown setting: %s" % key)
 		return
 	settings[key] = value
+	if key == "cars_open_all":
+		_swap_locked_cars()
 	if key == "fullscreen" or key == "resolution":
 		_apply_window_settings()
 	_save()
@@ -956,6 +968,7 @@ func notify_race_classification(rows: Array) -> void:
 ## A time trial adds "best_time", "previous_best", "is_record", "medal"
 ## ("gold"/"silver"/"bronze"/""); a run the AI driver had sets no record and no medal.
 func notify_finished(result: Dictionary) -> void:
+	new_car = {}
 	result["map_id"] = map_id
 	result["ai_drove"] = ai_drove
 	_finished_track = map_id
@@ -1067,6 +1080,31 @@ func get_car(id: String) -> Dictionary:
 	return CARS[0]
 
 
+## The amethysts that count for opening cars.
+func car_gems() -> int:
+	return CarSpecs.ALL_GEMS if settings["cars_open_all"] else world_tour.gems.size()
+
+
+## How many more amethysts open `car` (one of CARS): 0 when it may be driven.
+func gems_missing(car: Dictionary) -> int:
+	return maxi(CarSpecs.gems_for(CARS.find(car)) - car_gems(), 0)
+
+
+## What a locked `car` says, "" for an open one.
+func lock_text(car: Dictionary) -> String:
+	var missing := gems_missing(car)
+	return "" if missing == 0 else "Locked: %d more %s" % [missing, "amethyst" if missing == 1 else "amethysts"]
+
+
+## A player's car that has locked makes way for the fastest open one.
+func _swap_locked_cars() -> void:
+	var open := CARS.filter(func(c: Dictionary) -> bool: return gems_missing(c) == 0)
+	open.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["top"] > b["top"])
+	for k in 4:
+		if gems_missing(get_car(str(settings[car_key(k)]))) > 0:
+			settings[car_key(k)] = open[0]["id"]
+
+
 ## The title screen's own car (menu_stage.gd), shown instead of the player's pick while set.
 var showcase := ""
 
@@ -1162,6 +1200,7 @@ func _load() -> void:
 		tour[key] = cfg.get_value("world_tour", key)
 	world_tour.from_dict(tour)
 	world_tour.all_open = bool(settings["world_open_all"])
+	_swap_locked_cars()
 
 
 func _rename_drivers(saved: Dictionary) -> void:

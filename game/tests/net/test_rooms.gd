@@ -4,6 +4,8 @@ const Codec := preload("res://scripts/net/codec.gd")
 const Lobby := preload("res://server/lobby_server.gd")
 const Config := preload("res://server/config.gd")
 const Codes := preload("res://server/room_codes.gd")
+const Race := preload("res://server/race.gd")
+const Specs := preload("res://scripts/sim/car_specs.gd")
 
 
 ## A lobby and what each peer has been sent.
@@ -66,12 +68,12 @@ class Rig:
 
 	func host(peer: int) -> String:
 		enter(peer)
-		say(peer, P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0})
+		say(peer, P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0, "gems": 0})
 		return room(peer).get("code", "")
 
 	func join(peer: int, code: String) -> void:
 		enter(peer)
-		say(peer, P.Msg.JOIN, {"code": code, "car": 1, "colour": 1})
+		say(peer, P.Msg.JOIN, {"code": code, "car": 1, "colour": 1, "gems": 0})
 
 
 func test_create_and_join(t) -> void:
@@ -201,7 +203,7 @@ func test_limits(t) -> void:
 	r.host(1)
 	r.enter(2)
 	for i in 12:
-		r.say(2, P.Msg.JOIN, {"code": "099999", "car": 0, "colour": 0})
+		r.say(2, P.Msg.JOIN, {"code": "099999", "car": 0, "colour": 0, "gems": 0})
 	t.ok(r.error(2) == P.Err.RATE_LIMITED, "guessing codes is stopped")
 	for i in 30:
 		r.lobby.received(2, PackedByteArray([99, 1, 2]))
@@ -210,10 +212,10 @@ func test_limits(t) -> void:
 	var many := Rig.new()
 	for i in 7:
 		many.enter(10 + i, "same")
-		many.say(10 + i, P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0})
+		many.say(10 + i, P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0, "gems": 0})
 	t.ok(many.lobby.rooms.size() == 5 and many.error(16) == P.Err.RATE_LIMITED, "rooms per minute")
 	r.lobby.connected(50, "c")
-	r.say(50, P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0})
+	r.say(50, P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0, "gems": 0})
 	t.ok(r.error(50) == P.Err.BAD_MESSAGE, "nothing before HELLO")
 
 
@@ -231,7 +233,7 @@ func test_server_full(t) -> void:
 	r.say(3, P.Msg.START)
 	t.ok(r.error(3) == P.Err.BUSY, "one race at a time")
 	r.enter(5)
-	r.say(5, P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0})
+	r.say(5, P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0, "gems": 0})
 	t.ok(r.error(5) == P.Err.SERVER_FULL, "no third room")
 
 
@@ -257,7 +259,7 @@ func test_tracks_are_listed(t) -> void:
 func test_host_picks_the_track(t) -> void:
 	var r := Rig.new()
 	r.enter(1)
-	r.say(1, P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": P.FLAG_PICKING})
+	r.say(1, P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": P.FLAG_PICKING, "gems": 0})
 	t.ok(r.last(1, P.Msg.TRACK).is_empty() and r.room(1)["track"] == "", "no track while the host is choosing")
 	r.join(2, r.room(1)["code"])
 	r.say(2, P.Msg.SET, {"car": 1, "colour": 1, "bots": 0, "state": P.Seat.READY, "loaded": 40})
@@ -369,3 +371,24 @@ func test_on_and_on(t) -> void:
 			_end_race(r, code, 1000000 * (k + 1) + race * 100000)
 			r.say(1, P.Msg.START)
 		t.ok(r.room(2)["cup"].is_empty() and r.lobby.rejected == 0, "run to its end")
+
+
+## The bots of a race and of a championship drive what the host's amethysts allow them.
+func test_bots_drive_what_the_host_has_opened(t) -> void:
+	for cup in [0, 1]:
+		var r := Rig.new()
+		r.enter(1)
+		r.say(1, P.Msg.CREATE, {"bots": 2, "car": 0, "colour": 0, "flags": P.FLAG_PICKING, "gems": 4})
+		r.enter(2)
+		r.say(2, P.Msg.JOIN, {"code": r.room(1)["code"], "car": 1, "colour": 1, "gems": Specs.ALL_GEMS})
+		var allowed := Specs.bot_cars(4)
+		for k in 12:
+			r.say(1, P.Msg.PICK, {"cup": cup, "track": ""})
+			var room: RefCounted = r.lobby.rooms.values()[0]
+			t.ok(room.host_gems() == 4, "the host's count, not the guest's")
+			if cup:
+				t.ok(room.cup.bots.all(func(b: Dictionary) -> bool: return b["car"] in allowed), "championship bots")
+			else:
+				var dice := RandomNumberGenerator.new()
+				dice.seed = k
+				t.ok(Race.draw_bots(dice, room.host_gems()).all(func(b: Dictionary) -> bool: return b["car"] in allowed), "bots of one race")

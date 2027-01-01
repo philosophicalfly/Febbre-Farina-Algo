@@ -157,7 +157,7 @@ func _process(delta: float) -> bool:
 	if t > 0.2 and not _opened:
 		_opened = true
 		if args.has("create"):
-			_enter(bots[0], [P.Msg.CREATE, {"bots": 2 if args.has("bots") else 0, "car": 0, "colour": 0, "flags": 0}])
+			_enter(bots[0], [P.Msg.CREATE, {"bots": 2 if args.has("bots") else 0, "car": 0, "colour": 0, "flags": 0, "gems": 0}])
 	_share_code()
 	for b in bots:
 		b.update(delta)
@@ -225,7 +225,7 @@ func _interrupt(racing_for: float) -> void:
 		bots[0].session.leave()
 	if _due("late", racing_for):
 		_add(LATE)
-		_enter.call_deferred(bots[bots.size() - 1], [P.Msg.JOIN, {"code": code, "car": 1, "colour": 1}])
+		_enter.call_deferred(bots[bots.size() - 1], [P.Msg.JOIN, {"code": code, "car": 1, "colour": 1, "gems": 0}])
 
 
 ## The host's process writes the room code; the others wait for the file.
@@ -245,7 +245,7 @@ func _share_code() -> void:
 	if code != "":
 		for b in bots:
 			if b.session.client == null:
-				_enter(b, [P.Msg.JOIN, {"code": code, "car": b.index % P.CARS, "colour": 0}])
+				_enter(b, [P.Msg.JOIN, {"code": code, "car": b.index % P.CARS, "colour": 0, "gems": 0}])
 
 
 static func _share(values: Array, share: float) -> float:

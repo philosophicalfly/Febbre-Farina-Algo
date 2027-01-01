@@ -3,7 +3,7 @@ extends Control
 ## (widgets/car_info: name, tagline, spec, stat bars), Back, and across the bottom of the screen the
 ## car strip (widgets/car_selector: a card per car in Game.CARS) with that car's colours over it
 ## (widgets/paint_tabs). Behind it all the workshop (widgets/garage_view) with the car side-on; every
-## car is chosen here. Choices save at once through Game.set_setting("car_id" / "car_color") and
+## car is chosen here; a locked one can only be looked at. Choices save at once through Game.set_setting("car_id" / "car_color") and
 ## show on the car straight away: the car is just there, nothing drives in. The strip keeps the
 ## focus: left / right change the car, up / down the engine row; L1 / R1 (Q / E) the colour. Back / Esc returns to the hub.
 
@@ -42,6 +42,7 @@ var _race_button: Button
 var picking := false
 var go_text := "Race  ›" ## what the button that confirms it says
 var _room := GarageView.new(0) ## the workshop behind the cards
+var _at := 0 ## the car in view: the player's own, or a locked one they only look at
 var _shown := "" ## what stands in the room: car and colour
 var _sections: Array[Control] = []
 
@@ -95,16 +96,17 @@ func _ready() -> void:
 	_race_button = InkButton.new()
 	_race_button.theme_type_variation = &"PrimaryButton"
 	_race_button.press_sound = &"start"
-	_race_button.pressed.connect(func() -> void: confirmed.emit())
+	_race_button.pressed.connect(_confirm)
 	col.add_child(_race_button)
 
 	car_selector = CarSelector.new()
-	car_selector.setup(_cars, _car_index())
+	_at = _car_index()
+	car_selector.setup(_cars, _at)
 	car_selector.changed.connect(_on_car_picked)
 	car_selector.gui_input.connect(func(e: InputEvent) -> void:
 		if picking and e.is_action_pressed("ui_accept"):
 			car_selector.accept_event()
-			confirmed.emit())
+			_confirm())
 	add_child(car_selector)
 	# Fixed size (a card per car), centred on the bottom edge.
 	car_selector.custom_minimum_size = Vector2(1500, CarSelector.TALL)
@@ -158,22 +160,35 @@ func _ready() -> void:
 
 ## A car chosen elsewhere (a tool, another screen) shows on the strip and the card.
 func _sync_car() -> void:
+	if not _locked():
+		_at = _car_index()
 	if visible:
 		_stage()
-	var i := _car_index()
-	if i == car_selector.selected or _cars.is_empty():
+	if _at == car_selector.selected:
 		return
-	var dir := CarSelector.way(car_selector.selected, i, _cars.size()) if visible else 0.0
-	car_selector.set_selected(i)
-	car_info.show_car(_cars[i], dir)
+	var dir := CarSelector.way(car_selector.selected, _at, _cars.size()) if visible else 0.0
+	car_selector.set_selected(_at)
+	car_info.show_car(_cars[_at], dir)
 
 
-## Stands the picked car, in its colour, in the room.
+func _locked() -> bool:
+	return UIApi.game().gems_missing(_cars[_at]) > 0
+
+
+func _confirm() -> void:
+	if _locked():
+		UIApi.ui_sound(&"back")
+	else:
+		confirmed.emit()
+
+
+## Stands the car in view, in its colour, in the room.
 func _stage() -> void:
 	var game := UIApi.game()
-	var entry: Dictionary = _cars[_car_index()]
+	var entry: Dictionary = _cars[_at]
 	var tint := int(game.get_setting("car_color"))
 	paint_tabs.show_paints(entry["paints"], tint)
+	_race_button.disabled = _locked()
 	var key := "%s %d" % [entry["id"], tint]
 	if key == _shown:
 		return
@@ -212,10 +227,11 @@ func _close_room() -> void:
 
 
 func _on_car_picked(i: int) -> void:
-	var before := _car_index()
-	var dir := CarSelector.way(before, i, _cars.size())
+	var dir := CarSelector.way(_at, i, _cars.size())
+	_at = i
 	car_info.show_car(_cars[i], dir if dir != 0.0 else 1.0)
-	UIApi.game().set_setting("car_id", str(_cars[i]["id"]))
+	if not _locked():
+		UIApi.game().set_setting("car_id", str(_cars[i]["id"]))
 	_stage()
 
 
@@ -235,14 +251,14 @@ func enter(delay: float = 0.0) -> void:
 	_room.turn = 0.0
 	_room.visible = true
 	_room.running(true)
+	_at = _car_index()
 	_stage()
 	get_viewport().disable_3d = true
 	_heading.text = "Choose the car" if picking else "Garage"
 	_race_button.visible = picking
 	_race_button.text = go_text
-	car_selector.set_selected(_car_index())
-	if not _cars.is_empty():
-		car_info.show_car(_cars[_car_index()])
+	car_selector.set_selected(_at)
+	car_info.show_car(_cars[_at])
 	UIMotion.layout_now(self)
 	_card.reveal = 0.0
 	UIMotion.tween(_card).tween_property(_card, "reveal", 1.0, 0.6).set_delay(delay) \

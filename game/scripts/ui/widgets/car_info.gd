@@ -5,6 +5,8 @@ extends Control
 
 const UITheme := preload("res://scripts/ui/ui_theme.gd")
 const UIMotion := preload("res://scripts/ui/ui_motion.gd")
+const UIApi := preload("res://scripts/ui/ui_api.gd")
+const Amethyst := preload("res://scripts/ui/widgets/amethyst.gd")
 
 const WIDTH := 548.0
 const STATS := [["speed", "SPEED"], ["acceleration", "ACCELERATION"], ["grip", "GRIP"], ["drift", "DRIFT"]]
@@ -72,7 +74,9 @@ func _show(animate: bool) -> void:
 	while px > 24 and UITheme.FONT_TITLE.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > WIDTH:
 		px -= 1
 	_name.label_settings.font_size = px
-	_tagline.text = str(_car.get("tagline", ""))
+	var locked: String = UIApi.game().lock_text(_car)
+	_tagline.text = str(_car.get("tagline", "")) if locked == "" else locked + " from the World Tour"
+	_tagline.label_settings.font_color = UITheme.INK_SOFT if locked == "" else Amethyst.LIT
 	var drive := str({"FWD": "FRONT-WHEEL DRIVE", "RWD": "REAR-WHEEL DRIVE", "AWD": "ALL-WHEEL DRIVE"}.get(_car.get("drive", ""), ""))
 	_spec.text = "  ·  ".join([str(_car.get("spec", "")).to_upper(), drive].filter(func(t: String) -> bool: return t != ""))
 	_spec.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

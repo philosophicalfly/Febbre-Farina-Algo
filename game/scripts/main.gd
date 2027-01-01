@@ -147,7 +147,7 @@ func _online_arguments(args: PackedStringArray) -> void:
 	Game.request_online()
 	online.open(str(Game.get_setting("online_name")),
 			[OnlineSession.P.Msg.JOIN, {"code": args[at + 1], "colour": int(Game.get_setting("car_color")),
-			"car": maxi(Game.CARS.find(Game.get_car(str(Game.get_setting("car_id")))), 0)}])
+			"car": maxi(Game.CARS.find(Game.get_car(str(Game.get_setting("car_id")))), 0), "gems": Game.car_gems()}])
 
 
 func _process(_delta: float) -> void:

@@ -99,7 +99,7 @@ func _wire() -> void:
 	home.join_requested.connect(_show.bind("join"))
 	home.name_requested.connect(_ask_name)
 	_add("join", Join.new()).code_entered.connect(func(code: String) -> void:
-		_session.open(_name(), [P.Msg.JOIN, {"code": code, "car": _car(), "colour": _colour()}]))
+		_session.open(_name(), [P.Msg.JOIN, {"code": code, "car": _car(), "colour": _colour(), "gems": UIApi.game().car_gems()}]))
 	_add("type", RaceType.new()).picked.connect(_on_type)
 	_add("tracks", TrackPick.new()).picked.connect(func(id: String) -> void:
 		if await _may_end_cup():
@@ -285,7 +285,7 @@ func _name_room() -> void:
 
 func _create() -> void:
 	var game := UIApi.game()
-	_session.open(_name(), [P.Msg.CREATE, {"bots": int(game.get_setting("online_rivals")), "car": _car(), "colour": _colour(), "flags": P.FLAG_PICKING}])
+	_session.open(_name(), [P.Msg.CREATE, {"bots": int(game.get_setting("online_rivals")), "car": _car(), "colour": _colour(), "flags": P.FLAG_PICKING, "gems": game.car_gems()}])
 
 
 func _on_type(cup: bool) -> void:

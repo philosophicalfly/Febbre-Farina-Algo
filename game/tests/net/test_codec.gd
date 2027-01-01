@@ -7,8 +7,8 @@ func _samples() -> Dictionary:
 	return {
 		P.Msg.HELLO: {"protocol": 1, "version": 1, "rules": 0xDEADBEEF, "name": "ANDRÉ"},
 		P.Msg.WELCOME: {"player_id": 70000, "tick_rate": 90, "snapshot_every": 3},
-		P.Msg.CREATE: {"bots": 0, "car": 10, "colour": 3, "flags": 1},
-		P.Msg.JOIN: {"code": "012345", "car": 0, "colour": 0},
+		P.Msg.CREATE: {"bots": 0, "car": 10, "colour": 3, "flags": 1, "gems": 0},
+		P.Msg.JOIN: {"code": "012345", "car": 0, "colour": 0, "gems": 0},
 		P.Msg.REJOIN: {"code": "012345", "token": -81985529216486896},
 		P.Msg.SET: {"car": 1, "colour": 2, "bots": 0, "state": 1, "loaded": 0},
 		P.Msg.START: {},

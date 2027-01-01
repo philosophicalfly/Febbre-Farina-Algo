@@ -260,9 +260,9 @@ func test_c3_races_per_address(t) -> void:
 	var going := 0
 	for k in 4:
 		r.enter(10 + k, "same")
-		r.say(10 + k, P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0})
+		r.say(10 + k, P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0, "gems": 0})
 		r.enter(20 + k, "same")
-		r.say(20 + k, P.Msg.JOIN, {"code": r.room(10 + k)["code"], "car": 0, "colour": 0})
+		r.say(20 + k, P.Msg.JOIN, {"code": r.room(10 + k)["code"], "car": 0, "colour": 0, "gems": 0})
 		r.say(10 + k, P.Msg.START)
 		going += 1 if r.lobby.rooms[r.room(10 + k)["code"]].phase == P.Phase.LOADING else 0
 	t.ok(going == 2, "%d races from one address" % going)
@@ -270,9 +270,9 @@ func test_c3_races_per_address(t) -> void:
 		r.drop(10 + k)
 		r.drop(20 + k)
 	r.enter(30, "same")
-	r.say(30, P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0})
+	r.say(30, P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0, "gems": 0})
 	r.enter(31, "same")
-	r.say(31, P.Msg.JOIN, {"code": r.room(30)["code"], "car": 0, "colour": 0})
+	r.say(31, P.Msg.JOIN, {"code": r.room(30)["code"], "car": 0, "colour": 0, "gems": 0})
 	r.say(30, P.Msg.START)
 	t.ok(r.error(30) == P.Err.BUSY, "races they left still count")
 
@@ -340,7 +340,7 @@ func test_d1_nothing_grows_for_ever(t) -> void:
 	var r := Rig.new()
 	for i in 500:
 		r.enter(1, "10.1.%d.%d" % [i / 250, i % 250])
-		r.say(1, P.Msg.JOIN, {"code": "099999", "car": 0, "colour": 0})
+		r.say(1, P.Msg.JOIN, {"code": "099999", "car": 0, "colour": 0, "gems": 0})
 		r.drop(1)
 	r.wait(61.0)
 	r.wait(61.0)

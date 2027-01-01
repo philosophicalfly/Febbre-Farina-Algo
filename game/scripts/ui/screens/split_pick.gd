@@ -166,7 +166,13 @@ func _process(delta: float) -> void:
 func _keep_cars() -> void:
 	var game := UIApi.game()
 	for i in players:
-		game.set_setting(KEYS[i], str(game.CARS[_index[i]]["id"]))
+		if not _locked(i):
+			game.set_setting(KEYS[i], str(game.CARS[_index[i]]["id"]))
+
+
+## Whether player `i` is looking at a car that is not open yet.
+func _locked(i: int) -> bool:
+	return UIApi.game().gems_missing(UIApi.game().CARS[_index[i]]) > 0
 
 
 ## Player `i`'s gamepad, or a negative number (keyboard, arrows, nothing).
@@ -261,7 +267,9 @@ func _input(event: InputEvent) -> void:
 		_colour[who] = _tabs[who].selected
 		game.set_setting(COLOR_KEYS[who], _colour[who])
 		_show(who)
-	if ok:
+	if ok and _locked(who):
+		UIApi.ui_sound(&"back")
+	elif ok:
 		_ready_flags[who] = not _ready_flags[who]
 		UIApi.ui_sound(&"start" if _ready_flags[who] else &"back")
 		# a short beat so both see READY before the race loads
@@ -295,7 +303,8 @@ func _draw_half(over: Control, i: int) -> void:
 	var pad := _pad_of(i)
 	var help := "D-pad: car    L1 / R1: colour    A: ready" if pad >= 0 \
 			else ("WASD: car    Q / E: colour    Space: ready" if pad == -1 else "Arrows: car    , / .: colour    Enter: ready")
-	_text(over, Vector2(w * 0.5, h - 44), "%s  ·  %s" % [car.get("drive", ""), help], UITheme.CAPTION, Color(UITheme.INK, 0.75), true)
+	var locked: String = game.lock_text(car)
+	_text(over, Vector2(w * 0.5, h - 44), "%s  ·  %s" % [car.get("drive", "") if locked == "" else locked, help], UITheme.CAPTION, Color(UITheme.INK, 0.75), true)
 	if _ready_flags[i]:
 		over.draw_style_box(_panel, Rect2(w * 0.5 - 20, 86, 220, 66))
 		_text(over, Vector2(w * 0.5 + 90, 134), "READY!", UITheme.TITLE, UITheme.RED, true)

@@ -11,6 +11,7 @@ class Member:
 	var name := ""
 	var car := 0
 	var colour := 0
+	var gems := 0 ## the amethysts that open cars for them, and as the host for the bots
 	var away_since := 0.0
 	var ping := 0
 	var state := P.Seat.CHOOSING
@@ -71,6 +72,10 @@ func elect_host() -> void:
 		if m.peer != 0:
 			host_id = m.id
 			return
+
+
+func host_gems() -> int:
+	return members[members.find_custom(func(m: Member) -> bool: return m.id == host_id)].gems
 
 
 func snapshot_for(who: Member) -> Dictionary:

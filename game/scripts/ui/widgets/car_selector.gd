@@ -4,13 +4,14 @@ extends Control
 ## rows above and below fade away, and the arrows by its name say which way there are more. Focused:
 ## left / right turns the row, up / down changes row (past the first or last row the press moves the
 ## focus on). Where players share the screen it takes no focus and is turned by code (`step`,
-## `change_row`).
+## `change_row`). A locked car can be turned to as well, under its padlock: whoever asks for the car decides.
 
 signal changed(index: int)
 
 const UITheme := preload("res://scripts/ui/ui_theme.gd")
 const UIMotion := preload("res://scripts/ui/ui_motion.gd")
 const UIApi := preload("res://scripts/ui/ui_api.gd")
+const Amethyst := preload("res://scripts/ui/widgets/amethyst.gd")
 
 const THUMB_DIR := "res://assets/ui/cars/"
 const CARD := Vector2(236, 156)
@@ -256,11 +257,14 @@ func _draw_row(r: int, mid: float, s: float) -> void:
 		_card.bg_color = Color(UITheme.PANEL, UITheme.PANEL.a * alpha)
 		draw_style_box(_card, box)
 		var tex: Texture2D = _textures[i]
+		var missing: int = UIApi.game().gems_missing(_cars[i])
 		if tex != null:
 			var area: Vector2 = THUMB * sc
 			var fit := tex.get_size() * minf(area.x / tex.get_width(), area.y / tex.get_height())
 			draw_texture_rect(tex, Rect2(box.position + Vector2((box.size.x - fit.x) * 0.5, 12.0 * sc + (area.y - fit.y) * 0.5), fit),
-					false, Color(1, 1, 1, alpha))
+					false, Color(1, 1, 1, alpha * (1.0 if missing == 0 else 0.3)))
+		if missing > 0:
+			_draw_lock(Vector2(x, box.position.y + 60.0 * sc), sc, alpha, missing)
 		var font: Font = UITheme.FONT_TITLE
 		var name_text := str(_cars[i].get("name", ""))
 		var px := int(26 * sc)
@@ -272,3 +276,14 @@ func _draw_row(r: int, mid: float, s: float) -> void:
 		if r == _row and grow > 0.01:
 			_rim.border_color = Color(UITheme.RED, grow * (1.0 if passive or has_focus() else 0.5))
 			draw_style_box(_rim, box.grow(5.0))
+
+
+## A padlock round `at`, and the amethysts still missing beside it.
+func _draw_lock(at: Vector2, s: float, alpha: float, missing: int) -> void:
+	var ink := Color(UITheme.INK, alpha)
+	var lock := at - Vector2(38, 0) * s
+	draw_arc(lock - Vector2(0, 8) * s, 12.0 * s, PI, TAU, 12, ink, 6.0 * s)
+	draw_rect(Rect2(lock + Vector2(-19, -8) * s, Vector2(38, 30) * s), ink)
+	draw_circle(lock + Vector2(0, 7) * s, 5.0 * s, UITheme.PAPER)
+	Amethyst.paint(self, at + Vector2(14, 6) * s, 15.0 * s, Amethyst.Cut.ROUND, 0.0)
+	draw_string(UITheme.FONT_TITLE, at + Vector2(36, 17) * s, str(missing), HORIZONTAL_ALIGNMENT_LEFT, -1, int(30.0 * s), ink)

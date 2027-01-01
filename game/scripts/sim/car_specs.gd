@@ -12,6 +12,10 @@ const CARS: Array = [
 	["cavallari_f04", 1.095, 1.075],
 ]
 const V8_FROM := 11 ## the faster class: the cars from here on
+## The cars that start locked, in the order they open: one for every GEMS_EACH amethysts of the World Tour.
+const LOCKED: Array[int] = [13, 14, 15, 16, 17]
+const GEMS_EACH := 3
+const ALL_GEMS := 255 ## more than there are: everything open
 
 
 static func top(i: int) -> float:
@@ -20,6 +24,16 @@ static func top(i: int) -> float:
 
 static func accel(i: int) -> float:
 	return CARS[i][2]
+
+
+## The amethysts that open car `i`: 0 for one that is never locked.
+static func gems_for(i: int) -> int:
+	return GEMS_EACH * (LOCKED.find(i) + 1)
+
+
+## What the bots may drive against somebody with `gems` amethysts: every open car and the next one to open.
+static func bot_cars(gems: int) -> Array:
+	return range(CARS.size()).filter(func(i: int) -> bool: return gems_for(i) <= gems + GEMS_EACH)
 
 
 ## How much faster the rivals run against these cars of the players: as the average V8 once there is one.

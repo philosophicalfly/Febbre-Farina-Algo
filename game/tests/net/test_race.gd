@@ -75,7 +75,7 @@ func test_rivals_know_the_v8(t) -> void:
 	for car: int in [0, Specs.V8_FROM]:
 		var humans := [{"id": 1, "name": "A", "car": 0, "colour": 0}, {"id": 2, "name": "B", "car": car, "colour": 0}]
 		var race := Race.new()
-		race.setup(data, humans, "normal", 2, 7, 0)
+		race.setup(data, humans, "normal", 2, 7, 0, 0)
 		var mine := RaceClient.new()
 		mine.begin(race.grid_message(), data, 1)
 		for i in 16:
