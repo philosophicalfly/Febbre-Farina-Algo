@@ -462,7 +462,7 @@ func _spawn_online(grid: Dictionary) -> void:
 		_online_drivers.append(driver)
 		if i == mine:
 			car = c
-			var lights := CarLook.apply(c)
+			var lights := CarLook.apply(c, hash([grid["seed"], i]))
 			fx = CarFX.new()
 			fx.name = "CarFX"
 			add_child(fx)
@@ -473,6 +473,11 @@ func _spawn_online(grid: Dictionary) -> void:
 		field.append({"car": c, "info": {"name": row["name"], "team": spec["name"], "player": i == mine,
 				"car_id": spec["id"], "colors": [paint["primary"], paint["secondary"]]}})
 	PaceBot.flatten(rivals)
+	for i in rows.size(): # the same people on everybody's screen
+		if i != mine and rows[i]["id"] == 0:
+			Pilot.seat_named(_online_drivers[i].car, str(rows[i]["name"]))
+		elif i != mine:
+			Pilot.seat_any(_online_drivers[i].car, hash([grid["seed"], i]))
 	if mine < 0: # watching: follow the first car
 		car = _online_drivers[0].car
 	session = RaceSession.new()
@@ -677,6 +682,8 @@ func _spawn_race(route: String) -> void:
 		rivals.append(rival)
 		field.append(rival)
 	PaceBot.flatten(rivals)
+	for g in grid.size():
+		Pilot.seat_named(rivals[g], str(grid[g]["name"]))
 	for k in range(1, humans):
 		var own := _car_of(k)
 		var mate := (load(str(own["scene"])) as PackedScene).instantiate() as Car

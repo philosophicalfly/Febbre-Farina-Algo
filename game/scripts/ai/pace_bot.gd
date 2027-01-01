@@ -88,9 +88,10 @@ static func blob_shadow() -> MeshInstance3D:
 	return mi
 
 
-## Replaces a rival's dozens of car surfaces with one vertex-coloured mesh (one draw call), with
-## coarser copies the engine swaps in by screen size: fifteen rivals cost little more than five.
+## Replaces a rival's dozens of car surfaces with one vertex-coloured mesh (a draw call for the body and one for the
+## windows), with coarser copies the engine swaps in by screen size: fifteen rivals cost little more than five.
 static var _flat: Dictionary = {}
+static var _glass: ShaderMaterial
 const SHADER := preload("res://shaders/car_flat.gdshader")
 const WHEEL_LIGHT := 0.7 ## the same all round: light baked onto a wheel would turn with it
 
@@ -118,6 +119,10 @@ static func flat_meshes(cars: Array[Car]) -> Array[ArrayMesh]:
 	for i in cars.size():
 		if not _flat.has(keys[i]) and not wanted.has(keys[i]):
 			wanted[keys[i]] = _surfaces(cars[i], _parts(cars[i]))
+	if _glass == null: # here, not in the threads
+		_glass = ShaderMaterial.new()
+		_glass.shader = CarLook.GLASS_SHADER
+		_glass.set_shader_parameter(&"solid_from", Pilot.SEEN)
 	if not wanted.is_empty():
 		# the scene tree was read above: what is left is arithmetic, one car to a core
 		var jobs := wanted.values()
@@ -142,7 +147,7 @@ static func _parts(car: Car) -> Array[MeshInstance3D]:
 	return parts
 
 
-## [arrays, transform in the car, colour, wheel hub (wheels.gdshaderinc)] of every surface.
+## [arrays, transform in the car, colour, wheel hub (wheels.gdshaderinc), whether it is a window] of every surface.
 static func _surfaces(rival: Car, parts: Array[MeshInstance3D]) -> Array:
 	var out: Array = []
 	var inverse := rival.global_transform.affine_inverse()
@@ -152,13 +157,14 @@ static func _surfaces(rival: Car, parts: Array[MeshInstance3D]) -> Array:
 		for surface in mi.mesh.get_surface_count():
 			var mat := mi.get_active_material(surface)
 			var albedo := Color.GRAY
-			if CarLook.is_window(mat):
+			var window := CarLook.is_window(mat)
+			if window:
 				albedo = CarLook.WINDOW
 			elif mat is BaseMaterial3D:
 				albedo = (mat as BaseMaterial3D).albedo_color
 			elif mat is ShaderMaterial and (mat as ShaderMaterial).get_shader_parameter("albedo") != null:
 				albedo = (mat as ShaderMaterial).get_shader_parameter("albedo")
-			out.append([mi.mesh.surface_get_arrays(surface), xf, albedo.srgb_to_linear(), hub])
+			out.append([mi.mesh.surface_get_arrays(surface), xf, albedo.srgb_to_linear(), hub, window])
 	return out
 
 
@@ -175,6 +181,20 @@ static func _hub(part: Node3D, to_car: Transform3D) -> Vector4:
 
 
 static func _merge(surfaces: Array) -> ArrayMesh:
+	var importer := ImporterMesh.new()
+	for windows: bool in [false, true]:
+		importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, _merged(surfaces.filter(func(part: Array) -> bool: return part[4] == windows)), [], {}, null, "",
+				Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	importer.generate_lods(60.0, 60.0, [])
+	var mesh := importer.get_mesh()
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADER
+	mesh.surface_set_material(0, mat)
+	mesh.surface_set_material(1, _glass)
+	return mesh
+
+
+static func _merged(surfaces: Array) -> Array:
 	var verts := PackedVector3Array()
 	var cols := PackedColorArray()
 	var norms := PackedVector3Array()
@@ -205,12 +225,4 @@ static func _merge(surfaces: Array) -> ArrayMesh:
 	var tool := SurfaceTool.new()
 	tool.create_from_arrays(out)
 	tool.index()
-	var importer := ImporterMesh.new()
-	importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, tool.commit_to_arrays(), [], {}, null, "",
-			Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
-	importer.generate_lods(60.0, 60.0, [])
-	var mesh := importer.get_mesh()
-	var mat := ShaderMaterial.new()
-	mat.shader = SHADER
-	mesh.surface_set_material(0, mat)
-	return mesh
+	return tool.commit_to_arrays()

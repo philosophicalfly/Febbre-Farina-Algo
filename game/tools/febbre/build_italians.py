@@ -593,7 +593,7 @@ def build_cabin(sh, body):
     down = Vector((0, 0, -0.05))
     closed = [(rings[0], Vector((0, 1, 0))), (rings[-1], Vector((0, -1, 0)))]
     if "open" in spec:  # only the windscreen, ending in a bar across its top
-        bar = closed.pop()[0][3:-3]
+        bar = closed.pop()[0][4:-4]
         solid(bm, [[p + Vector((0.0, y, z)) for y, z in ((-0.022, -0.006), (-0.014, 0.006), (0.010, 0.004), (0.010, -0.026), (-0.014, -0.026))]
                    for p in bar], "Paint")
     for ring, out in closed:
@@ -1151,4 +1151,5 @@ def main():
                 render(cid + tag, folder)
 
 
-main()
+if __name__ == "__main__":
+    main()
