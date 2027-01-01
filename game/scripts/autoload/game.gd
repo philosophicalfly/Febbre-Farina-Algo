@@ -42,6 +42,7 @@ const BACKGROUND_FPS := 10
 var _focused := true
 
 const SAVE_PATH := "user://febbre_farina.cfg"
+const SAVE_FORMAT := 2 ## goes up when what was won no longer fits the game: an older save then keeps its settings only
 
 ## Stage catalogue: the two stage routes of the world (the ids are MapWorld route ids and the
 ## keys of records). Medal times are in seconds for one lap in time trial, set against the
@@ -327,9 +328,7 @@ const RIVAL_TEAMS: Array[String] = ["Wolf Works", "Team Raptor", "Ironside Racin
 		"Mason Garage", "Team Viper", "Scuderia Nord", "Officina Sala", "Redline Club", "Marchetti Sport",
 		"Carver & Son", "Greco Gomme", "Holt Garage", "Neri Corse", "Doyle Motors"]
 const GIVES_WAY := 9
-const GRID_LUCK := 0.25 ## how far luck moves a rival on a first grid, as a share of the whole field's spread
-## Rivals the owner renamed: a championship saved under the old name keeps its points.
-const RENAMED := {"Beia Tartari": "Bella Tartari", "Vilmar Bardo": "Ma Antonio"}
+const GRID_LUCK := 0.1 ## how far luck moves a rival on a first grid, as a share of the whole field's spread
 
 const Bots := preload("res://scripts/sim/bots.gd")
 const CarSpecs := preload("res://scripts/sim/car_specs.gd")
@@ -1187,42 +1186,31 @@ func _action(action_name: String, keys: Array, buttons: Array, axes: Array) -> v
 
 func _load() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(SAVE_PATH) != OK:
-		return
+	if cfg.load(SAVE_PATH) == OK:
+		_read(cfg)
+
+
+func _read(cfg: ConfigFile) -> void:
 	for key in DEFAULT_SETTINGS.keys():
 		settings[key] = cfg.get_value("settings", key, DEFAULT_SETTINGS[key])
-	for id in cfg.get_section_keys("records") if cfg.has_section("records") else PackedStringArray():
-		records[id] = cfg.get_value("records", id)
-	# a championship of another shape (six races, or on the old designed tracks) starts over
-	if (cfg.get_value("championship", "styles", []) as Array).size() == CUP_RACES:
+	if cfg.get_value("save", "format", 1) == SAVE_FORMAT:
+		for id in cfg.get_section_keys("records") if cfg.has_section("records") else PackedStringArray():
+			records[id] = cfg.get_value("records", id)
 		for key: String in NEW_CUP:
 			championship[key] = cfg.get_value("championship", key, NEW_CUP[key])
-		_rename_drivers(championship)
-	var tour := {}
-	for key in cfg.get_section_keys("world_tour") if cfg.has_section("world_tour") else PackedStringArray():
-		tour[key] = cfg.get_value("world_tour", key)
-	world_tour.from_dict(tour)
+		var tour := {}
+		for key in cfg.get_section_keys("world_tour") if cfg.has_section("world_tour") else PackedStringArray():
+			tour[key] = cfg.get_value("world_tour", key)
+		world_tour.from_dict(tour)
 	world_tour.all_open = bool(settings["world_open_all"])
 	_swap_locked_cars()
-
-
-func _rename_drivers(saved: Dictionary) -> void:
-	var points: Dictionary = saved["points"]
-	var roster: Array = Array(saved.get("roster", []))
-	for old: String in RENAMED:
-		if points.has(old):
-			points[RENAMED[old]] = points[old]
-			points.erase(old)
-		var at := roster.find(old)
-		if at >= 0:
-			roster[at] = RENAMED[old]
-	saved["roster"] = roster
 
 
 func _save() -> void:
 	if not persistent:
 		return
 	var cfg := ConfigFile.new()
+	cfg.set_value("save", "format", SAVE_FORMAT)
 	for key in settings.keys():
 		var value: Variant = settings[key]
 		if key == "resolution" and _kept_resolution != "":

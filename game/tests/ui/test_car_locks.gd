@@ -15,6 +15,23 @@ func _with_gems(count: int) -> Node:
 	return game
 
 
+## A save from before the tracks were remade keeps its settings and nothing else.
+func test_an_old_save_starts_over(t) -> void:
+	for old: bool in [true, false]:
+		var game: Node = load("res://scripts/autoload/game.gd").new()
+		var cfg := ConfigFile.new()
+		cfg.set_value("settings", "difficulty", "hard")
+		cfg.set_value("records", "wt_it_1", {"best": 61.0})
+		cfg.set_value("world_tour", "gems", {"wt_it_1_0": 0})
+		cfg.set_value("championship", "round", 2)
+		if not old:
+			cfg.set_value("save", "format", game.SAVE_FORMAT)
+		game._read(cfg)
+		t.ok(game.settings["difficulty"] == "hard", "the settings stay")
+		t.ok(game.records.is_empty() == old and game.world_tour.gems.is_empty() == old and (game.championship["round"] == 0) == old, "what was won goes: %s" % old)
+		game.free()
+
+
 func test_missing_amethysts(t) -> void:
 	var game := _with_gems(4)
 	t.ok(game.gems_missing(game.get_car("fido_cupola")) == 0 and game.gems_missing(game.get_car("mascherati_catorode")) == 0, "the older cars and the first two V8s are open")

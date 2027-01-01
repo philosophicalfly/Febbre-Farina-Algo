@@ -124,7 +124,7 @@ engine's sound and dust families.
 | `kit.py`, `lib.py` | shapes and how a model is put together from makers |
 | `plants.py`, `animals.py`, `buildings.py`, `structures.py`, `monuments.py`, ... | the makers, by family |
 | `landmarks*.py`, `showpieces.py`, `settings.py` | landmarks with their own makers |
-| `recipe.py`, `tracks_a.py`, `tracks_b.py` | the 63 tracks: layout, sectors, surfaces, items and where they stand |
+| `recipe.py`, `tracks_a.py`, `tracks_b.py` | the 63 tracks: the road in words, sectors, surfaces, items and where they stand |
 | `make_assets.py` | run inside Blender: builds and paints every model, near, far and very far, and draws contact sheets |
 | `build_world.py` | builds tracks from recipes |
 | `docs.py` | writes the track files and `ASSETS.md` |
@@ -155,8 +155,9 @@ build is checked; a track with scenery in the drivable space is not written.
 ## 7. Generator
 
 `build_world.py` uses the road, land, bridge and tunnel code of `algo_tracks.py` and
-`build_tracks.py`. The recipe supplies layout kind and character, hills, widths, the three sector
-looks, surfaces, sky and placements. The seed is fixed per track, so a build repeats exactly.
+`build_tracks.py`. The recipe supplies the road, hills, widths, the three sector
+looks, surfaces, sky and placements. The road is written out, one sentence of corner words a sector (`circuit.py`), after
+the real one: eleven hairpins in a stack for Trollstigen, a flat straight of over a kilometre and one brutal corner for Uyuni. The seed is fixed per track, so a build repeats exactly.
 
 World Tour limits (other modes keep theirs): grade up to 14 %, width from two lanes' worth (10.8 m) to five (24 m).
 

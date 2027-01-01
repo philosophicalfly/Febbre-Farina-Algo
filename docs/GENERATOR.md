@@ -35,24 +35,27 @@ one vibe, one sky that suits it and three scenes, one for each sector. A thing h
 or `cosy`, and a vibe has a list of what may stand in it. Real landmarks are not in that catalogue: they
 belong to the World Tour alone, and a test fails if one gets in.
 
-### 3. The circuit (`layout`)
-- A lap is a chain of **corner motifs** from real circuits: hairpin, square, sweeper, kink, chicane,
-  esses, double apex, tightening, opening and a bay that turns the other way. Straights join them, and
-  the straights' lengths are solved so that the loop closes.
-- A lap that crosses itself, comes too close to itself or bends too tightly is thrown away. One or two corners
-  are then sharpened into hard ones that need a drift.
-- The first 30 sound laps get marks (`interest`), and the best is built. The marks are for: many
-  different curvatures, changes of direction, one real straight, about 40 % of straight road, and a shape with bays,
-  not a blob.
+### 3. The circuit (`circuit.py`)
+- A road is a sentence of **corner words** from real circuits (`circuit.py`): hairpin, square, medium, sweeper, kink,
+  carousel, chicane, esses, double apex, omega, a stack of hairpins, and big curves that close into a small one or open
+  out of it. Straights join them, and the lengths and radii are solved so that the loop closes.
+- Each track first draws one of 14 **characters**, each with targets of its own: how much of it is straight (17 to 65 %),
+  how long its longest straight is (up to over 1 km), how many hard corners it has (1 to 12 a lap), how steep it is, which
+  words it must have and which it may. So tracks are not pulled to the same average.
+- The same word never comes twice in a row, except in a stack that is meant, and long runs of left, right, left are not
+  allowed.
+- A lap that crosses itself, comes too close to itself or bends too tightly is thrown away. The first laps that are sound
+  are held against their character's targets, and the closest is built.
+- The time for the medals comes from the speeds that the road's corners allow, not from its length.
 
 This follows two articles. Luke McMillan's
 [A rational approach to racing game track design](https://www.gamedeveloper.com/design/a-rational-approach-to-racing-game-track-design)
 gives the corner variety and straights with a purpose. Loiacono, Cardamone and Lanzi's work on automatic
-track generation gives the idea of measuring variety as the entropy of the curvature. We draw many
-laps and keep the best; they evolve them. More in [the site's post on it](../site/content/blog/what-we-read-about-tracks.md).
+track generation measures variety on the curvature and on the speed along the lap. We draw laps from a character and keep
+the one that fits it; they evolve them. More in [the site's post on it](../site/content/blog/what-we-read-about-tracks.md).
 
 ### 4. Hills, width, bridges and tunnels (`road`, `structures`, `bridges.py`)
-Each sector line has a height, and the road climbs smoothly between them (at most 7.5 %). Each sector is as wide as
+Each sector line has a height, and the road climbs smoothly between them (at most 12 % on a mountain, much less elsewhere). Each sector is as wide as
 two to five lanes. A bridge is built only where the land falls away under the road, over water or over another road. A
 tunnel always has a mountain on top.
 

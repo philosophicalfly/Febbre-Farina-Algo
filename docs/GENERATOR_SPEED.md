@@ -1,5 +1,9 @@
 # How the generator became faster
 
+> Since version 12 the circuit is drawn in another way (`circuit.py`, see [GENERATOR.md](GENERATOR.md)): a few laps with a
+> character instead of thousands of tries. That takes about 0.1 s in Python, so the C search described below is gone. The
+> rest of this report still holds.
+
 The same seed gives the same track as before, many times faster. No rule, score or die changed: only the way each step
 is computed. So variety and quality stay as they were, and the 63 World Tour tracks can still be rebuilt from their recipes.
 

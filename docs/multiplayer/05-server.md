@@ -22,7 +22,7 @@ LOBBY ──START (host, ≥2 humans)──► LOADING ──all built or 120 s�
 |---|---|
 | players | whoever comes, up to 16 |
 | minimum to start | 2 connected humans |
-| bots | off, easy, normal or hard: the game's own rivals, names and speeds (`sim/bots.gd`); they fill the grid to 16 |
+| bots | off, easy, normal or hard: the game's own rivals, names and speeds (`sim/bots.gd`); they fill the grid to 16, the slowest on pole, the strongest behind them in the fastest cars, the players last. Their pace follows the fastest car among the players (`CarSpecs.rival_pace`) |
 | race end | all players home, or the host, once home, ends it; the rest are ranked by projected time. 15 minutes at most |
 | idle | a player whose car has not gone 5 m in 10 s is named to the others. If that is the host, the longest-present player who is home becomes host |
 | next race | the host picks a track, takes the one drawn (one the room has not raced), or starts a championship |
