@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMeta({
   title: RELEASED ? "Download" : CTA,
   description: RELEASED
     ? "Download Febbre Farina for Windows, macOS and Linux, and start your first race."
-    : "Febbre Farina comes to desktop, Android and iOS in early 2027: ten cars to start with, 21 countries, endless tracks and online championships.",
+    : "Febbre Farina comes to desktop, Android and iOS in early 2027: thirteen cars to start with, 21 countries, endless tracks and online championships.",
   path: "/download/",
   image: "/share/riviera.jpg",
 });
@@ -35,7 +35,7 @@ const START = [
 ];
 
 const GAME = [
-  { shot: "italy-drift", title: "Ten cars, then more", text: "You start with ten Italian cars. New ones unlock as you play." },
+  { shot: "italy-drift", title: "Thirteen cars, then more", text: "You start with thirteen Italian cars. New ones unlock as you play." },
   { shot: "norway-drift", title: `${COUNTRIES} countries`, text: "The World Tour has three tracks in each. Win a country and the next one opens." },
   { shot: "grand-prix", title: "Friends online", text: "Open a room, send the code and race with up to sixteen cars, one race or a whole championship." },
 ];

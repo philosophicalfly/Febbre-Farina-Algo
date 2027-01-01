@@ -8,7 +8,7 @@ const host =
 
 export const SITE_URL = host.replace(/\/$/, "");
 export const SITE_NAME = "Febbre Farina";
-export const TAGLINE = "An arcade racer with the volume up. Ten Italian cars to start with, more to unlock, and one button for going sideways.";
+export const TAGLINE = "An arcade racer with the volume up. Thirteen Italian cars to start with, more to unlock, and one button for going sideways.";
 
 /** Test deploys of a branch stay out of search engines. */
 export const INDEXABLE =

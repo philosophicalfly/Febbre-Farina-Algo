@@ -13,7 +13,7 @@ export function GET() {
 
 > ${TAGLINE}
 
-Status: ${RELEASED ? `released, download at ${DOWNLOAD_URL}` : `planned for ${RELEASE.toLowerCase()}; there is no public download yet`}. Systems: Windows, macOS, Linux, Batocera, Android and iOS. Cars: ten to start with, more to unlock. World Tour: ${COUNTRIES} countries. Players: one to four on one screen; online with friends, up to sixteen cars, from the release. Tracks outside the World Tour come from an offline algorithm, not from AI, and never run out. The project has no connection with any car maker.
+Status: ${RELEASED ? `released, download at ${DOWNLOAD_URL}` : `planned for ${RELEASE.toLowerCase()}; there is no public download yet`}. Systems: Windows, macOS, Linux, Batocera, Android and iOS. Cars: thirteen to start with, more to unlock. World Tour: ${COUNTRIES} countries. Players: one to four on one screen; online with friends, up to sixteen cars, from the release. Tracks outside the World Tour come from an offline algorithm, not from AI, and never run out. The project has no connection with any car maker.
 
 ## Pages
 
