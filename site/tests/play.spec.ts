@@ -13,6 +13,13 @@ test("the garage changes car and paint, and revs", async ({ page }) => {
   await page.keyboard.down("Space");
   await sound;
   await page.keyboard.up("Space");
+  const v8 = page.waitForResponse(/v8-rev\.mp3/);
+  await page.getByRole("button", { name: "Cavallari F04" }).click();
+  await expect(page.getByRole("heading", { name: "Cavallari F04", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Hold to rev it" }).focus();
+  await page.keyboard.down("Space");
+  await v8;
+  await page.keyboard.up("Space");
 });
 
 test("the start answers to the revs", async ({ page }) => {

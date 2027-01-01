@@ -20,6 +20,7 @@ const PUBLIC = path.join(SITE, "public");
 const CARS = [
   "fido_cupola", "elfa_gvt", "fido_bravata", "lanza_cappa", "fido_maretta", "elfa_561",
   "rino_ginevra", "mascherati_merat", "elfa_gvt6", "mascherati_racer", "elfa_zs",
+  "lanza_256", "mascherati_catorode", "mascherati_nordi", "tomatti_tiger", "cavallari_f535", "bizarro_2000", "cavallari_f04",
 ];
 
 /** Where a maker's sign sits on a nose: its lowest and highest point in metres. The site leaves it off. */
@@ -128,7 +129,7 @@ function sounds() {
   for (const song of ["rising_speed", "turbo_sunrise", "midnight_highway"]) {
     sound(`music/${song}.mp3`, `${song.replace("_", "-")}.mp3`, "-vn", "-b:a", "112k");
   }
-  for (const engine of ["i5", "v6"]) {
+  for (const engine of ["i5", "v6", "v8"]) {
     for (const [source, target] of [["engine_idle", "idle"], ["engine_on_4500", "rev"]]) {
       sound(`engine/${engine}/${source}.wav`, `${engine}-${target}.mp3`, "-ac", "1", "-b:a", "96k");
     }

@@ -5,8 +5,8 @@ import { CARS, ENGINE_NAME } from "@/content/cars";
 import { Breadcrumbs, pageMeta } from "@/lib/seo";
 
 export const metadata: Metadata = pageMeta({
-  title: "Garage: eleven Italian cars in 3D",
-  description: "All eleven cars of Febbre Farina in 3D. Turn them, paint them, rev them, and compare speed, acceleration, grip and drift.",
+  title: "Garage: eighteen Italian cars in 3D",
+  description: "All eighteen cars of Febbre Farina in 3D. Turn them, paint them, rev them, and compare speed, acceleration, grip and drift.",
   path: "/garage/",
   image: "/share/italy.jpg",
 });
@@ -28,7 +28,7 @@ export default function GaragePage() {
       <section className="band band-night">
         <div className="wrap">
           <details className="fold">
-            <summary><h2>Compare all eleven</h2></summary>
+            <summary><h2>Compare all eighteen</h2></summary>
             <p>Out of a hundred, against the best a car in this game can be. No car leads in everything.</p>
             <div className="table-scroll" tabIndex={0}>
               <table className="grid-table">

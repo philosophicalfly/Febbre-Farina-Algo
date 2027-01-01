@@ -35,7 +35,7 @@ export default function WorldTour() {
           </div>
         </div>
       </section>
-      <PageEnd href="/garage/" title="Choose your car">Eleven to walk around, paint and rev.</PageEnd>
+      <PageEnd href="/garage/" title="Choose your car">Eighteen to walk around, paint and rev.</PageEnd>
     </>
   );
 }

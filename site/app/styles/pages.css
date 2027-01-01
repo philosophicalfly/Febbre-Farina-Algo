@@ -95,7 +95,7 @@
 .paints input + span { display: block; width: 40px; height: 40px; border-radius: 12px 2px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 25%); }
 .paints input:checked + span { outline: 3px solid #fff; outline-offset: 3px; }
 .paints input:focus-visible + span { outline: 4px solid var(--red); outline-offset: 4px; }
-.car-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(11, 1fr); gap: 8px; }
+.car-row { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(9, 1fr); gap: 8px; }
 .car-row button { display: grid; justify-items: center; gap: 6px; width: 100%; padding: 14px 6px 10px; border-radius: var(--cut-small); font: 700 15px/1.3 var(--text); color: var(--dark); }
 .car-row button:hover { background: rgb(255 255 255 / 45%); }
 .car-row button[aria-pressed="true"] { background: #fff; box-shadow: 0 0 0 4px var(--red); }

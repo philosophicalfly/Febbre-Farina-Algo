@@ -71,7 +71,7 @@ for (const path of KINDS) {
 
 /** The longest a page may be, in screens of a computer and of a phone. */
 const LONGEST: Record<string, [number, number]> = {
-  "/": [5.6, 7.4], "/world-tour/": [2.3, 3.2], "/garage/": [2, 2.8], "/how-to-play/": [3.7, 5.3],
+  "/": [5.6, 7.4], "/world-tour/": [2.3, 3.2], "/garage/": [2.1, 2.8], "/how-to-play/": [3.7, 5.3],
   "/press/": [2.5, 3.6], "/download/": [3.2, 5.2],
 };
 test("pages stay short", async ({ page }) => {

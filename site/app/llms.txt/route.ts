@@ -18,7 +18,7 @@ Status: ${RELEASED ? `released, download at ${DOWNLOAD_URL}` : `planned for ${RE
 ## Pages
 
 ${link("How to play", "/how-to-play/", "controls, start revs, drift, boost and questions")}
-${link("Garage", "/garage/", "the eleven cars with their numbers")}
+${link("Garage", "/garage/", "the eighteen cars with their numbers")}
 ${link("World Tour", "/world-tour/", "the globe, its first tracks and how countries open")}
 ${link("Download", "/download/", "release state and what the game needs")}
 ${link("Press kit", "/press/", "facts, logo, screenshots and film")}
