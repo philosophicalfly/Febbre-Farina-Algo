@@ -78,6 +78,12 @@ def steering_wheel(bm, y, z, spokes):
     kit.add_cylinder(bm, 0.042, 0.03, 12, "Dash", tilt)
 
 
+def cabin_ends(spec):
+    """Where the cabin ends, rear and front. An open car's goes on behind its windscreen."""
+    ys = [y for y, _ in spec["roof"]]
+    return spec.get("open", min(ys)), max(ys)
+
+
 def fittings(sh, half):
     """Seats, dashboard and wheel, placed by the car's doors, roof and belt line."""
     spec, look = sh.spec, style(sh.spec["id"])
@@ -88,9 +94,9 @@ def fittings(sh, half):
 
     front = doors[1] + 0.20
     for x in (DRIVER, -DRIVER):
-        seat(bm, x, front, roof(front - 0.15) - 0.115, look)
+        seat(bm, x, front, spec["humps"][0][3] - 0.02 if "open" in spec else roof(front - 0.15) - 0.115, look)
     back = doors[2] + 0.12 if len(doors) > 2 else doors[1] - 0.52
-    if back > min(y for y, _ in spec["roof"]) + 0.45:
+    if spec.get("seats") != 2 and back > cabin_ends(spec)[0] + 0.45:
         bench(bm, back, min(roof(back - 0.12) - 0.14, 1.12), 0.58)
 
     # the dashboard runs into the base of the windscreen, with a hood over the dials
@@ -110,9 +116,8 @@ def hollow(bm, sh, half):
     """Opens the top of the body under the cabin and drops a dark tub into the hole. What is left of
     the metal under the glass becomes the parcel shelf and the tops of the door cards."""
     spec = sh.spec
-    ends = [y for y, _ in spec["roof"]]
-    y0, y1 = min(ends), max(ends)
-    tub = (max(y0 + 0.30, -0.84), y1 - 0.20)
+    y0, y1 = cabin_ends(spec)
+    tub = (y0 if "open" in spec else max(y0 + 0.30, -0.84), y1 - 0.20)
     gone = []
 
     def under_glass(p):
@@ -145,18 +150,23 @@ def hollow(bm, sh, half):
             f.normal_flip()
 
 
+def score(bm, pts):
+    """Cuts an outline (y, z) into the faces of both flanks, without opening them."""
+    for (ay, az), (by, bz) in zip(pts, pts[1:] + pts[:1]):
+        low, high = (min(ay, by), min(az, bz)), (max(ay, by), max(az, bz))
+        near = []
+        for f in bm.faces:
+            ys, zs = [v.co.y for v in f.verts], [v.co.z for v in f.verts]
+            if abs(f.normal.x) > 0.3 and max(ys) >= low[0] and min(ys) <= high[0] and max(zs) >= low[1] and min(zs) <= high[1]:
+                near.append(f)
+        geom = near + list({e for f in near for e in f.edges}) + list({v for f in near for v in f.verts})
+        bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=(0, ay, az), plane_no=(0, az - bz, by - ay))
+
+
 def cut_windows(bm, outlines, inside):
     """Real openings in the cabin's flanks, one per side window outline (y, z)."""
     for pts in outlines:
-        for (ay, az), (by, bz) in zip(pts, pts[1:] + pts[:1]):
-            low, high = (min(ay, by), min(az, bz)), (max(ay, by), max(az, bz))
-            near = []
-            for f in bm.faces:
-                ys, zs = [v.co.y for v in f.verts], [v.co.z for v in f.verts]
-                if abs(f.normal.x) > 0.3 and max(ys) >= low[0] and min(ys) <= high[0] and max(zs) >= low[1] and min(zs) <= high[1]:
-                    near.append(f)
-            geom = near + list({e for f in near for e in f.edges}) + list({v for f in near for v in f.verts})
-            bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-5, plane_co=(0, ay, az), plane_no=(0, az - bz, by - ay))
+        score(bm, pts)
         holes = [f for f in bm.faces if abs(f.normal.x) > 0.3 and inside(f.calc_center_median().yz, pts)]
         bmesh.ops.delete(bm, geom=holes, context="FACES")
 

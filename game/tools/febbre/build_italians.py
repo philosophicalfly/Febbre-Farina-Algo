@@ -33,7 +33,8 @@ from italian_specs import CARS  # noqa: E402
 HI = 1
 DRAFT = False  # --draft: the normal models only, and misplaced lamps are reported without stopping
 
-ARCH_R = 0.405
+ARCH_R = {1: 0.405, -1: 0.405}  # of the front and the rear arch (set by `fit_arches`)
+ARCH_LINE = []                  # the rear arch of a car whose arches are not round
 ARCH_ZC = 0.31
 WELL_X = 0.60
 
@@ -61,17 +62,37 @@ def materials(spec):
     kit.MATERIALS[MI["Window"]].node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.65
 
 
-def arch_z(y, r=ARCH_R):
-    best = -1.0
-    for yw in (Y_AXLE_F, Y_AXLE_R):
-        d = y - yw
-        if abs(d) < r:
-            best = max(best, ARCH_ZC + math.sqrt(r * r - d * d))
-    return best
-
-
 # where the body behind each wheel arch starts to be squeezed towards that end of the car
-BEHIND_ARCH = {1: Y_AXLE_F + ARCH_R + 0.02, -1: Y_AXLE_R - ARCH_R - 0.02}
+BEHIND_ARCH = {}
+AXLES = {1: Y_AXLE_F, -1: Y_AXLE_R}
+
+
+def fit_arches(spec):
+    """Sets the wheel arches of the car being built."""
+    ARCH_R[1], ARCH_R[-1] = spec.get("arch", (0.405, 0.405))
+    ARCH_LINE[:] = spec.get("arch_line", [])
+    for end, yw in AXLES.items():
+        BEHIND_ARCH[end] = yw + end * (ARCH_R[end] + 0.02)
+
+
+def arch_z(y):
+    for end, yw in AXLES.items():
+        d = y - yw
+        if abs(d) < ARCH_R[end]:
+            if end < 0 and ARCH_LINE:
+                return along(ARCH_LINE, d)
+            return ARCH_ZC + math.sqrt(ARCH_R[end] ** 2 - d * d)
+    return -1.0
+
+
+def arch_points(end, grow, n):
+    """The edge of an arch from front to rear, `grow` metres outside the opening."""
+    r = ARCH_R[end] + grow
+    for k in range(n + 1):
+        d, z = r * math.cos(math.pi * k / n), ARCH_ZC + r * math.sin(math.pi * k / n)
+        if end < 0 and ARCH_LINE:
+            z = arch_z(AXLES[end] + max(-1.0, min(1.0, d / r)) * (ARCH_R[end] - 1e-6)) + grow
+        yield AXLES[end] + d, z
 
 
 def along(profile, z):
@@ -174,7 +195,7 @@ class Shape:
 
     def floor(self, y):
         """The underside, level from the bottom of the nose to the bottom of the tail."""
-        front, rear = Y_AXLE_F + ARCH_R, Y_AXLE_R - ARCH_R
+        front, rear = Y_AXLE_F + ARCH_R[1], Y_AXLE_R - ARCH_R[-1]
         t = max(0.0, min(1.0, (front - y) / (front - rear)))
         return self.nose_bottom + (self.tail_bottom - self.nose_bottom) * t
 
@@ -217,7 +238,7 @@ class Shape:
         back = depth * min(1.15, x / self.width) ** power
 
         def face(h):  # its corners stay clear of the wheel arch
-            r = ARCH_R + 0.02
+            r = ARCH_R[1] + 0.02
             limit = Y_AXLE_F + 0.05 + math.sqrt(max(0.0, r * r - max(0.0, h - ARCH_ZC) ** 2))
             out = self.snout(h + drop) - limit - back
             return limit + (out + math.sqrt(out * out + 0.0016)) / 2
@@ -289,9 +310,9 @@ class Shape:
             ys.add(round(y, 3))
             near = min(y - self.tail, self.nose - y) < 0.45
             y += (0.032 if near else 0.075) / HI
-        for yw in (Y_AXLE_F, Y_AXLE_R):
+        for end, yw in AXLES.items():
             for k in range(24 * HI + 1):
-                ys.add(round(yw + ARCH_R * math.cos(math.pi * k / (24 * HI)), 3))
+                ys.add(round(yw + ARCH_R[end] * math.cos(math.pi * k / (24 * HI)), 3))
         out = []
         for v in sorted(ys):
             if not out or v - out[-1] > 0.006 / HI:
@@ -353,6 +374,33 @@ def build_shell(sh, openings=True):
     bmesh.ops.dissolve_degenerate(bm, dist=2e-4, edges=bm.edges)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return bm
+
+
+def scoop(bm, pts, depth, floor):
+    """Presses the outline (y, z) on both flanks inwards by `depth` (front edge, rear edge), so a duct
+    can start flush and end deep. Its rear wall is the black mouth."""
+    italian_interior.score(bm, pts)
+    y0, y1 = min(y for y, _ in pts), max(y for y, _ in pts)
+    inner = [f for f in bm.faces if abs(f.normal.x) > 0.3 and abs(f.calc_center_median().x) > 0.5
+             and in_outline(f.calc_center_median().yz, pts)]
+    rim = [e for e in {e for f in inner for e in f.edges} if sum(f in inner for f in e.link_faces) == 1]
+    edges = [(e.verts[0].co.copy(), e.verts[1].co.copy()) for e in rim]
+    inner = [f for f in bmesh.ops.split(bm, geom=inner)["geom"] if isinstance(f, bmesh.types.BMFace)]
+
+    def sunk(p):
+        t = (p.y - y0) / (y1 - y0)
+        return p - Vector((math.copysign(depth[1] + (depth[0] - depth[1]) * t, p.x), 0.0, 0.0))
+
+    for v in {v for f in inner for v in f.verts}:
+        v.co = sunk(v.co)
+    for f in inner:
+        f.material_index = MI[floor]
+    middle = Vector((0.0, (y0 + y1) / 2, (min(z for _, z in pts) + max(z for _, z in pts)) / 2))
+    for a, b in edges:
+        n = (b - a).cross(Vector((1.0, 0.0, 0.0))).normalized()
+        if n.dot(middle - a) < 0:
+            n = -n
+        face_out(bm, [bm.verts.new(p) for p in (a, b, sunk(b), sunk(a))], "Rubber" if n.y > 0.5 else floor, n)
 
 
 def in_outline(p, outline):
@@ -456,7 +504,7 @@ def cap(bm, sh, ring, end, cut_list):
 
 def belt_half(sh, y):
     """Half the width of the cabin where it meets the body."""
-    ends = [v for v, _ in sh.spec["roof"]]
+    ends = italian_interior.cabin_ends(sh.spec)
     front, rear = sh.spec.get("taper", (0.07, 0.07))
     w = min(sh.spec["cabin"][0], sh.width_at(y) - sh.spec.get("ledge", 0.045))
     # the feet of the pillars draw in, so the corners of the screens stay on the flat of the body
@@ -497,6 +545,8 @@ def build_cabin(sh, body):
     bow_f, bow_r = sh.bow
     share, sill_y = spec.get("rscreen", (0.90, y0))
     glass_top = spec.get("rtop", rg)
+    sails = Curve(spec["sails"]) if "sails" in spec else None
+    pane = 5 if sails else 4  # the first strip of the cross section that is glass
     ys = sorted({*ys, sill_y, glass_top}, reverse=True)
     rings = []
     for y in ys:
@@ -511,6 +561,10 @@ def build_cabin(sh, body):
         bow = bow_f * max(0.0, (y - fg) / (y1 - fg)) - bow_r * max(0.0, (rg - y) / (rg - y0))
         right = [(bw, foot), (bw, base - 0.01), (bw - (bw - ex) * 0.45, base + h * 0.45), (ex, base + h * 0.88),
                  (ex * (share if y <= rg else 0.90), zr - min(h, 0.012)), (ex * 0.5, zr + min(h * 0.2, 0.012)), (0.0, zr + min(h * 0.3, 0.02))]
+        if sails:  # the pillars stay up, and everything between them drops to the glass and the lid
+            inner = right[4][0] - 0.012
+            low = [min(z, max(sails(y), on_body(x, y) + 0.012)) for x, z in ((inner, zr - 0.012), *right[5:])]
+            right[5:] = [(inner, low[0]), (ex * 0.5, low[1]), (0.0, low[2])]
         ring = [Vector((x, y + bow * (1 - (x / bw) ** 2), z)) for x, z in right]
         # towards its ends the cabin takes the shape of the body under it, so no step is left there
         melt = max(0.0, 1 - h / MELT) ** 2
@@ -522,7 +576,7 @@ def build_cabin(sh, body):
 
     def mat_fn(a, j):
         ym = (ys[a] + ys[a + 1]) / 2
-        if 4 <= j <= n - 6 and (ym > fg or sill_y < ym < glass_top):  # front and rear glass, between the pillars
+        if pane <= j <= n - 2 - pane and (ym > fg or sill_y < ym < glass_top):  # front and rear glass, between the pillars
             return "Window"
         return "Paint"
 
@@ -538,7 +592,12 @@ def build_cabin(sh, body):
     seal_glass(bm)
     # both ends run down into the body and are closed, or one sees in over its rounded shoulder
     down = Vector((0, 0, -0.05))
-    for ring, out in ((rings[0], Vector((0, 1, 0))), (rings[-1], Vector((0, -1, 0)))):
+    closed = [(rings[0], Vector((0, 1, 0))), (rings[-1], Vector((0, -1, 0)))]
+    if "open" in spec:  # only the windscreen, ending in a bar across its top
+        bar = closed.pop()[0][3:-3]
+        solid(bm, [[p + Vector((0.0, y, z)) for y, z in ((-0.022, -0.006), (-0.014, 0.006), (0.010, 0.004), (0.010, -0.026), (-0.014, -0.026))]
+                   for p in bar], "Paint")
+    for ring, out in closed:
         face_out(bm, [bm.verts.new(p) for p in ring], "Paint", out)
         for a, b in zip(ring, ring[1:]):
             face_out(bm, [bm.verts.new(p) for p in (a, b, b + down, a + down)], "Paint", out)
@@ -713,8 +772,8 @@ def part(bm, surf, points, depth, mat, step=0.045):
         face_out(bm, [top[i], top[j], low[j], low[i]], mat, away - out[i] * away.dot(out[i]))
 
 
-def strip(bm, surf, points, width, depth, mat, arches=False, step=0.05):
-    """A strip of `width` along a polyline, following the body."""
+def strip(bm, surf, points, width, depth, mat, arches=False, step=0.05, gaps=()):
+    """A strip of `width` along a polyline, following the body but not over the outlines in `gaps`."""
     pts = [Vector(p) for p in points]
     line = []
     for a, b in zip(pts, pts[1:]):
@@ -723,7 +782,7 @@ def strip(bm, surf, points, width, depth, mat, arches=False, step=0.05):
     line.append(pts[-1])
     runs = [[]]
     for i, p in enumerate(line):
-        if arches and p.y - width / 2 < arch_z(p.x) + 0.025:
+        if arches and p.y - width / 2 < arch_z(p.x) + 0.025 or any(in_outline(p, gap) for gap in gaps):
             runs.append([])
             continue
         t = (line[min(i + 1, len(line) - 1)] - line[max(i - 1, 0)]).normalized()
@@ -750,8 +809,7 @@ def band(bm, sh, tree, end, z0, z1, mat, depth):
     """A strip right round one end of the car, from one wheel arch to the other."""
     f = 1.0 if end == "front" else -1.0
     y_end = sh.nose if f > 0 else sh.tail
-    axle = Y_AXLE_F if f > 0 else Y_AXLE_R
-    arch = axle + f * math.sqrt(max(0.0, (ARCH_R + 0.02) ** 2 - (z0 - ARCH_ZC) ** 2))
+    arch = AXLES[f] + f * math.sqrt(max(0.0, (ARCH_R[f] + 0.02) ** 2 - (z0 - ARCH_ZC) ** 2))
     yc = y_end - f * 0.80
     reach = math.atan2(sh.width, max(0.05, (arch - yc) * f))
     n = 44 * HI
@@ -803,7 +861,7 @@ def build_details(sh, bm, tree):
     spec = sh.spec
     surround = "Chrome" if spec.get("chrome_glass") else "Trim"
     sides = [Surface(tree, "side", s) for s in (1, -1)]
-    for pts in side_windows(sh):
+    for pts in () if "open" in spec else side_windows(sh):
         window(bm, sides, pts, "Window", 0.021)
         # one black frame of one width all round, measured along the body
         for s in sides:
@@ -851,20 +909,18 @@ def build_details(sh, bm, tree):
         print(report, flush=True)
     if spec.get("arch_lip"):
         for s in sides:
-            for yw in (Y_AXLE_F, Y_AXLE_R):
-                r = ARCH_R + 0.022
-                arc = [(yw + r * math.cos(a), ARCH_ZC + r * math.sin(a)) for a in
-                       (math.pi * k / 24 for k in range(1, 24))]
-                strip(bm, s, arc, 0.030, spec["arch_lip"], "Paint")
+            for end in AXLES:
+                strip(bm, s, list(arch_points(end, 0.022, 24))[1:-1], 0.030, spec["arch_lip"], "Paint")
 
     # door handles and shut lines
     cowl = spec["roof"][-1]
     # shut lines front to back; four-door cars list three
     doors = spec.get("doors") or (cowl[0] - 0.12, cowl[0] - 1.20)
+    ducts = [pts for pts, _, _ in spec.get("cut_side", [])]
     for s in sides:
-        for y in doors:
-            strip(bm, s, [(y, sh.top(y) - 0.075), (y - 0.02, sh.sill + 0.12)], 0.008, 0.005, "Trim", step=0.02)
-        for y in doors[1:]:
+        for line in spec.get("shuts") or [[(y, sh.top(y) - 0.075), (y - 0.02, sh.sill + 0.12)] for y in doors]:
+            strip(bm, s, line, 0.008, 0.005, "Trim", step=0.02, gaps=ducts)
+        for y in doors[1:] if spec.get("handles", True) else ():
             z, fold = sh.top(y + 0.18) - 0.15, sh.waist(y + 0.18)
             if abs(z - fold) < 0.045:  # a handle across the fold would sink into it
                 z = fold + 0.045
@@ -882,6 +938,16 @@ def pod(bm, sx, y, z, mat):
     solid(bm, rings, mat)
     glass = kit.rounded_rect(0.142, 0.078, 0.025, 3)
     solid(bm, [[Vector((sx + u, y + dy, z + v)) for u, v in glass] for dy in (-0.047, -0.053)], "Chrome")
+
+
+def humps(sections):
+    """The fairings behind the seats of an open car, one each side: (y, x, half width, top, bottom)."""
+    bm = bmesh.new()
+    arc = [math.pi * k / (12 * HI) for k in range(12 * HI + 1)]
+    for s in (1, -1):
+        solid(bm, [[Vector((s * x + math.copysign(abs(math.cos(a)) ** 0.7, math.cos(a)) * w, y, low + (top - low) * math.sin(a) ** 0.7))
+                    for a in arc] for y, x, w, top, low in sections], "Paint")
+    return bm
 
 
 def rear_wing(bm, up, path, chord, thick, mat, legs=(), lamp=0.0):
@@ -925,20 +991,24 @@ def extras(sh, bm, tree, cowl):
         pod(bm, s * (x + 0.02), y, z, spec.get("mirror", "Paint"))
     up = Surface(tree, "top")
     # wheel well liners
-    for yw in (Y_AXLE_F, Y_AXLE_R):
+    for end in AXLES:
         for s in (1, -1):
-            pts = [(yw + (ARCH_R + 0.005) * math.cos(math.pi * k / 12),
-                    ARCH_ZC + (ARCH_R + 0.005) * math.sin(math.pi * k / 12)) for k in range(13)]
+            pts = list(arch_points(end, 0.005, 12))
             prism(bm, pts, 0.01, lambda u, v, w, s=s: Vector((s * (WELL_X + 0.006 + w), u, v)), "Trim")
-    for x, r in spec.get("exhaust", []):
-        z = sh.tail_bottom + 0.02
+    for x, r, *height in spec.get("exhaust", []):
+        z = height[0] if height else sh.tail_bottom + 0.02
         y = sh.face(x, z, -1)
         print("EXHAUST", x, round(z, 3), round(-sh.fit(y - 0.05), 3))
         for dy, rad, depth, mat in ((0.07, r, 0.22, "Chrome"), (-0.042, r * 0.72, 0.008, "Rubber")):
             m = Matrix.Translation((x, y + dy, z)) @ rot_x(math.pi / 2).to_4x4()
             add_cylinder(bm, rad, depth, 14 * HI, mat, m)
-    if spec.get("wing_rear"):
-        rear_wing(bm, up, **spec["wing_rear"])
+    for key in ("wing_rear", "wing_cowl"):
+        if spec.get(key):
+            rear_wing(bm, up, **spec[key])
+    for s in (1, -1):
+        if spec.get("fins"):
+            solid(bm, [[Vector((s * (x + u), y, z)) for u, y in
+                        ((-t / 2, y0), (t / 2, y0), (t / 2, y1), (-t / 2, y1))] for z, x, y0, y1, t in spec["fins"]], "Paint")
     if spec.get("rails"):
         y0, y1, x = spec["rails"]
         for s in (1, -1):
@@ -966,12 +1036,15 @@ def build(cid):
     spec = dict(CARS[cid], id=cid)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materials(spec)
+    fit_arches(spec)
     sh = Shape(spec)
 
     def half(y):
         return belt_half(sh, y)
 
     shell = build_shell(sh)
+    for pts, depth, floor in spec.get("cut_side", []):
+        scoop(shell, pts, depth, floor)
     italian_interior.hollow(shell, sh, half)
     shell = kit.finalize(shell, "Body", smooth_angle=55.0, recalc=False)
     whole = build_shell(sh, openings=False)  # the closed body, for the cabin and the parts to lie on
@@ -979,13 +1052,19 @@ def build(cid):
     skin = bpy.data.meshes.new("skin")
     cabin.to_mesh(skin)
     whole.from_mesh(skin)
+    others = []
+    if spec.get("humps"):
+        back = humps(spec["humps"])
+        back.to_mesh(skin)
+        whole.from_mesh(skin)
+        others.append(kit.finalize(back, "Body_Humps", smooth_angle=42.0, recalc=False))
     italian_interior.cut_windows(cabin, side_windows(sh), in_outline)
     italian_interior.line(cabin, sh)
     cab = kit.finalize(cabin, "Body_Cabin", smooth_angle=42.0, recalc=False)
     bm = bmesh.new()
     build_details(sh, bm, BVHTree.FromBMesh(whole))
     whole.free()
-    others = [cab, kit.finalize(italian_interior.fittings(sh, half), "Body_Interior", smooth_angle=50.0, recalc=False)]
+    others += [cab, kit.finalize(italian_interior.fittings(sh, half), "Body_Interior", smooth_angle=50.0, recalc=False)]
     others.append(kit.finalize(bm, "Body_Details", smooth_angle=32.0, recalc=False))
     body = kit.join_objects(shell, others, "Body")
     for v in body.data.vertices:
@@ -993,9 +1072,13 @@ def build(cid):
 
     objs = [body]
     spokes = italian_wheels.spokes(spec["wheel"])
-    centres = {key: Vector((c.x, sh.fit(c.y), c.z)) for key, c in WHEELS.items()}
+    track = spec.get("track", (kit.TRACK_X, kit.TRACK_X))
+    centres = {key: Vector((math.copysign(track[key[0] == "R"], c.x), sh.fit(c.y), c.z)) for key, c in WHEELS.items()}
     for key, c in centres.items():
-        objs.append(kit.build_wheel("Wheel_" + key, c, 1 if c.x > 0 else -1, spokes=spokes))
+        side = 1 if c.x > 0 else -1
+        objs.append(kit.build_wheel("Wheel_" + key, c, side, spokes=spokes))
+        if "tyre" in spec:
+            kit.widen(objs[-1], side, spec["tyre"][key[0] == "R"])
     for key, c in centres.items():
         objs.append(kit.build_caliper("Caliper_" + key, c, 1 if c.x > 0 else -1))
     return sh, objs

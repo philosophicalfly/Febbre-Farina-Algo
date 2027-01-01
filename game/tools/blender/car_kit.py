@@ -701,6 +701,13 @@ def build_wheel(name, center, side, spokes=spokes_six):
     return ob
 
 
+def widen(wheel, side, share):
+    """A wider tyre: the wheel grows inwards, its outer face stays where it is."""
+    out = side * TYRE_W / 2
+    for v in wheel.data.vertices:
+        v.co.x = out + (v.co.x - out) * share
+
+
 def build_caliper(name, center, side):
     bm = bmesh.new()
     a_mid = math.radians(145.0)      # behind the axle, upper rear quadrant (angle from +Y toward +Z)

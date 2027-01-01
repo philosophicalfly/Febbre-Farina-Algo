@@ -108,11 +108,29 @@ def spokes(style):
             dots(bm, 12, 0.139, 0.025, 0.093, "Trim", 0.0, 14)
             dots(bm, 6, 0.090, 0.017, 0.093, "Trim", math.pi / 6, 12)
             dots(bm, 24, 0.178, 0.0055, 0.093, "Trim", 0.0, 8)
+        elif style in ("star", "bolted"):  # Lanza 256, Cavallari F04: a broad five-pointed star
+            for i in range(5):
+                blade(bm, [(0.040, five(i), 0.042), (0.110, five(i), 0.033), (0.192, five(i), 0.023)])
+            if style == "bolted":  # in a riveted ring
+                dots(bm, 25, 0.178, 0.007, 0.101, "Rim", segs=8)
+        elif style == "fivearm":  # Cavallari F535: five slim arms, waisted in the middle
+            for i in range(5):
+                blade(bm, [(0.040, five(i), 0.030), (0.085, five(i), 0.019), (0.140, five(i), 0.016), (0.192, five(i), 0.026)])
+        elif style == "eight":  # Mascherati Catorode: eight arms widening outwards
+            for i in range(8):
+                blade(bm, [(0.045, five(i, 8), 0.011), (0.192, five(i, 8), 0.021)])
+        elif style == "ten":  # Tomatti Tiger: ten straight arms, deep between them
+            for i in range(10):
+                blade(bm, [(0.045, five(i, 10), 0.010), (0.192, five(i, 10), 0.013)])
+        elif style == "wires":  # Bizarro 2000: twenty thin arms in a bolted lip
+            for i in range(20):
+                blade(bm, [(0.045, five(i, 20), 0.0055), (0.192, five(i, 20), 0.0085)])
+            dots(bm, 30, 0.184, 0.0055, 0.101, "Trim", segs=8)
         else:
             raise ValueError("unknown wheel " + style)
         # centre cap and wheel bolts, in front of the face
         disc(bm, 0.060, 0.092, "Rim", 0.016)
         dots(bm, lugs, 0.042, 0.009, 0.101, "Trim", math.pi / 4, 8)
-        disc(bm, 0.019, 0.102, "Accent" if style == "twins" else ("Chrome" if style != "swirl" else "Trim"), 0.008, segs=14)
+        disc(bm, 0.019, 0.102, "Accent" if style in ("twins", "star") else ("Chrome" if style != "swirl" else "Trim"), 0.008, segs=14)
 
     return make
