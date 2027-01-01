@@ -36,9 +36,22 @@ static func bot_cars(gems: int) -> Array:
 	return range(CARS.size()).filter(func(i: int) -> bool: return gems_for(i) <= gems + GEMS_EACH)
 
 
-## How much faster the rivals run against these cars of the players: as the average V8 once there is one.
+## The cars of `count` bots, strongest first: the better the driver the faster the car, give or take a few places
+## that `dice` decides.
+static func bot_grid(gems: int, count: int, dice: RandomNumberGenerator) -> Array:
+	var worth := {}
+	for i: int in bot_cars(gems):
+		worth[i] = top(i) + dice.randf_range(-0.012, 0.012)
+	var cars: Array = worth.keys()
+	cars.sort_custom(func(a: int, b: int) -> bool: return worth[a] > worth[b])
+	return range(count).map(func(rank: int) -> int: return cars[rank * cars.size() / count])
+
+
+## How much of a car's lead over another the rivals make up: whatever the players drive, they have a race, and a
+## better car is still a better car.
+const FOLLOW := 0.88
+
+
+## How fast the rivals run against the fastest of these cars of the players.
 static func rival_pace(players: Array) -> float:
-	if players.all(func(i: int) -> bool: return i < V8_FROM):
-		return 1.0
-	var fast := CARS.slice(V8_FROM)
-	return fast.reduce(func(sum: float, car: Array) -> float: return sum + car[1], 0.0) / fast.size()
+	return 1.0 + FOLLOW * (players.map(top).max() - 1.0)

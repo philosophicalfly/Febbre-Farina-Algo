@@ -2,9 +2,9 @@ extends RefCounted
 ## The rivals of every race, offline and online: their names, how strong they are and how they think.
 
 ## How good they are, by the difficulty: the best and the last of them, as shares of a car's top speed; the
-## rest fall in a straight line between, and drive as well as their share (RivalBrain.skill_for). All start
-## on the best one's cap before easing to their own, so that the lights are no free way to the front.
-const DIFFICULTY := {"easy": [0.938, 0.775], "normal": [1.02, 0.857], "hard": [1.04, 0.969]}
+## rest fall in a straight line between, and drive as well as their share (RivalBrain.skill_for). The slowest
+## start in front and the fastest at the back: they have to pass each other to finish in their order.
+const DIFFICULTY := {"easy": [0.938, 0.775], "normal": [1.01, 0.845], "hard": [1.035, 0.935]}
 const LEVELS: Array[String] = ["", "easy", "normal", "hard"] ## of an online room; "": no bots
 const COUNT := 15
 ## How many, the strongest first, have a second boost off the line.
@@ -77,7 +77,6 @@ static func brain(brain_script: GDScript, level: String, rank: int, state: RefCo
 	var b: RefCounted = brain_script.new()
 	b.top = share(level, rank)
 	b.skill = brain_script.skill_for(b.top)
-	b.start_top = DIFFICULTY[level][0]
 	b.field_pace = pace
 	b.burst = 2 if rank < FIGHTERS else 1
 	b.laps = laps

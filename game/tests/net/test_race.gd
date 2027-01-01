@@ -81,5 +81,7 @@ func test_rivals_know_the_v8(t) -> void:
 		for i in 16:
 			if race.drivers[i].bot != Bots.NONE:
 				t.ok(is_equal_approx(race.sim.cars[i].top_mult, mine.sim.cars[i].top_mult), "rival %d starts alike on both ends" % i)
-		starts.append(race.sim.cars[15].top_mult)
-	t.ok(is_equal_approx(starts[1] / starts[0], Specs.rival_pace([Specs.V8_FROM])), "one V8 raises the rivals")
+		starts.append(race.sim.cars[0].top_mult)
+		t.ok(race.drivers.slice(14).all(func(d: Race.Driver) -> bool: return d.bot == Bots.NONE), "the players start last")
+		t.ok(range(1, 14).all(func(i: int) -> bool: return race.drivers[i].bot < race.drivers[i - 1].bot), "behind the bots, the slowest on pole")
+	t.ok(is_equal_approx(starts[1] / starts[0], Specs.rival_pace([Specs.V8_FROM]) / Specs.rival_pace([0])), "one V8 raises the rivals")

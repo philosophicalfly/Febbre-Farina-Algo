@@ -63,17 +63,18 @@ var level := "" ## the bots' difficulty, "": none
 var _news := 0 ## bit per slot: something has happened to this car since the last snapshots
 
 
-## Fifteen bots, strongest first, each with a name and one of the cars that the host's amethysts allow them:
+## Fifteen bots, strongest first and in the fastest cars that the host's amethysts allow them:
 ## [{"bot", "name", "car", "colour"}].
 static func draw_bots(dice: RandomNumberGenerator, gems: int) -> Array:
 	var names := Bots.names(dice)
-	var cars := Specs.bot_cars(gems)
+	var cars := Specs.bot_grid(gems, Bots.COUNT, dice)
 	return range(Bots.COUNT).map(func(rank: int) -> Dictionary: return {"bot": rank, "name": names[rank],
-			"car": cars[dice.randi_range(0, cars.size() - 1)], "colour": dice.randi_range(0, P.COLOURS - 1)})
+			"car": cars[rank], "colour": dice.randi_range(0, P.COLOURS - 1)})
 
 
 ## `humans`: [{"id", "name", "car", "colour"}] in the order they joined. `bots`: their difficulty, "" for none;
-## they fill the grid, those of `regulars` (as draw_bots) or else any that `gems` allow.
+## the strongest of `regulars` (as draw_bots), or else of any that `gems` allow, fill the grid: the slowest on pole,
+## the players behind them all.
 func setup(data: RefCounted, humans: Array, bots: String, lap_count: int, race_seed: int, now_tick: int, gems: int, regulars: Array = []) -> void:
 	seed_value = race_seed
 	laps = lap_count if data.track.closed else 1
@@ -82,20 +83,22 @@ func setup(data: RefCounted, humans: Array, bots: String, lap_count: int, race_s
 	dice.seed = race_seed
 	level = bots
 	drivers.clear()
+	var bench := regulars if not regulars.is_empty() else draw_bots(dice, gems)
+	bench = bench.slice(0, P.MAX_PLAYERS - humans.size()) if level != "" else []
+	bench.reverse()
+	for b: Dictionary in bench:
+		var d := Driver.new()
+		d.bot = b["bot"]
+		d.name = b["name"]
+		d.car = b["car"]
+		d.colour = b["colour"]
+		drivers.append(d)
 	for h: Dictionary in Bots.shuffled(humans, dice):
 		var d := Driver.new()
 		d.id = h["id"]
 		d.name = h["name"]
 		d.car = h["car"]
 		d.colour = h["colour"]
-		drivers.append(d)
-	var bench := regulars if not regulars.is_empty() else draw_bots(dice, gems)
-	for b: Dictionary in bench.slice(0, P.MAX_PLAYERS - drivers.size()) if level != "" else []:
-		var d := Driver.new()
-		d.bot = b["bot"]
-		d.name = b["name"]
-		d.car = b["car"]
-		d.colour = b["colour"]
 		drivers.append(d)
 	sim.setup(data, drivers.map(func(d: Driver) -> Dictionary: return {"car": d.car, "human": d.id != 0}), race_seed, HOLD + COUNTDOWN)
 	var pace := Specs.rival_pace(humans.map(func(h: Dictionary) -> int: return h["car"]))

@@ -667,13 +667,14 @@ func roster() -> Array:
 
 
 ## The rivals of the race about to start, strongest first: {"name", "team", "top", "car", "colors"}.
-## In a championship and the World Tour a driver keeps team and car.
+## In a championship and the World Tour a driver keeps team and car; the strongest have the fastest (CarSpecs.bot_grid).
 ## Each race deals the caps again: a little luck on each, so neighbours sometimes share one and
 ## fight for the place.
 func rival_field() -> Array:
 	var names: Array = roster() if _series() != null else Bots.names(RandomNumberGenerator.new())
-	var first_car := hash(names[0])
-	var allowed := CarSpecs.bot_cars(car_gems())
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash(names)
+	var drives := CarSpecs.bot_grid(car_gems(), RIVAL_TEAMS.size(), dice)
 	var taken := range(players).map(func(k: int) -> Array: return [get_setting(car_key(k)), int(get_setting(color_key(k)))])
 	var out: Array[Dictionary] = []
 	var level: String = get_setting("difficulty")
@@ -683,13 +684,11 @@ func rival_field() -> Array:
 		if i > 0:
 			share = clampf(snappedf(share + randf_range(-0.012, 0.012), 0.01), Bots.share(level, Bots.COUNT - 1), above)
 		above = share
-		var drives := (first_car + i) % CARS.size()
-		if not drives in allowed:
-			drives = allowed[drives % allowed.size()]
-		var entry: Dictionary = CARS[drives]
+		var entry: Dictionary = CARS[drives[i]]
 		var paint := 0
 		while [entry["id"], paint] in taken:
-			paint += 1 # not a player's twin
+			paint += 1 # nobody's twin
+		taken.append([entry["id"], paint])
 		out.append({"name": names[i], "team": RIVAL_TEAMS[i], "top": share, "car": entry["id"], "colors": paint_of(entry, paint).values()})
 	return _make_room(out)
 

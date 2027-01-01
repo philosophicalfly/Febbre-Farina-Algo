@@ -19,14 +19,9 @@ var top := 1.0
 var pull := PULL
 ## How much faster the whole field runs (CarSpecs.rival_pace); `skill` does not follow it.
 var field_pace := 1.0
-## The cap everyone starts on, eased down to `top` over the first EASE share of the race (0: none).
-var start_top := 0.0
-const EASE := 0.33
-## Boosts fired one straight after another off the line, the first on the tick it moves, and the laps
-## the ease is measured over.
+## Boosts fired one straight after another off the line, the first on the tick it moves, and the race's laps.
 var burst := 1
 var laps := 3
-var _covered := 0.0
 ## Seconds since the flag.
 var _raced := 0.0
 
@@ -50,15 +45,19 @@ var st: CarState
 ## Its dice: seeded by the server, so a race can be run again.
 var dice := RandomNumberGenerator.new()
 ## What sets it apart from the others, from its dice: how long it rests between two turbos, whether it
-## saves them for the last lap, and where in its lap it is a touch faster or slower.
+## saves them for the last lap, and how careful it is in the corners (0..1), which it makes up for on the straights.
 var _rest := 1.0
 var _saver := false
-var _wave := 0.0
+var _care := 0.0
 var _wait := 0.0
 var _cool := 0.0
 var _lap := 0
-## How much its cap swells and sags over a lap.
-const PACE_WAVE := 0.012
+## The car it is passing, and on which side: both stay until it is by.
+var _prey: CarState
+var _side := 1.0
+## What all the care costs of its speed in a hard corner, and gives of its cap.
+const EARLY := 0.06
+const SLIM := 0.014
 
 
 ## How well a rival drives that has this share of a car's top speed.
@@ -72,9 +71,10 @@ func setup(state: CarState) -> void:
 	_cool = 0.0
 	_saver = dice.randf() < 0.25
 	_rest = dice.randf_range(0.6, 1.6)
-	_wave = dice.randf() * TAU
+	_care = dice.randf()
+	_prey = null
 	lane += dice.randf_range(-1.4, 1.4)
-	st.top_mult = (start_top if start_top > 0.0 else top) * field_pace
+	st.top_mult = top * field_pace * (1.0 + _care * SLIM)
 	st.accel_mult = pull
 	st.nitro = CHARGES
 
@@ -112,10 +112,6 @@ func think(dt: float, t: Road, cars: Array) -> void:
 	_raced += dt
 	var s := st.s
 	var v := st.v
-	if start_top > 0.0:
-		_covered += v * CarSim.PACE * dt
-		var cap := lerpf(start_top, top, clampf(_covered / (t.length * laps * EASE), 0.0, 1.0)) * field_pace
-		st.top_mult = cap + sin(_covered / t.length * TAU + _wave) * PACE_WAVE
 	throttle = 1.0
 	brake = 0.0
 	# the hard corners: the better drivers take them on the drift, the others brake for them
@@ -126,7 +122,7 @@ func think(dt: float, t: Road, cars: Array) -> void:
 		var ahead := k * 16.0
 		var tight := absf(t.forward_at_abs(s + ahead).signed_angle_to(t.forward_at_abs(s + ahead + 24.0), Vector3.UP)) / 24.0
 		if tight > 1.0 / CarSim.HARD_FROM:
-			var safe := sqrt(limit * CarSim.hold_at(t, s + ahead) / tight) * lerpf(0.93, 1.02, skill)
+			var safe := sqrt(limit * CarSim.hold_at(t, s + ahead) / tight) * (lerpf(0.93, 1.02, skill) - _care * EARLY)
 			if road > sqrt(safe * safe + 2.0 * CarSim.BRAKE * 0.7 * ahead):
 				throttle = 0.0
 				brake = 1.0
@@ -136,12 +132,23 @@ func think(dt: float, t: Road, cars: Array) -> void:
 	# towards the inside of the bend, else its own lane
 	var line := lane
 	if absf(coming) > 0.002:
-		line = -signf(coming) * (half - 3.0) * lerpf(0.4, 0.85, skill) + lane * 0.25
+		line = -signf(coming) * (half - 3.0) * (lerpf(0.4, 0.85, skill) - _care * 0.25) + lane * 0.25
 	line = clampf(line, -(half - 1.6), half - 1.6)
-	# keep clear of the other cars: pick the side with room, lift if there is none yet
+	# pass the slower car ahead on the side with more room, and keep clear of the others; lift if there is no way yet
+	if _prey != null and (t.delta_s(s, _prey.s) < -4.5 or t.delta_s(s, _prey.s) > 60.0 or _prey.v > v + 3.0):
+		_prey = null
+	if brake > 0.0 or absf(here) > 1.0 / CarSim.HARD_FROM:
+		_prey = null # no passing round a hard corner
+	elif _prey == null:
+		_hunt(t, s, v, half, cars)
+	if _prey != null:
+		line = _prey.lat + _side * 3.0
+		if absf(line) > half - 1.0: # it closed the door
+			_side = -_side
+			line = _prey.lat + _side * 3.0
 	var blocked := 0.0
 	for o: CarState in cars:
-		if o == st:
+		if o == st or o == _prey and absf(o.lat - st.lat) > 2.0:
 			continue
 		var ds := t.delta_s(s, o.s)
 		var closing := v - o.v
@@ -184,3 +191,22 @@ func think(dt: float, t: Road, cars: Array) -> void:
 		nitro = true
 		burst -= 1
 		_cool = CarSim.NITRO_TIME + 0.05 if off_line and burst > 0 else (lerpf(12.0, 7.0, skill) + dice.randf() * 6.0) * _rest
+
+
+## Picks the nearest car ahead that it will soon have caught, and the side of it with more room.
+func _hunt(t: Road, s: float, v: float, half: float, cars: Array) -> void:
+	var nearest := INF
+	for o: CarState in cars:
+		var ds := t.delta_s(s, o.s)
+		if o != st and ds > 0.0 and ds < minf(10.0 + maxf(v - o.v, 0.0) * 2.0, nearest) and v > o.v - 1.0 and absf(o.lat - st.lat) < 3.5:
+			nearest = ds
+			_prey = o
+	if _prey == null:
+		return
+	var room := [half + _prey.lat, half - _prey.lat] # left and right of it, less what its neighbours take
+	for o: CarState in cars:
+		if o != st and o != _prey and absf(t.delta_s(_prey.s, o.s)) < 9.0:
+			var beside := int(o.lat > _prey.lat)
+			room[beside] = minf(room[beside], absf(o.lat - _prey.lat) - 1.0)
+	var near_side := signf(st.lat - _prey.lat) * 1.5
+	_side = 1.0 if room[1] + near_side > room[0] - near_side else -1.0

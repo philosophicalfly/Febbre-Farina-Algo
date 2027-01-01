@@ -73,7 +73,6 @@ func begin(grid: Dictionary, data: RefCounted, player_id: int) -> void:
 		_brains.append(null)
 		if rows[i]["bot"] < Bots.COUNT:
 			_brains[i] = Bots.brain(Brain, Bots.LEVELS[grid["bots"]], rows[i]["bot"], sim.cars[i], grid["seed"] + i, Bots.lane(i), laps, pace)
-			_brains[i].start_top = 0.0 # the server moves its cap
 	_history.clear()
 	applied = -1
 

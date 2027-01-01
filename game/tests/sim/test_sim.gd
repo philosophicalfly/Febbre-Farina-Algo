@@ -55,13 +55,50 @@ func test_tables_match_the_game(t) -> void:
 	t.ok(load("res://scripts/world/theme_world.gd").get_script_constant_map()["POLE_KIND"] == CarSim.POLE_KIND, "pole kind")
 
 
-func test_rivals_keep_up_with_a_v8(t) -> void:
-	t.ok(Specs.rival_pace([0, 9]) == 1.0, "old cars meet the rivals as they are")
-	for i in range(Specs.V8_FROM, Specs.CARS.size()):
-		t.ok(Specs.rival_pace([0, i]) > 1.05, "one %s on the grid, and the rivals are faster" % Specs.CARS[i][0])
+## Whatever car the players bring there is a race to be had, and a faster car is still worth something.
+func test_rivals_follow_the_players_car(t) -> void:
+	var edge := func(i: int) -> float: return Specs.top(i) / Specs.rival_pace([i])
+	for i in Specs.CARS.size():
+		t.ok(absf(edge.call(i) - 1.0) < 0.015, "%s is %.3f of its rivals" % [Specs.CARS[i][0], edge.call(i)])
+		for j in Specs.CARS.size():
+			t.ok(Specs.top(i) <= Specs.top(j) or edge.call(i) > edge.call(j), "%s beats %s" % [Specs.CARS[i][0], Specs.CARS[j][0]])
+			t.ok(Specs.rival_pace([i, j]) == maxf(Specs.rival_pace([i]), Specs.rival_pace([j])), "the fastest car counts")
 	var tops := range(Specs.V8_FROM).map(func(i: int) -> float: return Specs.top(i))
 	tops.sort()
 	t.ok(tops[-1] / tops[-2] < 1.02, "no older car runs away from the others")
+
+
+func test_stronger_bots_have_faster_cars(t) -> void:
+	var dice := RandomNumberGenerator.new()
+	var drawn := {}
+	for k in 30:
+		dice.seed = k
+		for gems: int in [0, 6, Specs.ALL_GEMS]:
+			var cars: Array = Specs.bot_grid(gems, Bots.COUNT, dice)
+			var allowed: Array = Specs.bot_cars(gems)
+			t.ok(cars.size() == Bots.COUNT and cars.all(func(i: int) -> bool: return i in allowed), "fifteen of the open cars")
+			var mean := func(some: Array) -> float: return some.map(Specs.top).reduce(func(a: float, b: float) -> float: return a + b) / some.size()
+			t.ok(mean.call(cars.slice(0, 5)) > mean.call(cars.slice(5, 10)) and mean.call(cars.slice(5, 10)) > mean.call(cars.slice(10)), "the faster the stronger")
+			drawn[cars] = true
+	t.ok(drawn.size() > 60, "not the same field every time")
+
+
+## The slowest start in front and the fastest at the back: they pass each other until the finish follows their strength,
+## and they come home one after another, not in a heap.
+func test_rivals_sort_themselves_out(t) -> void:
+	for level: String in ["normal", "hard"]:
+		var sim := bot_race("wt_it_1", 15, 3, 3)
+		for i in 15:
+			sim.brains[i] = Bots.brain(Brain, level, 14 - i, sim.cars[i], 3 + i, Bots.lane(i), 3)
+		var none := PackedInt32Array()
+		while sim.rules.finishers < 15 and sim.tick < 90 * 300:
+			sim.step(none)
+		var came: Array = sim.rules.order().map(func(i: int) -> int: return 14 - i) # ranks, in the order of the finish
+		var first: Array = came.slice(0, 5)
+		t.ok(first.filter(func(rank: int) -> bool: return rank < 6).size() >= 4, "%s: the strongest come first: %s" % [level, came])
+		t.ok(came.slice(10).filter(func(rank: int) -> bool: return rank > 7).size() >= 4, "%s: the weakest come last: %s" % [level, came])
+		var times: Array = range(15).map(func(i: int) -> float: return sim.rules.entries[i].finish_time / 90.0)
+		t.ok(times.max() - times.min() > {"normal": 9.0, "hard": 5.0}[level], "%s: %.1f s from first to last" % [level, times.max() - times.min()])
 
 
 ## Every third amethyst opens the next locked car, and the bots are one car ahead.

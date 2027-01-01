@@ -58,12 +58,12 @@ func _race(id: String, level: String, player: String, car_id: String, k: int) ->
 	me.pull = Specs.accel(car)
 	me.skill = how[0]
 	me.burst = 0
-	me.start_top = 0.0
 	me.lane = 0.0
 	me.laps = sim.rules.laps
 	me.setup(st)
 	me._wait = 0.0 if player != "gas" else 0.3
 	me._saver = false # none of a rival's own habits
+	me._care = 0.0
 	st.nitro = 0 if player == "gas" else 3
 	st.rev = how[1]
 	for i in 16:
