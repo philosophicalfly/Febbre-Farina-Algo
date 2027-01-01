@@ -5,6 +5,10 @@ extends Control
 ## only continues back to the tracks.
 
 
+signal leave_requested ## online: out of the room?
+
+const GAP_MAX := 600.0 ## s behind the winner: more only says that the car stood still
+
 const UITheme := preload("res://scripts/ui/ui_theme.gd")
 const UIMotion := preload("res://scripts/ui/ui_motion.gd")
 const UIApi := preload("res://scripts/ui/ui_api.gd")
@@ -252,6 +256,7 @@ func _fill_card(res: Dictionary, m: Dictionary) -> void:
 	var game := UIApi.game()
 	var t := float(res.get("time", 0.0))
 	var race := bool(res.get("race", false))
+	var online: bool = game.online.racing
 	_map_name.text = str(m.get("name", "")).to_upper()
 	_time_big.text = game.format_time(t)
 	var top := float(res.get("top_speed_kmh", 0.0))
@@ -271,7 +276,7 @@ func _fill_card(res: Dictionary, m: Dictionary) -> void:
 	var champ: Dictionary = res.get("championship", {})
 	var cup := not champ.is_empty()
 	_standing_value.get_parent().visible = false
-	_kind_label.text = "RACE  ·  %d LAPS" % game.laps_of(str(game.map_id)) if race else "TIME TRIAL  ·  RESULT"
+	_kind_label.text = "RACE  ·  %d LAPS" % res.get("lap_count", game.laps_of(str(game.map_id))) if race else "TIME TRIAL  ·  RESULT"
 	if cup:
 		_kind_label.text = "ROUND %d OF %d  ·  RACE RESULT" % [champ["round"], champ["rounds"]]
 	_kind_label.label_settings.font_size = UITheme.CAPTION
@@ -283,7 +288,8 @@ func _fill_card(res: Dictionary, m: Dictionary) -> void:
 	_retry.text = "Retry"
 	_retry.theme_type_variation = &"QuietButton"
 	_next.visible = not race and _track_ids(id).any(func(other: String) -> bool: return other != id)
-	_menu.visible = not race
+	_menu.visible = not race or online
+	_menu.text = "Leave room" if online else "Menu"
 	_menu.theme_type_variation = &"QuietButton"
 	var world: Dictionary = res.get("world", {})
 	if game.world_race:
@@ -324,19 +330,23 @@ func _show_table() -> void:
 		_grid_row([str(i + 1), str(table[i]["name"]), "%d pts" % table[i]["points"]], [ink, ink, ink])
 	_continue.text = "Podium  ›" if over else "Next race  ›"
 	_save_track.visible = false
-	_menu.visible = not over
+	_menu.visible = not over or UIApi.game().online.racing
 	_enter_card()
 
 
 func _on_continue() -> void:
 	var game := UIApi.game()
 	var champ: Dictionary = result.get("championship", {})
-	if champ.is_empty():
+	if champ.is_empty() and game.online.racing:
+		game.online.start()
+	elif champ.is_empty():
 		# a single race: back to where it was chosen
 		game.menu_return = "tracks"
 		game.request_menu()
 	elif not _table_side:
 		_show_table()
+	elif game.online.racing:
+		game.online.start()
 	elif int(champ["round"]) >= int(champ["rounds"]):
 		_show_podium(champ["standings"])
 	else:
@@ -408,10 +418,10 @@ func _fill_race(res: Dictionary) -> void:
 	var game := UIApi.game()
 	var pos := int(res.get("position", 0))
 	var field := int(res.get("field", 0))
-	_position_value.text = "P%d of %d" % [pos, field]
+	_position_value.text = "P%d of %d" % [pos, field] if pos > 0 else "—"
 	var rows: Array = res.get("classification", [])
 	var first := rows.find_custom(func(r: Dictionary) -> bool: return r["human"])
-	res["best_place"] = first + 1 if first >= 0 else pos
+	res["best_place"] = pos if game.online.racing else first + 1 if first >= 0 else pos
 	_best_lap_value.text = game.format_time(float(res.get("best_lap", INF)))
 	_record.visible = false
 	_medal_hint.visible = false
@@ -437,30 +447,44 @@ func update_classification(rows: Array) -> void:
 		var ink := UITheme.RED if you else UITheme.INK
 		var t := float(row.get("time", INF))
 		var text := "—"
-		if not is_inf(t):
-			text = game.format_time(t) if i == 0 else "+%.3f" % float(row.get("gap", 0.0))
+		var gap := float(row.get("gap", 0.0))
+		if not is_inf(t) and gap < GAP_MAX:
+			text = game.format_time(t) if i == 0 else "+%.3f" % gap
 		_grid_row([str(i + 1), str(row.get("name", "")), text], [ink, ink, ink])
 
 
-## Every car home: a player with the purple time in all three sectors gets an amethyst in the trophy.
+## Every car home: players who won the amethyst get it in the trophy, with what each of them gave.
 func _set_gem(rows: Array) -> void:
-	if _gem != Trophy.NO_GEM or not rows.all(func(row: Dictionary) -> bool: return row["finished"]):
+	if _gem != Trophy.NO_GEM or not rows.all(func(row: Dictionary) -> bool: return row["finished"]) or not Amethyst.won(rows):
 		return
-	for row: Dictionary in rows:
-		if row["human"] and row["purple"]:
-			var tour: RefCounted = UIApi.game().world_tour
-			_gem = tour.gems.get(str(result["map_id"]), Amethyst.random())
-			_gem_line.text = "AMETHYST  ·  %s PURPLE IN EVERY SECTOR" % ("" if row["name"] == "You" else str(row["name"]).to_upper() + ":")
-			_gem_line.visible = true
-			_gem_in = 0.0
-			UIApi.stinger(&"record")
-			return
+	_gem = UIApi.game().world_tour.gems.get(str(result["map_id"]), Amethyst.random())
+	_gem_line.text = "AMETHYST  ·  " + Amethyst.credit(rows)
+	_gem_line.visible = true
+	_gem_in = 0.0
+	UIApi.stinger(&"record")
 
 
 func _process(delta: float) -> void:
+	if shown and UIApi.game().online.racing:
+		_wait_for_host()
 	if shown and _cup.visible and _gem != Trophy.NO_GEM: # the stone falls and glitters
 		_gem_in = minf(_gem_in + UIMotion.real_delta(delta) / 0.6, 1.0)
 		_cup.queue_redraw()
+
+
+## Online the host goes on from the last side of the card, and takes everybody along.
+func _wait_for_host() -> void:
+	var online: Node = UIApi.game().online
+	var waits: bool = (_table_side or result["championship"].is_empty()) and not online.hosting()
+	if waits == _continue.disabled:
+		return
+	_continue.disabled = waits
+	if waits:
+		_continue.text = "Waiting for the host"
+		_menu.grab_focus()
+	else:
+		_continue.text = "Continue  ›"
+		_continue.grab_focus()
 
 
 func _draw_cup() -> void:
@@ -560,6 +584,9 @@ func _on_retry() -> void:
 
 
 func _on_menu() -> void:
+	if UIApi.game().online.racing:
+		leave_requested.emit()
+		return
 	UIApi.game().request_menu()
 
 

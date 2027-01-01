@@ -6,7 +6,7 @@ signal code_entered(code: String)
 const CodeBoxes := preload("res://scripts/ui/widgets/code_boxes.gd")
 const KEYS: Array[String] = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "Delete", "0", "Paste"]
 const KEY := Vector2(170, 84)
-const GAP := 14.0
+const SPACE := 14.0
 
 var _boxes := CodeBoxes.new()
 var _keys: Array[Button] = []
@@ -19,9 +19,9 @@ func _build() -> void:
 	_boxes.position = Vector2(960.0 - _boxes.size.x * 0.5, 260)
 	page.add_child(_boxes)
 	_note.position.y = 440
-	var left := 960.0 - (KEY.x * 3.0 + GAP * 2.0) * 0.5
+	var left := 960.0 - (KEY.x * 3.0 + SPACE * 2.0) * 0.5
 	for i in KEYS.size():
-		var at := Vector2(left + i % 3 * (KEY.x + GAP), 520 + i / 3 * (KEY.y + GAP))
+		var at := Vector2(left + i % 3 * (KEY.x + SPACE), 520 + i / 3 * (KEY.y + SPACE))
 		var key := button(KEYS[i], Rect2(at, KEY), _press.bind(KEYS[i]))
 		key.add_theme_font_size_override("font_size", UITheme.HEAD if KEYS[i].length() == 1 else UITheme.LEAD)
 		_keys.append(key)

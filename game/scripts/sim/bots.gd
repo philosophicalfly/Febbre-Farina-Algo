@@ -1,41 +1,68 @@
 extends RefCounted
-## The rivals that fill empty online seats, strongest first: [name, share of a car's top speed].
-## They differ only in that, as the offline field does on Normal (Game.DIFFICULTY; a test keeps the numbers).
-const ROSTER: Array = [
-	["Jack Stone", 1.02],
-	["Max Carter", 1.008],
-	["Rex Walker", 0.997],
-	["Cole Turner", 0.985],
-	["Duke Mason", 0.973],
-	["Ty Brooks", 0.962],
-	["Nico Ferrara", 0.95],
-	["Bruno Sala", 0.939],
-	["Dan Fox", 0.927],
-	["Leo Marchetti", 0.915],
-	["Sam Carver", 0.904],
-	["Aldo Greco", 0.892],
-	["Vince Holt", 0.88],
-	["Pietro Neri", 0.869],
-	["Hank Doyle", 0.857],
-]
+## The rivals of every race, offline and online: their names, how strong they are and how they think.
+
+## How good they are, by the difficulty: the best and the last of them, as shares of a car's top speed; the
+## rest fall in a straight line between, and drive as well as their share (RivalBrain.skill_for). All start
+## on the best one's cap before easing to their own, so that the lights are no free way to the front.
+const DIFFICULTY := {"easy": [0.938, 0.775], "normal": [1.02, 0.857], "hard": [1.04, 0.969]}
+const LEVELS: Array[String] = ["", "easy", "normal", "hard"] ## of an online room; "": no bots
+const COUNT := 15
+## How many, the strongest first, have a second boost off the line.
+const FIGHTERS := 3
 const PULL := 1.04 ## as RivalBrain.PULL
-const START_TOP := 1.02 ## the best one's cap, which they all ease down from
-const FIGHTERS := 3 ## as Game.RIVAL_FIGHTERS: these fire a second turbo straight off the line
-const NONE := 255
+const NONE := 255 ## instead of a rank: a player
+## Online a rival thinks this often and holds its controls in between; its first seconds it thinks every tick.
+const THINK_EVERY := 6 ## ticks
+const WIDE_AWAKE := 360 ## ticks after GO
+const NAMES_PATH := "res://assets/names_it.json"
+## Always on the grid, and always the six fastest, in an order drawn for each championship or race.
+const STARS: Array[String] = ["Tony Zanella", "Bella Tartari", "Ma Antonio", "Chico Ambrosini",
+		"Judith Rosetta", "Valente Bardini"]
 
 
-static func name_of(i: int) -> String:
-	return ROSTER[i][0]
+static func shuffled(list: Array, dice: RandomNumberGenerator) -> Array:
+	var out := list.duplicate()
+	for i in range(out.size() - 1, 0, -1):
+		var j := dice.randi_range(0, i)
+		var swap: Variant = out[i]
+		out[i] = out[j]
+		out[j] = swap
+	return out
 
 
-## A brain for the car `state` as roster entry `i`, with dice from `seed_value`. `brain_script` is
-## rival_brain.gd (not preloaded here: it is not part of the rules both ends must share).
-static func brain(brain_script: GDScript, i: int, state: RefCounted, seed_value: int, lane: float, laps: int) -> RefCounted:
+## The names of all of them, strongest first: the six regulars in a fresh order, then "First Surname", a man
+## or a woman with a matching first name.
+static func names(dice: RandomNumberGenerator) -> Array:
+	var lists: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(NAMES_PATH))
+	var out := shuffled(STARS, dice)
+	var taken := STARS.map(func(star: String) -> String: return star.get_slice(" ", 1))
+	for surname: String in shuffled(lists["surnames"], dice):
+		if out.size() == COUNT:
+			break
+		if not surname in taken:
+			var first: Array = lists["male" if dice.randf() < 0.5 else "female"]
+			out.append("%s %s" % [first[dice.randi_range(0, first.size() - 1)], surname])
+	return out
+
+
+## The share of a car's top speed of the rival of `rank` (0: the strongest).
+static func share(level: String, rank: int) -> float:
+	return lerpf(DIFFICULTY[level][0], DIFFICULTY[level][1], rank / float(COUNT - 1))
+
+
+## Where on the road the car on grid slot `slot` likes to be.
+static func lane(slot: int) -> float:
+	return (slot % 3 - 1) * 4.5
+
+
+## A brain for the car `state`, with dice from `seed_value`. `brain_script` is rival_brain.gd (not
+## preloaded here: it is not part of the rules both ends must share).
+static func brain(brain_script: GDScript, level: String, rank: int, state: RefCounted, seed_value: int, lane: float, laps: int) -> RefCounted:
 	var b: RefCounted = brain_script.new()
-	b.top = ROSTER[i][1]
+	b.top = share(level, rank)
 	b.skill = brain_script.skill_for(b.top)
-	b.start_top = START_TOP
-	b.burst = 2 if i < FIGHTERS else 1
+	b.start_top = DIFFICULTY[level][0]
+	b.burst = 2 if rank < FIGHTERS else 1
 	b.laps = laps
 	b.lane = lane
 	b.dice.seed = seed_value

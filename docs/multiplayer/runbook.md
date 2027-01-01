@@ -5,9 +5,9 @@ fresh x86 Debian machine; what was measured is in [../online-launch/RESULTS.md](
 
 ## Once
 
-1. **Buy a VPS.** Debian 12/13 or Ubuntu 22.04/24.04, x86-64 or ARM, 2 cores, 2 GB of memory, near the players.
-   Choose a provider with protection against UDP floods, and fixed-price or generous traffic: a full race of 16 sends
-   about 0.8 GB an hour, and every new track is about 10 MB for each player. Prefer cores that are not shared.
+1. **Buy a VPS.** Debian 12/13 or Ubuntu 22.04/24.04, x86-64 or ARM, 1 or 2 cores, 1 GB of memory, near the players.
+   Choose a provider with protection against UDP floods, and fixed-price traffic.
+   Tracks cost none: each game builds them from the seed. Prefer cores that are not shared.
    Put your SSH key on it. If the provider has a firewall of its own, open there TCP 80 and 443, UDP 443 and UDP 7400-7409.
 2. **Point a name at it:** a DNS A record, for example `play.example.com`. Add an AAAA record only if IPv6 works on the VPS.
    The record must be plain DNS: a web proxy such as Cloudflare's orange cloud does not carry the game.
@@ -21,13 +21,19 @@ fresh x86 Debian machine; what was measured is in [../online-launch/RESULTS.md](
 
 ## Every release
 
-`./deploy.sh`, then `./build_game.py` if the game changed.
+`GODOT=/path/to/godot ./release.sh`, from a clean `main`. It counts `game/version.txt` up, builds the game for the three systems, signs the
+update, pushes, puts everything on the GitHub release page, and then deploys the server. From then on the server lets only
+that version play online, and every older game offers to update itself. `./release.sh --prepare` only builds and signs.
+
+Before the first one: `gh auth login`, once. And keep a copy of `net-lab/update.key` somewhere safe: **without that key no game
+out there ever accepts an update again.** It is never committed.
+
+`./deploy.sh` alone is for changes of the server only. When the engine or an autoload in `project.godot` changes, the update cannot be one file:
+the game then says so, and the player downloads the whole build once.
 
 - Running races end first (10 minutes at most); meanwhile nobody can start a new one. `--now` does not wait.
 - If the check race fails, the version before comes back by itself. `./deploy.sh --rollback` goes back by hand.
-- When the protocol or the rules of the race change, old copies of the game are refused with "Update the game to play
-  online". The test `tests/net/test_rules.gd` says when that is, and which number to write into `protocol.gd`.
-  Publish the new build together with the deploy.
+- The test `tests/net/test_rules.gd` says when the rules of the race changed, and which number to write into `protocol.gd`.
 
 ## Watching
 
@@ -36,7 +42,7 @@ fresh x86 Debian machine; what was measured is in [../online-launch/RESULTS.md](
 | Sign | Meaning | Do |
 |---|---|---|
 | `tick_ms_p99` above 8 at peak | the core cannot keep up | lower `MAX_RACING`, or a faster VPS |
-| players read "The server is full" | places or races are all taken | more cores; `MAX_RACING` if `tick_ms_p99` has room |
+| players read "The server is full" | places or races are all taken | `MAX_RACING` if `tick_ms_p99` has room; else `SHARDS=2` |
 | "hangs: starting it again" | a server process stopped answering and was restarted | read the log before it |
 | no answer over HTTPS | DNS or firewall | `ssh` in, `cd febbre/current`, `docker compose logs web` |
 
@@ -44,12 +50,12 @@ Logs: `cd febbre/current && docker compose logs -f server`, one JSON line for ea
 
 ## What happens by itself
 
-- One server process for each core; new rooms go to the quietest. One that dies or hangs is back within half a minute.
+- One server process (`SHARDS`); with more, new rooms go to the quietest. One that dies or hangs is back within half a minute.
   Its races are lost; the others go on.
 - After a reboot everything starts again.
 - The web's certificate renews by itself. The game port's own is good for 20 years: keep a copy of `net-lab/server.key` and `game/server.crt`,
   because games already given out trust no other.
-- The track pool changes two tracks an hour and deletes old files. Until the first tracks are built, five World Tour tracks are raced.
+- The track pool puts a new track in the place of each one raced, and deletes old files. Until the first tracks are built, five World Tour tracks are raced.
 
 ## Limits
 

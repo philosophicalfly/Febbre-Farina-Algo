@@ -7,9 +7,9 @@ code and race each other. More detail for running the server later is in the [ru
 
 | What | Which | Notes |
 |---|---|---|
-| A VPS (rented server) | Debian 12/13 or Ubuntu 22.04/24.04, 2 cores, 2 GB memory, 20 GB disk or more | In São Paulo for players in Brazil: distance is what makes ping. x86 or ARM, both work |
+| A VPS (rented server) | Debian 12/13 or Ubuntu 22.04/24.04, 1 or 2 cores, 1 GB memory, 20 GB disk or more | In São Paulo for players in Brazil: distance is what makes ping. x86 or ARM, both work |
 | | with its own public IPv4 address, UDP allowed, protection against floods (DDoS) | Look for "DDoS protection" on the provider's page. Avoid providers that block UDP |
-| | with enough traffic: 1 TB a month or more | A full race of 16 sends about 0.8 GB an hour |
+| | with enough traffic: 1 TB a month is plenty | Tracks cost none: each game builds them itself |
 | A domain name | any, for example `example.com` | You will use a part of it, such as `play.example.com` |
 | An SSH key on this Mac | `ls ~/.ssh/*.pub` shows one if you have it; else `ssh-keygen -t ed25519` | Give the **.pub** file to the provider when you create the VPS |
 | OrbStack running on this Mac | it builds the server | `docker info` must answer |
@@ -94,9 +94,9 @@ To race:
 2. In the waiting room that player presses **Copy code** and sends it, for example `482 915`, by WhatsApp or Discord. There is
    also a page for each room that shows its code in large letters: `https://play.febbrefarina.com/j/482915`.
 3. The others choose **Online**, **Join room**, and type or paste it. The game goes on by itself at the sixth digit.
-4. With at least two players in the room, the host presses **Start race**. **Room options** sets the seats (up to 16) and
-   the bots. Everybody gets the track from the server by themselves.
-5. After the results all stay in the same room. The host chooses what comes next: another track, the same one again, or a new
+4. With at least two players in the room, the host presses **Start race**. **Room options** sets
+   the bots and how good they are. Up to 16 players may come in. Every game builds the same track by itself.
+5. After the results all stay in the same room. The host chooses what comes next: the next race, a rematch, another track, or a
    championship. Who comes late watches, and drives in the next race.
 
 There is no list of public rooms: only people with the code get in. A room closes a minute after the last player has left.
@@ -106,11 +106,12 @@ There is no list of public rooms: only people with the code get in. A room close
 | I want to | Do, in `net-lab/` |
 |---|---|
 | see whether all is well | `./status.sh` |
-| put a new version online | `./deploy.sh` (running races end first), then `build_game.py` if the game changed too |
+| give out a new version | `./release.sh`, from a clean `main` (see the [runbook](../multiplayer/runbook.md)): every game then updates itself |
 | go back to the version before | `./deploy.sh --rollback` |
 | change laps, races at once and so on | edit `settings.env`, then `./deploy.sh` |
 
-When players read "Update the game to play online", their download is older than the server: give them the new one.
+Keep a copy of `net-lab/update.key`: without it no game out there accepts an update. Downloads from before version 2 cannot
+update themselves and must be replaced by hand once.
 
 ## If something goes wrong
 

@@ -16,3 +16,6 @@ _sc/
 *.key
 id_*
 *.cfg.bak
+# made by net-lab/build_game.py for the builds
+/game/generator.zip
+/game/base.txt

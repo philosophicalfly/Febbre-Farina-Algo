@@ -7,16 +7,17 @@ const Codec := preload("res://scripts/net/codec.gd")
 const CarState := preload("res://scripts/sim/car_state.gd")
 const Frame := preload("res://scripts/sim/input_frame.gd")
 const Race := preload("res://server/race.gd")
+const RaceWire := preload("res://scripts/net/race_wire.gd")
 const RaceClient := preload("res://scripts/net/race_client.gd")
 const TrackData := preload("res://scripts/sim/track_data.gd")
 
 
 func test_messages(t) -> void:
-	var grid := {"t0": 100, "go": 460, "seed": 123456789, "laps": 2,
-			"rows": [{"id": 1, "car": 2, "colour": 3, "bot": 255, "name": "A B"}, {"id": 0, "car": 10, "colour": 15, "bot": 4, "name": "DUKE"}]}
+	var grid := {"t0": 100, "go": 460, "seed": 123456789, "laps": 2, "bots": 1,
+			"rows": [{"id": 1, "car": 2, "colour": 3, "bot": 255, "name": "A B"}, {"id": 0, "car": 10, "colour": 15, "bot": 4, "name": "Nicolò Bardini"}]}
 	var back := Codec.decode(Codec.encode(P.Msg.GRID, grid))
 	t.ok(back.get("rows") == grid["rows"] and back.get("seed") == grid["seed"], "grid")
-	var input := {"tick": 90000, "frames": PackedInt32Array([Frame.pack(1, 0, -1, true, true), Frame.pack(0, 1, 1, false, false)])}
+	var input := {"tick": 90000, "frames": PackedInt32Array([Frame.pack(1, 0, -1, true, true), Frame.pack(1, 0, -1, true, true), Frame.pack(0, 1, 1, false, false)])}
 	back = Codec.decode(Codec.encode(P.Msg.INPUT, input))
 	t.ok(back.get("tick") == 90000 and back.get("frames") == input["frames"], "input")
 	var st := CarState.new()
@@ -35,25 +36,21 @@ func test_messages(t) -> void:
 	st.launch_left = 800
 	var rows := {"rows": [{"slot": 1, "time_ms": 123456, "best_ms": 60000, "laps": 2, "flags": 1}]}
 	t.ok(Codec.decode(Codec.encode(P.Msg.RESULTS, rows)).get("rows") == rows["rows"], "results")
+	var calm := CarState.new()
+	calm.s = 99.5
 	var cars: Array = []
-	var frames := PackedInt32Array()
 	for i in 16:
-		cars.append(st)
-		frames.append(input["frames"][0])
-	var taker := CarState.new()
-	taker.copy_from(st)
-	taker.bottles_away = [0.0, 540.0 / P.TICK_RATE]
-	cars[15] = taker
-	var snap := {"tick": 5000, "margin": -3, "cars": cars, "frames": frames, "finished": 2,
-			"down": [[3, 700]]}
+		cars.append([RaceWire.pack_car(st, input["frames"][0], 5000), RaceWire.pack_car(calm, 0, 5000), null][i % 3])
+	var snap := {"tick": 5000, "margin": -3, "cars": cars, "finished": 2, "bottles": [0.0, 540.0 / P.TICK_RATE], "down": [[3, 700]]}
 	var data := Codec.encode(P.Msg.SNAPSHOT, snap)
 	back = Codec.decode(data)
-	t.ok(not back.is_empty() and data.size() < 510, "snapshot of 16 is %d bytes" % data.size())
+	t.ok(not back.is_empty() and data.size() < 300, "a snapshot of 11 is %d bytes" % data.size())
+	t.ok(back["cars"][2] == null and absf(back["cars"][1].s - 99.5) < 0.01 and back["frames"][15] == input["frames"][0], "some cars, some not")
 	var b: CarState = back["cars"][15]
 	t.ok(absf(b.s - st.s) <= 0.01 and absf(b.lat - st.lat) <= 0.01 and absf(b.v - st.v) <= 0.01, "position")
 	t.ok(absf(b.yaw - st.yaw) < 0.001 and absf(b.steer - st.steer) < 0.01 and absf(b.crash_t - st.crash_t) < 0.005, "pose")
 	t.ok(b.rolling and b.crash_side == -1.0 and b.safe_until == 5100 and b.launch_left == 800 and b.nitro == 2, "flags")
-	t.ok(back["down"] == snap["down"] and b.bottles_away == taker.bottles_away and back["finished"] == 2 and back["margin"] == -3, "rest")
+	t.ok(back["down"] == snap["down"] and back["bottles"] == snap["bottles"] and back["finished"] == 2 and back["margin"] == -3, "rest")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 9
 	var bad := 0

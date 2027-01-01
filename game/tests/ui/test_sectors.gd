@@ -79,17 +79,23 @@ func test_game_awards_it_once_everyone_is_home(t) -> void:
 	game.ai_drove = false
 	game.map_id = "wt_br_1"
 	game.world_tour.gems = {}
-	var you := {"human": true, "purple": true, "finished": true}
-	var rival := {"human": false, "purple": false, "finished": false}
+	var you := {"name": "Player 1", "human": true, "purple": 0b111, "finished": true}
+	var rival := {"name": "Tony", "human": false, "purple": 0, "finished": false}
 	game._take_gem([you, rival])
 	t.ok(game.world_tour.gems.is_empty(), "not while a car is still out")
 	rival["finished"] = true
-	you["purple"] = false
+	you["purple"] = 0b011
+	rival["purple"] = 0b100
 	game._take_gem([you, rival])
 	t.ok(game.world_tour.gems.is_empty(), "not for a player who lost a sector")
-	var mate := {"human": true, "purple": true, "finished": true}
+	you["purple"] = 0b001
+	var mate := {"name": "Player 2", "human": true, "purple": 0b110, "finished": true}
+	rival["purple"] = 0
 	game._take_gem([you, rival, mate])
-	t.ok(game.world_tour.gems.has("wt_br_1"), "any player at the screen wins it")
+	t.ok(game.world_tour.gems.has("wt_br_1"), "two players win it together")
+	t.ok(Amethyst.credit([you, rival, mate]) == "S1 PLAYER 1  ·  S2 PLAYER 2  ·  S3 PLAYER 2", Amethyst.credit([you, rival, mate]))
+	mate["purple"] = 0b111
+	t.ok(Amethyst.won([mate, rival]) and Amethyst.credit([you, mate]) == "PLAYER 2: PURPLE IN EVERY SECTOR", "or one of them alone")
 	game.world_race = was[0]
 	game.map_id = was[1]
 	game.world_tour.gems = was[2]

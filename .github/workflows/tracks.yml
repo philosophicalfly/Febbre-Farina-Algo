@@ -1,0 +1,32 @@
+# The same seed must give the same track, bit for bit, on every system: online races download none.
+name: tracks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["game/tools/febbre/**", "game/tests/tools/track_hashes.py", ".github/workflows/tracks.yml"]
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install numpy==2.5.5 pillow==13.0.0
+      - run: python game/tests/tools/track_hashes.py 1000 1300 > ${{ matrix.os }}.txt
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with: {name: "${{ matrix.os }}", path: "${{ matrix.os }}.txt"}
+  compare:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {merge-multiple: true}
+      - run: wc -l *.txt && cmp windows-latest.txt ubuntu-latest.txt && cmp macos-latest.txt ubuntu-latest.txt

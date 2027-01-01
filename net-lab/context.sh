@@ -5,15 +5,16 @@ set -euo pipefail
 cd "$(dirname "$0")"
 game=../game
 rm -rf .ctx
-mkdir -p .ctx/app/scripts/{world,ai} .ctx/world .ctx/tools/{models,native/bin} .ctx/web
+mkdir -p .ctx/app/scripts/{world,ai} .ctx/app/assets .ctx/world .ctx/tools/{models,native/bin} .ctx/web
 for arch in "$@"; do cp "$(./engine.sh "$arch")" ".ctx/godot.$arch"; done
 cp prod/Dockerfile prod/Dockerfile.tools prod/Dockerfile.web prod/run-server.sh lab/lag.sh .ctx/
 
-cp -r $game/server .ctx/app/
+cp -r $game/server $game/version.txt .ctx/app/
 cp -r $game/scripts/net $game/scripts/sim .ctx/app/scripts/
 # the two game files the rules and the bots stand on
 cp $game/scripts/world/track.gd .ctx/app/scripts/world/
 cp $game/scripts/ai/rival_brain.gd .ctx/app/scripts/ai/
+cp $game/assets/names_it.json .ctx/app/assets/
 cp -r $game/tests .ctx/tests
 cp prod/project.godot .ctx/app/
 # the World Tour tracks raced while there is no generated one (server/config.gd)

@@ -20,7 +20,7 @@ func _initialize() -> void:
 		for i in 8:
 			humans.append({"id": i + 1, "name": "P%d" % i, "car": i, "colour": 0})
 		var race := Race.new()
-		race.setup(data, humans, 16, 9, rooms, 0)
+		race.setup(data, humans, "normal", 9, rooms, 0)
 		for h: Dictionary in humans:
 			race.built(h["id"]) # else the cars are held for 20 s, which costs nothing
 		races.append(race)

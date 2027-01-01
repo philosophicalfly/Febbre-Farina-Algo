@@ -1,6 +1,6 @@
 extends Control
 ## Online play, one step on the screen at a time (screens/online/): home, the code or the choice of the race, the car,
-## the waiting room; over a race the ping, its results, and the question before leaving.
+## the waiting room; over a race who is still out, and the question before leaving.
 
 const UITheme := preload("res://scripts/ui/ui_theme.gd")
 const UIMotion := preload("res://scripts/ui/ui_motion.gd")
@@ -15,18 +15,19 @@ const CupPick := preload("res://scripts/ui/screens/online/cup_pick.gd")
 const Lobby := preload("res://scripts/ui/screens/online/lobby.gd")
 const Options := preload("res://scripts/ui/screens/online/options.gd")
 const Next := preload("res://scripts/ui/screens/online/next.gd")
-const Results := preload("res://scripts/ui/screens/online/results.gd")
+const UpdateStep := preload("res://scripts/ui/screens/online/update.gd")
+const Waiting := preload("res://scripts/ui/screens/online/waiting.gd")
 const GaragePanel := preload("res://scripts/ui/screens/garage_panel.gd")
 const NameEntry := preload("res://scripts/ui/widgets/name_entry.gd")
 const ConfirmDialog := preload("res://scripts/ui/widgets/confirm_dialog.gd")
 const Podium := preload("res://scripts/ui/widgets/podium.gd")
 
-const SHADE := {"race": 0.0, "car": 0.0, "results": 0.7, "tracks": 0.8, "podium": 0.0} ## how dark it is behind a page; else 0.55
+const SHADE := {"race": 0.0, "car": 0.0, "tracks": 0.8, "podium": 0.0} ## how dark it is behind a page; else 0.55
 const HOSTS: Array[String] = ["type", "tracks", "cup", "options", "next"] ## the pages only the host has
 const NOBODY := "DRIVER" ## the name of a player who has not given one
 const DIP := 0.14 ## seconds to black, and back, between two pages
 
-var page := "" ## "" (hidden) | "home" | "join" | "type" | "tracks" | "cup" | "car" | "lobby" | "options" | "race" | "results" | "podium" | "next"
+var page := "" ## "" (hidden) | "home" | "join" | "type" | "tracks" | "cup" | "car" | "lobby" | "options" | "race" | "podium" | "next" | "update"
 var _session: Node
 var _steps := {} ## page -> its step
 var _shade := ColorRect.new()
@@ -35,8 +36,9 @@ var _dip_tween: Tween
 var _garage: GaragePanel ## made when a car is first chosen: it holds the whole workshop
 var _badge := Panel.new() ## the room's code, on the steps before the waiting room
 var _badge_text: Label
-var _ping: Label
-var _overlay := Control.new() ## the badge and the ping, at 1920x1080
+var _watching: Label ## over a race we only look on
+var _waiting := Waiting.new()
+var _overlay := Control.new() ## the badge and what stands over a race, at 1920x1080
 var _confirm := ConfirmDialog.new()
 var _entry: NameEntry
 var _podium: Podium
@@ -60,7 +62,9 @@ func _ready() -> void:
 	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.add_child(_badge)
 	_badge_text = Step.TrackCard.label("", UITheme.HEAD, UITheme.INK, Rect2(0, 0, 340, 60), _badge, UITheme.FONT_TITLE, true)
-	_ping = Step.TrackCard.label("", UITheme.BODY, UITheme.INK, Rect2(460, 1036, 1000, 40), _overlay, UITheme.FONT_UI, true)
+	_watching = Step.TrackCard.label("WATCHING  ·  YOU DRIVE IN THE NEXT RACE", UITheme.LEAD, UITheme.INK, Rect2(460, 1020, 1000, 50), _overlay, UITheme.FONT_UI, true)
+	_overlay.add_child(_waiting)
+	_waiting.end_requested.connect(_ask_to_end_race)
 	_dip.color = UITheme.NIGHT
 	_dip.modulate.a = 0.0
 	_dip.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -83,8 +87,9 @@ func _wire() -> void:
 	_session.refused.connect(func(why: String) -> void:
 		if _steps.has(page):
 			_steps[page].tell(why, true))
+	_session.outdated.connect(_show.bind("update"))
 	_session.race_ready.connect(func(_grid: Dictionary) -> void: _show("race"))
-	_session.results_in.connect(func(_rows: Array) -> void: _show("results"))
+	_waiting.session = _session
 	_session.race_over.connect(_on_race_over)
 	_session.closed.connect(func(_why: String) -> void:
 		if page != "":
@@ -110,7 +115,7 @@ func _wire() -> void:
 	lobby.race_requested.connect(_show.bind("type"))
 	lobby.options_requested.connect(_show.bind("options"))
 	_add("options", Options.new()).confirmed.connect(_show.bind("lobby"))
-	_add("results", Results.new())
+	_add("update", UpdateStep.new())
 	_add("next", Next.new()).picked.connect(_on_next)
 
 
@@ -142,13 +147,13 @@ func _show(next: String) -> void:
 		return
 	var was := page
 	page = next
-	if next in ["home", "join", ""]:
+	if next in ["home", "join", "update", ""]:
 		_settled = false
 	elif next in ["lobby", "race"]:
 		_settled = true
 	_confirm.cancel()
 	_close_entry()
-	if was in ["", "race"] or next in ["", "race", "results"]:
+	if was in ["", "race"] or next in ["", "race"]:
 		_swap()
 		return
 	# the picture changes behind a short dip to black
@@ -162,7 +167,7 @@ func _show(next: String) -> void:
 
 ## Takes every page but the current one away and brings that in.
 func _swap() -> void:
-	if page in ["", "race", "results"]:
+	if page in ["", "race"]:
 		UIMotion.kill(_dip_tween)
 		_dip.modulate.a = 0.0
 	visible = page != ""
@@ -178,7 +183,8 @@ func _swap() -> void:
 		_podium = null
 	UIApi.fit(_overlay, size)
 	_badge.visible = page in ["type", "tracks", "cup", "car", "options", "next"]
-	_ping.visible = page in ["lobby", "race"]
+	if page != "race":
+		_waiting.close()
 	if page in HOSTS or page == "car":
 		_session.tell({"state": P.Seat.CHOOSING})
 	match page:
@@ -279,8 +285,7 @@ func _name_room() -> void:
 
 func _create() -> void:
 	var game := UIApi.game()
-	_session.open(_name(), [P.Msg.CREATE, {"max": int(game.get_setting("online_max")), "car": _car(), "colour": _colour(),
-			"flags": P.FLAG_PICKING | (P.FLAG_BOT_FILL if game.get_setting("online_bots") else 0)}])
+	_session.open(_name(), [P.Msg.CREATE, {"bots": int(game.get_setting("online_rivals")), "car": _car(), "colour": _colour(), "flags": P.FLAG_PICKING}])
 
 
 func _on_type(cup: bool) -> void:
@@ -310,7 +315,7 @@ func _back() -> void:
 			_session.leave()
 			_show("")
 			UIApi.game().online_closed.emit()
-		"join":
+		"join", "update":
 			_session.leave()
 			_show("home")
 		"tracks", "cup":
@@ -341,7 +346,23 @@ func _leave_room() -> void:
 	_show("home")
 
 
-func _ask_to_leave_race() -> void:
+## Home: `after` so many seconds the others still out there are listed.
+func wait_for_others(after: float) -> void:
+	_waiting.open(after)
+
+
+func stop_waiting() -> void:
+	_waiting.close()
+	if page == "race":
+		_confirm.cancel()
+
+
+func _ask_to_end_race() -> void:
+	if await _confirm.ask("End the race?", "Those still out are placed where their pace would have taken them.", "Wait", "End race"):
+		_session.end_race()
+
+
+func ask_to_leave_race() -> void:
 	_session.muted = true
 	var from := page
 	var go := await _confirm.ask("Leave the race?", "The others race on without you.", "Keep racing", "Leave")
@@ -394,22 +415,17 @@ func _tell_car() -> void:
 # ---------------------------------------------------------------- frame and input
 
 func _process(_delta: float) -> void:
-	if not _ping.visible or not visible or _session == null or _session.client == null:
-		return
-	var rtt: float = _session.client.clock.rtt_ms
-	var bad := rtt > 250.0
-	var watching: bool = page == "race" and _session.race != null and _session.race.slot < 0
-	_ping.text = "%s%sPING %d ms" % ["WATCHING · YOU DRIVE IN THE NEXT RACE · " if watching else "", "POOR CONNECTION · " if bad else "", int(rtt)]
-	_ping.label_settings.font_color = UITheme.RED if bad else UITheme.INK_SOFT
+	_watching.visible = page == "race" and _session.race != null and _session.race.slot < 0
+	_waiting.self_modulate.a = 0.0 if _confirm.is_open else 1.0 # it would show through the question
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if page == "" or _confirm.is_open or _entry != null:
 		return
-	if page in ["race", "results"]:
+	if page == "race":
 		if event.is_action_pressed("pause"):
 			get_viewport().set_input_as_handled()
-			_ask_to_leave_race()
+			ask_to_leave_race()
 	elif event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		if _dip.modulate.a < 0.9:

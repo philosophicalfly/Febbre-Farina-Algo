@@ -7,7 +7,7 @@ happens on every screen in the same place. Designed for round trips up to 250 ms
 
 | Thing | Decided by | Client may predict |
 |---|---|---|
-| car movement | server, from each player's inputs | yes, all cars |
+| car movement | server, from each player's inputs; bots by the same brain on both sides | yes, all cars |
 | bumps, obstacle hits, spins, rolls | server | yes, with effects |
 | nitro bottles taken (each driver has their own) | server | yes; rolled back if refused |
 | laps, checkpoints, positions, finish | server | display only |
@@ -29,7 +29,7 @@ The client never sends a position. It sends inputs.
 ## Inputs
 
 One input per tick: steer (int8), throttle (4 bit), brake (4 bit), buttons (drift, nitro, reset).
-Packets go at 45 Hz and carry the newest 2 ticks plus the previous ones not yet acknowledged, up to 12.
+Packets go at 30 Hz and repeat the last ticks, up to 12; equal ticks in a row are packed into one.
 A lost packet therefore costs nothing unless several in a row are lost.
 
 Server, per player: a ring keyed by tick. If tick N is missing when simulated, reuse the last input with
@@ -40,11 +40,29 @@ ahead are dropped and counted as abuse.
 
 The client holds a full `RaceSim` and steps all cars each tick:
 - own car with its real input,
-- every other car (player or bot) with the **last input the server reported for it**, held.
+- every other player's car with the **last input the server reported for it**, held,
+- every bot with its own brain (`ai/rival_brain.gd`), the same one, with the same seed, that the server runs.
 
 Extrapolating this way covers the whole gap (lead plus snapshot age), about 0.15 to 0.25 s at 150 ms ping.
 Nitro is state, so it continues correctly. What cannot be predicted is a change of another driver's mind;
 the worst case is a full steering reversal, about 1.5 m sideways over 0.12 s, and it is smoothed.
+
+## Who is told what, and how often
+
+A snapshot names only the cars this player needs to hear of (`server/race.gd`):
+
+| Car | Told |
+|---|---|
+| another player within 40 m | 30 times a second |
+| any car within 30 m | in every snapshot |
+| another player within 150 m | in every snapshot, 10 times a second |
+| a car within 150 m that bumped, crashed or boosted | at once |
+| any other player | about 3 times a second |
+| any other bot | once a second |
+
+With no other player within 40 m there are 10 snapshots a second instead of 30. Bots need so little because both sides drive
+them alike: a snapshot only corrects what drifted apart. They think 15 times a second, in turns, and every tick in the first
+four seconds of a race, when the field is packed.
 
 ## Reconciliation
 
@@ -84,7 +102,11 @@ same future, a bump usually shows on screen at the tick the server has it.
 
 Cars are held until tick `go_tick`; every side applies that by tick number, so a high-ping player does
 not start late. The lobby delays `go_tick` until the slowest ready player has had 4 s of countdown.
-The finish slow motion (`Engine.time_scale`) and pausing are off online: the menu opens over a running race.
+Pausing is off online: the menu opens over a running race.
+
+At the flag everything is as offline: the camera stays at the line, the AI drives the car on, and the place slams in. The race
+ends when the last real player is home; bots still out are placed by their projected time. Meanwhile the players who are home
+see who is still out, and who has not moved 5 m in 10 s. The host, once home, may end the race.
 
 ## Bad connections
 
@@ -97,7 +119,7 @@ The finish slow motion (`Engine.time_scale`) and pausing are off online: the men
 
 ## Determinism
 
-Not required. Windows clients and a Linux server may differ in the last float bits; snapshots correct it.
+Not required of the race (tracks are another matter: [06](06-tracks.md)). Windows clients and a Linux server may differ in the last float bits; snapshots correct it.
 What is required: the same code and the same order of operations, so errors stay tiny.
 
 ## Done when

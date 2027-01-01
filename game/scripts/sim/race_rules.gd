@@ -78,13 +78,14 @@ func advance(cars: Array, since_go: int, events: Array) -> void:
 				events.append(["finish", i, since_go])
 
 
-## The car in `slot` holds the best time of the race in every sector.
-func all_purple(slot: int) -> bool:
+## The sectors in which the car in `slot` holds the best time of the race: a bit each.
+func purples(slot: int) -> int:
 	var mine: Dictionary = entries[slot].best_sectors
-	for k in checkpoints.size():
-		if not mine.has(k) or entries.any(func(e: Entry) -> bool: return e.best_sectors.get(k, mine[k]) < mine[k]):
-			return false
-	return true
+	var held := 0
+	for k: int in mine:
+		if entries.all(func(e: Entry) -> bool: return e.best_sectors.get(k, mine[k]) >= mine[k]):
+			held |= 1 << k
+	return held
 
 
 ## Slots in running order: the finished by time, the others by distance.

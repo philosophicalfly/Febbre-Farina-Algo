@@ -25,10 +25,12 @@ Online ── first time: YOUR NAME
 | Championship | `cup_pick.gd` | the five tracks dealt; deal again |
 | Car | `garage_panel.gd` | the game's own garage |
 | Waiting room | `lobby.gd` | the code and Copy code, a card for each seat (`widgets/seat_card.gd`), the next race, the points |
-| Room options | `options.gd` | seats, bots |
-| Results | `results.gd` | the order, and the points in a championship; the host goes on when they like |
+| Room options | `options.gd` | bots: off, easy, normal, hard |
+| Waiting | `waiting.gd` | over the finished race: who is still out, who stands still, and End race for the host |
+| Results | `ui/screens/results_screen.gd` | the card of the offline game, and in a championship its table; the host goes on when they like |
 | Podium | `widgets/podium.gd` | after the fifth race |
-| What next? | `next.gd` | the host, in the same room: next race, choose track, rematch, or a new championship |
+| What next? | `next.gd` | the host, in the same room: next race, rematch, choose track, or a championship |
+| Update | `update.gd` | the server plays a newer version: one button brings it |
 
 ## Rules
 

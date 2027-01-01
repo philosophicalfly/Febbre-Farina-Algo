@@ -13,7 +13,7 @@ prediction so it feels immediate at real ping.
 | R3 | As cheap as possible | 08 | B8 | RESULTS (bytes, rooms per core) |
 | R4 | A server that can grow later | 05, 08 | B2, B8 | testing/04 (capacity) |
 | R5 | Ping compensation: join, play and crash into each other | 02 | B1, B4 | testing/03, 04, 05 |
-| R6 | Room with a host-chosen maximum, joined by a shared link | 05, 07 | B2, B7 | B2 room tests, testing/05 |
+| R6 | Room joined by a shared code or link, up to 16 players | 05, 07 | B2, B7 | B2 room tests, testing/05 |
 | R7 | At least 2 players to race | 05 | B2 | B2 room tests |
 | R8 | Single races, each on a new generated track | 06 | B6 | B6 three-race run |
 | R9 | Brazil first, then US and Europe | 08 | B8 | real-host test before launch |
@@ -88,7 +88,7 @@ one step, never one without the other. `docs/` and `net-lab/` sit at the reposit
 
 | Question | Default taken | Effect if different |
 |---|---|---|
-| When does a race end online? | 30 s after the first car finishes; the rest are placed by projected time | B5 rule only |
+| When does a race end online? | when all players are home, or the host ends it | B5 rule only |
 | Do bots fill empty seats? | off; the host can turn it on | B5, B7 |
 | May players pick any car? | yes, duplicates allowed | B7 |
 | Domain name for join links | placeholder `join.example.com` | B7, B8 config |

@@ -49,6 +49,8 @@ func _process(_delta: float) -> bool:
 	lobby.deliver(net)
 	for g: NetClient in guests:
 		g.update()
+		if not lobby.rooms.is_empty() and _room().phase == P.Phase.RACING: # somebody is there, and presses nothing
+			g.send(P.Msg.INPUT, {"tick": _room().race.sim.tick + 4, "frames": PackedInt32Array([0, 0, 0, 0])}, false)
 	return false
 
 
@@ -77,6 +79,8 @@ func _wait(seconds: float) -> void:
 
 ## Presses a button by its action, or a key of the keyboard by its letter.
 func _press(what: String) -> void:
+	for b: Control in root.find_children("*", "BaseButton", true, false):
+		b.mouse_filter = Control.MOUSE_FILTER_IGNORE # the mouse of this computer moves over the window too
 	for down: bool in [true, false]:
 		var event: InputEvent
 		if keyboard or not PADS.has(what):
@@ -103,10 +107,15 @@ func _at(page: String, what := "") -> void:
 	var there := await _until(func() -> bool: return ui.page == page and ui._dip.modulate.a == 0.0 and _focused() != "nothing", 20.0)
 	_ok(there and root.disable_3d == (page == "car"), "%s %s" % [page, what])
 	if shots != "":
-		if page == "next": # the mouse of this computer may rest on another card
-			ui._steps[page].focus()
 		await _wait(1.6)
 		root.get_texture().get_image().save_png("%s/%s%s.png" % [shots, page, what.replace(" ", "-")])
+
+
+## A picture, after a while for everything to have moved into place.
+func _picture(name: String, after: float) -> void:
+	await _wait(after)
+	if shots != "":
+		root.get_texture().get_image().save_png("%s/%s.png" % [shots, name])
 
 
 func _guest(name: String, code: String) -> NetClient:
@@ -122,7 +131,7 @@ func _guest(name: String, code: String) -> NetClient:
 
 
 func _tell(g: NetClient, state: int, loaded: int, car := 3) -> void:
-	g.send(P.Msg.SET, {"car": car, "colour": 2, "max": 8, "flags": 0, "state": state, "loaded": loaded})
+	g.send(P.Msg.SET, {"car": car, "colour": 2, "bots": 0, "state": state, "loaded": loaded})
 
 
 func _members() -> int:
@@ -150,7 +159,7 @@ func _run() -> void:
 		root.size = Vector2i(int(wide[0]), int(wide[1]))
 	ui = main.ui.online
 	game.online.server = "127.0.0.1:%d" % port
-	game.settings.merge({"online_bots": false, "online_max": 6, "online_name": "DRIVER"}, true)
+	game.settings.merge({"online_rivals": 0, "online_name": "DRIVER"}, true)
 	main.ui.title._open_online()
 	await _as_host()
 	await _race()
@@ -164,9 +173,7 @@ func _as_host() -> void:
 	_ok(ui._entry != null, "a new player is asked for a name")
 	for c in "TESTER":
 		await _press(c)
-	if shots != "":
-		await _wait(0.6)
-		root.get_texture().get_image().save_png(shots + "/name.png")
+	await _picture("name", 0.6)
 	await _press_enter()
 	await _at("home")
 	_ok(game.get_setting("online_name") == "TESTER", "and has it")
@@ -216,25 +223,22 @@ func _as_host() -> void:
 	await _press("ui_accept")
 	await _at("options")
 	await _press("ui_right")
-	_ok(await _until(func() -> bool: return game.online.room()["max"] == 8), "eight seats")
+	_ok(await _until(func() -> bool: return game.online.room()["bots"] == 1), "easy bots")
+	await _press("ui_left")
+	_ok(await _until(func() -> bool: return game.online.room()["bots"] == 0), "and none again")
 	await _press("ui_cancel")
-	await _at("lobby", "of eight")
+	await _at("lobby", "after the options")
 	for i in 7:
-		if i == 5:
-			game.online.tell({"max": 16})
-			await _until(func() -> bool: return game.online.room()["max"] == 16)
 		_guest("GUEST %d" % i, code)
 	await _until(func() -> bool: return _members() == 10)
-	await _at("lobby", "of sixteen")
+	await _at("lobby", "of ten")
 	for i in range(3, 10):
 		(guests[i - 1] as NetClient).send(P.Msg.LEAVE)
 	await _until(func() -> bool: return _members() == 3)
 
 	await _press("ui_cancel")
 	_ok(await _until(func() -> bool: return ui._confirm.is_open), "leaving friends asks first")
-	if shots != "":
-		await _wait(0.8)
-		root.get_texture().get_image().save_png(shots + "/leave.png")
+	await _picture("leave", 0.8)
 	await _press("ui_cancel")
 	_ok(not ui._confirm.is_open and ui.page == "lobby", "and staying is the easy answer")
 
@@ -258,17 +262,30 @@ func _race() -> void:
 	ui._steps["lobby"].focus()
 	await _press("ui_accept")
 	_ok(await _until(func() -> bool: return game.state == game.State.RACING, 90.0) and not root.disable_3d, "the race is on")
-	if shots != "":
-		await _wait(1.0)
-		root.get_texture().get_image().save_png(shots + "/race.png")
+	await _picture("race", 1.0)
+	# we are home; the two others stand at the lights
 	var race: RefCounted = _room().race
-	race.results = range(race.drivers.size()).map(func(i: int) -> Dictionary: return {"slot": i, "time_ms": 91234 + i * 700, "best_ms": 45000, "laps": 2, "flags": 1})
-	race.over = true
-	_ok(await _until(func() -> bool: return ui.page == "results"), "results")
-	if shots != "":
-		await _wait(1.6)
-		root.get_texture().get_image().save_png(shots + "/results.png")
-	_ok(_focused().begins_with("Continue"), "the host goes on when they like")
+	race.sim.rules.entries[race.slot_of(game.online.client.player_id)].finished = true
+	race.sim.rules.entries[race.slot_of(game.online.client.player_id)].finish_time = 8200
+	main.race._finish(main.race.player, 91.11)
+	_ok(main.ui.celebration.visible and not main.ui.hud.shown, "the place slams in")
+	await _picture("finish", 1.9)
+	_ok(await _until(func() -> bool: return ui._waiting.visible and _focused() == "End race"), "those still out are listed")
+	_ok(await _until(func() -> bool: return ui._waiting._rows.size() == 2 and ui._waiting._rows.all(func(r: Array) -> bool: return "NOT MOVED" in r[1]), 25.0),
+			"who stands still is named")
+	await _picture("waiting", 0.5)
+	await _press("ui_accept")
+	_ok(ui._confirm.is_open, "ending it asks first")
+	await _picture("end-race", 0.8)
+	await _press("ui_right")
+	await _press("ui_accept")
+	_ok(await _until(func() -> bool: return main.ui.results.shown), "the results card")
+	_ok(game.state == game.State.FINISHED and not ui._waiting.visible, "as offline")
+	await _picture("results", 2.5)
+	_ok(_focused().begins_with("Next"), "on to the table")
+	await _press("ui_accept")
+	await _picture("results-table", 2.0)
+	_ok(_focused().begins_with("Podium"), "on to the podium")
 	await _press("ui_accept")
 	await _until(func() -> bool: return ui.page == "podium", 5.0)
 	await _until(func() -> bool: return game.state == game.State.MENU, 40.0)
@@ -318,3 +335,12 @@ func _as_guest() -> void:
 	(guests[1] as NetClient).send(P.Msg.LEAVE)
 	_ok(await _until(func() -> bool: return game.online.hosting()), "the host leaves: we are it")
 	await _at("lobby", "as the new host")
+	await _press("ui_cancel")
+	await _at("home", "once more")
+	lobby.release += 1
+	await _press("ui_accept")
+	await _at("update")
+	_ok(_focused() == "Update", "the server plays a newer version: one press brings it")
+	await _press("ui_cancel")
+	await _at("home", "not now")
+	lobby.release -= 1

@@ -77,6 +77,12 @@ func setup(state: CarState) -> void:
 	st.nitro = CHARGES
 
 
+## It takes over a car that has left the line long ago.
+func under_way() -> void:
+	_wait = 0.0
+	_raced = maxf(_raced, LAUNCH_TIME)
+
+
 ## A new lap: more turbo.
 func lap() -> void:
 	_lap += 1

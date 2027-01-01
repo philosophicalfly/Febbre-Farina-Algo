@@ -8,6 +8,7 @@ import math
 import numpy as np
 from numpy.lib.stride_tricks import sliding_window_view
 
+import exact
 import fast
 
 
@@ -77,7 +78,7 @@ def sector_weights(d, length):
 
 def noise(x, z, f, ph):
     """A smooth wave over the land, -1..1, about 1 / f metres long."""
-    return np.sin(x * f + ph + 1.7 * np.sin(z * f * 0.73)) * np.cos(z * f * 1.13 - ph + 1.3 * np.sin(x * f * 0.61))
+    return exact.sin(x * f + ph + 1.7 * exact.sin(z * f * 0.73)) * exact.cos(z * f * 1.13 - ph + 1.3 * exact.sin(x * f * 0.61))
 
 
 def smooth(t):
@@ -91,8 +92,8 @@ def ground_colour(look, lin, x, z, i, open_land=True):
     if look.get("fields"):
         u, v = x + 9 * noise(x, z, 0.013, 0.4), z + 7 * noise(x, z, 0.017, 2.0)
         row = np.floor(v / 52)
-        patch = (np.abs(np.sin(np.floor(u / 74 + 0.4 * (row % 3)) * 12.99 + row * 78.23)) * 997).astype(int) % 3
-        field = np.stack([a, b, c])[patch] * (1 + 0.05 * np.sin(v * 0.9))[..., None]
+        patch = (np.abs(exact.sin(np.floor(u / 74 + 0.4 * (row % 3)) * 12.99 + row * 78.23)) * 997).astype(int) % 3
+        field = np.stack([a, b, c])[patch] * (1 + 0.05 * exact.sin(v * 0.9))[..., None]
         return np.where(np.asarray(open_land)[..., None], field, c)
     t = smooth((noise(x, z, 0.021, i * 2.1) + 0.5) / 1.0)[..., None]
     u = smooth((noise(x, z, 0.055, i * 3.7 + 1.0) - 0.1) / 0.8)[..., None]
@@ -111,10 +112,10 @@ class Gorge:
         self.sector, self.bend = sector, bend
         pos, fwd = ctx["pos"], ctx["fwd"]
         self.mid, self.ahead = pos[ids[len(ids) // 2]], fwd[ids[len(ids) // 2]]
-        self.half = np.hypot(*(pos[ids[-1]] - pos[ids[0]])[[0, 2]]) / 2
+        self.half = exact.hypot(*(pos[ids[-1]] - pos[ids[0]])[[0, 2]]) / 2
         self.level = float(pos[ids, 1].min()) - deep + 1.6 if sea is None else sea
         # the other stretches of road, which it must run out before
-        gap = np.hypot(pos[:, 0] - self.mid[0], pos[:, 2] - self.mid[2])
+        gap = exact.hypot(pos[:, 0] - self.mid[0], pos[:, 2] - self.mid[2])
         self.others = pos[(gap > self.half + 60.0)][::4][:, [0, 2]]
 
     def water(self, look):
@@ -131,10 +132,10 @@ class Gorge:
         a, b = ids.min(0), ids.max(0) + 1
         box = (slice(a[0], b[0]), slice(a[1], b[1]))
         u, w, px, pz = u[box], w[box], x[box], z[box]
-        off = np.abs(u + 16.0 * np.sin(w / 55.0 + self.bend) * smooth(np.abs(w) / 60.0))  # the river winds away from the bridge
+        off = np.abs(u + 16.0 * exact.sin(w / 55.0 + self.bend) * smooth(np.abs(w) / 60.0))  # the river winds away from the bridge
         free = np.full(u.shape, 1e9)
         for q in self.others:
-            free = np.minimum(free, np.hypot(px - q[0], pz - q[1]))
+            free = np.minimum(free, exact.hypot(px - q[0], pz - q[1]))
         fade = smooth((410.0 - np.abs(w)) / 150.0) * smooth((free - 45.0) / 60.0)
         side = smooth((self.half * 0.97 - off) / (self.half * 0.6)) * fade
         ragged = 1.0 + 0.1 * noise(px, pz, 0.05, self.bend)
@@ -152,7 +153,7 @@ def valleys(ctx, rng, seas):
     out = []
     for ids, *_ in ctx["spans"]:
         mid = ctx["pos"][ids[len(ids) // 2]]
-        below = np.hypot(ctx["pos"][:, 0] - mid[0], ctx["pos"][:, 2] - mid[2]) < 30.0
+        below = exact.hypot(ctx["pos"][:, 0] - mid[0], ctx["pos"][:, 2] - mid[2]) < 30.0
         if (np.abs(ctx["pos"][below, 1] - mid[1]) > 5.0).any():
             continue
         sector = min(int(frac[ids[0]] // (ctx["race"] / 3)), 2)
@@ -182,7 +183,7 @@ def beside_road(xs, zs, pos, hw, verge):
         pull = np.maximum(off, 0.0) + 3.0
         pull *= pull
         pull = 1.0 / (pull * pull)
-        under[beside] = (pull @ pos[:, 1]) / pull.sum(1) - 0.45
+        under[beside] = exact.dot(pull, pos[:, 1]) / pull.sum(1) - 0.45
         low[beside] = np.where(off < verge + 4.0, pos[:, 1] - 0.5, np.inf).min(1)
     return near, e, under, low
 
@@ -237,7 +238,7 @@ def build(ctx):
     def hill(x, z):
         v = 0.0
         for j, (p, q, w) in enumerate(waves):
-            v = v + np.sin(x / w * 2.1 + p + np.sin(z / w)) * np.cos(z / w * 1.8 + q) / (j + 1)
+            v = v + exact.sin(x / w * 2.1 + p + exact.sin(z / w)) * exact.cos(z / w * 1.8 + q) / (j + 1)
         return v
 
     # the general lie of the land, from the heights of all the road, on every eighth point
@@ -245,9 +246,9 @@ def build(ctx):
     lie = np.zeros((len(sparse_z), len(sparse_x)))
     coarse = pos[::3]
     for k, zi in enumerate(sparse_z):
-        far = np.hypot((lo[0] + sparse_x * STEP)[:, None] - coarse[None, :, 0], lo[1] + zi * STEP - coarse[None, :, 2])
-        w = 1.0 / np.maximum(far, 30.0) ** 4
-        lie[k] = (w @ coarse[:, 1]) / w.sum(1)
+        far = exact.hypot((lo[0] + sparse_x * STEP)[:, None] - coarse[None, :, 0], lo[1] + zi * STEP - coarse[None, :, 2])
+        w = 1.0 / (np.maximum(far, 30.0) ** 2) ** 2
+        lie[k] = exact.dot(w, coarse[:, 1]) / w.sum(1)
 
     # square by square, each against the road that is near enough to matter there
     stands = ~bridge
@@ -258,7 +259,7 @@ def build(ctx):
         zi, xi = np.arange(z0, min(z0 + SQUARE, len(zs))), np.arange(x0, min(x0 + SQUARE, len(xs)))
         cell = np.ix_(zi, xi)
         x, z = [v.ravel() for v in np.meshgrid(xs[xi], zs[zi])]
-        away = np.hypot(pos[:, 0] - x.mean(), pos[:, 2] - z.mean())
+        away = exact.hypot(pos[:, 0] - x.mean(), pos[:, 2] - z.mean())
         nearest, half = away[stands].min(), SQUARE * STEP * 0.71
         # far from the road only the nearest sample counts, and close to it all those that pull at the land
         reach = SQUARE * STEP * 1.5 + 100.0 if nearest - half < hw.max() + LEVEL_OUT else 2 * half
@@ -281,7 +282,7 @@ def build(ctx):
         if len(beside):  # another stretch of road close by stays clear of the land that belongs to this one
             apart = np.abs(here[None, :] - near[beside, None])
             apart = np.minimum(apart, n - apart) * (length / n) > 70.0
-            others = np.hypot(x[beside, None] - pos[None, here, 0], z[beside, None] - pos[None, here, 2]) < hw[here] + ctx["verge"] + 4.0
+            others = exact.hypot(x[beside, None] - pos[None, here, 0], z[beside, None] - pos[None, here, 2]) < hw[here] + ctx["verge"] + 4.0
             h[beside] = np.minimum(h[beside], np.where(others & apart, pos[here, 1] - 0.5, np.inf).min(1))
         for i, look in enumerate(looks):
             for side in look.get("drop", ()):  # the land falls away on this side
@@ -342,7 +343,7 @@ def build(ctx):
             return
         dz_, dx_ = np.gradient(y, z[1, 0] - z[0, 0], x[0, 1] - x[0, 0])
         nrm = np.stack([-dx_, np.ones_like(y), -dz_], -1)
-        nrm /= np.linalg.norm(nrm, axis=-1, keepdims=True)
+        nrm /= exact.norm(nrm, axis=-1, keepdims=True)
         v = np.stack([x, y, z], -1)
         corners = lambda a: (a[:-1, :-1][keep], a[:-1, 1:][keep], a[1:, 1:][keep], a[1:, :-1][keep])
         tris, cols, nrms = [], [], []
@@ -382,7 +383,7 @@ def build(ctx):
     fx_, fz_ = np.meshgrid(ax, az)
     ix = np.clip(np.round((fx_ - xs[0]) / STEP).astype(int), 0, len(xs) - 1)
     iz = np.clip(np.round((fz_ - zs[0]) / STEP).astype(int), 0, len(zs) - 1)
-    out_by = np.hypot(np.maximum(np.maximum(xs[0] - fx_, fx_ - xs[-1]), 0), np.maximum(np.maximum(zs[0] - fz_, fz_ - zs[-1]), 0))
+    out_by = exact.hypot(np.maximum(np.maximum(xs[0] - fx_, fx_ - xs[-1]), 0), np.maximum(np.maximum(zs[0] - fz_, fz_ - zs[-1]), 0))
     fy = H[iz, ix] + smooth(out_by / 220.0) * np.abs(hill(fx_ * 0.7, fz_ * 0.7)) * (np.mean([l["hills"] for l in looks]) * 1.6 + 6)
     steep = steepness(fy, APRON)
     inside = (fx_ > xs[0] + 1) & (fx_ < xs[-1] - 1) & (fz_ > zs[0] + 1) & (fz_ < zs[-1] - 1)
@@ -459,7 +460,7 @@ def build(ctx):
 
     def claim(p, yaw, half_w, half_d):
         """Takes a floor for a prop, unless it would share ground with another."""
-        ca, sa = math.cos(yaw), math.sin(yaw)
+        ca, sa = exact.cos(yaw), exact.sin(yaw)
         mine = (p[0], p[2], ca, sa, half_w, half_d)
         rx, rz = abs(ca) * half_w + abs(sa) * half_d, abs(sa) * half_w + abs(ca) * half_d
         squares = [(a, b) for a in range(int((p[0] - rx) // 12), int((p[0] + rx) // 12) + 1)
@@ -500,7 +501,7 @@ def build(ctx):
                 if not i * third <= d <= (i + 1) * third:
                     continue
                 open_ = span_window(d, i, 120.0)
-                wave = 0.5 + 0.28 * math.sin(d / 61 + ph[0]) + 0.22 * math.sin(d / 23 + ph[1])
+                wave = 0.5 + 0.28 * exact.sin(d / 61 + ph[0]) + 0.22 * exact.sin(d / 23 + ph[1])
                 h = (low + (high - low) * wave) * open_
                 gap = np.abs((frac - d + length / 2) % length - length / 2)
                 if not closed:
@@ -509,21 +510,21 @@ def build(ctx):
                     h = 0.0
                 for off in (18.0, 30.0, 45.0, 60.0):
                     q = pos[r] + right[r] * side * (hw[r] + off)
-                    if ((gap > 90) & (np.hypot(pos[:, 0] - q[0], pos[:, 2] - q[2]) < hw + 20.0)).any():
+                    if ((gap > 90) & (exact.hypot(pos[:, 0] - q[0], pos[:, 2] - q[2]) < hw + 20.0)).any():
                         h = 0.0
                 wall = pos[r] + right[r] * side * (hw[r] + 28.0)
                 for x, z, yaw, half in ctx["notches"]:
-                    across, ahead = ((wall[0] - x) * math.cos(yaw) - (wall[2] - z) * math.sin(yaw),
-                                     (wall[0] - x) * math.sin(yaw) + (wall[2] - z) * math.cos(yaw))
+                    across, ahead = ((wall[0] - x) * exact.cos(yaw) - (wall[2] - z) * exact.sin(yaw),
+                                     (wall[0] - x) * exact.sin(yaw) + (wall[2] - z) * exact.cos(yaw))
                     if -half < ahead < 220.0:
                         h *= smooth((abs(across) - 0.55 * half - 0.3 * max(ahead - half, 0.0)) / (0.5 * half + 6.0))
-                bulge = 3.5 * math.sin(d / 17 + ph[2]) + 2.0 * math.sin(d / 9.3 + ph[3])
+                bulge = 3.5 * exact.sin(d / 17 + ph[2]) + 2.0 * exact.sin(d / 9.3 + ph[3])
                 prof = [(17 + bulge, -1.5), (19 + bulge, h * 0.34), (23 + bulge * 0.6, h * 0.38),
                         (24 + bulge * 0.5, h * 0.72), (29, h * 0.76), (31 - bulge * 0.4, h), (44, h * 0.96), (58, -4.0)]
                 fine = []
                 for j in range(len(prof) - 1):
                     (o0, u0), (o1, u1) = prof[j], prof[j + 1]
-                    jag = math.sin(d / 5.1 + j * 2.3 + ph[0]) * min(1.6, h * 0.09)
+                    jag = exact.sin(d / 5.1 + j * 2.3 + ph[0]) * min(1.6, h * 0.09)
                     fine += [(o0, u0), ((o0 + o1) / 2 + jag, (u0 + u1) / 2 + jag * 0.35)]
                 fine.append(prof[-1])
                 row = []
@@ -547,7 +548,7 @@ def build(ctx):
             along_ = np.gradient(V, axis=0)
             across = np.gradient(V, axis=1)
             N = np.cross(along_, across)
-            N /= np.maximum(np.linalg.norm(N, axis=-1, keepdims=True), 1e-9)
+            N /= np.maximum(exact.norm(N, axis=-1, keepdims=True), 1e-9)
             # every normal looks at the road or the sky
             toward = np.array([-right[r] * side for r, _ in used])[:, None, :] + np.array([0.0, 0.7, 0.0])
             N = np.where((N * toward).sum(-1, keepdims=True) < 0, -N, N)
@@ -562,7 +563,7 @@ def build(ctx):
                     if snow and band in (1, 3, 5):
                         c = lin(snow) * 0.92
                     else:
-                        c = strata[band % len(strata)] * (1 + 0.06 * math.sin(frac[r] / 19 + band * 1.7 + ph[1]))
+                        c = strata[band % len(strata)] * (1 + 0.06 * exact.sin(frac[r] / 19 + band * 1.7 + ph[1]))
                     foot, top = 0.8 + 0.035 * j, 0.835 + 0.035 * j
                     for up, along in (((0, 1, 1), (0, 0, 1)), ((0, 1, 0), (0, 1, 1))):
                         ids = [a + k for k in along], [j + k for k in up]
@@ -586,7 +587,7 @@ def build(ctx):
                 p = pos[r] + right[r] * side * (hw[r] + 8.8)
                 soup.add(box((p[0], p[1] + 3.5, p[2]), (0.3, 7, 0.3)), lin("606878"), p)
                 head = p - right[r] * side * 1.2
-                soup.add(box((head[0], p[1] + 7.0, head[2]), (2.0, 0.35, 0.6), math.atan2(fwd[r, 0], fwd[r, 2])),
+                soup.add(box((head[0], p[1] + 7.0, head[2]), (2.0, 0.35, 0.6), exact.atan2(fwd[r, 0], fwd[r, 2])),
                          lin(th["lamps"][j % 2]), p, glow=True)
     # the land as painted, for the picture on the card
     ctx["land"] = dict(xs=xs, zs=zs, height=H, colour=land, wet=wet >= 0,

@@ -341,8 +341,11 @@ func _race() -> RaceField:
 
 func _process(delta: float) -> void:
 	for i in _polys.size():
+		# a camera that stays at the flag is not fast, and the blur would smear the celebration
+		var fast := Game.state == Game.State.RACING and _cameras[i].is_processing()
+		_lines[i].visible = fast
 		if _polys[i].material != null:
-			(_polys[i].material as ShaderMaterial).set_shader_parameter("blur", PostFX.blur(_cars[i]))
+			(_polys[i].material as ShaderMaterial).set_shader_parameter("blur", PostFX.blur(_cars[i]) if fast else 0.0)
 	if _screen != get_viewport().get_visible_rect().size \
 			or not is_equal_approx(_pixels, get_viewport().get_final_transform().get_scale().y):
 		_place()

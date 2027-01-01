@@ -224,30 +224,20 @@ const TrackForge := preload("res://scripts/world/track_forge.gd")
 const POINTS := [25, 18, 15, 12, 9, 7, 5, 2]
 
 ## The fifteen rivals of every race, strongest first, each with its team. Their names are drawn
-## anew (assets/names_it.json) for every single race and every championship; the World Tour keeps its own.
+## anew (Bots.names) for every single race and every championship; the World Tour keeps its own.
 const RIVAL_TEAMS: Array[String] = ["Wolf Works", "Team Raptor", "Ironside Racing", "Falcon Motorsport",
 		"Mason Garage", "Team Viper", "Scuderia Nord", "Officina Sala", "Redline Club", "Marchetti Sport",
 		"Carver & Son", "Greco Gomme", "Holt Garage", "Neri Corse", "Doyle Motors"]
-## How good the rivals are, by the difficulty setting: the best and the last of them, as shares of a
-## car's top speed; the rest fall in a straight line between, and drive as well as their share
-## (RivalBrain.skill_for). All start on the best one's cap before easing to their own, so that the
-## lights are no free way to the front.
-const DIFFICULTY := {"easy": [0.938, 0.775], "normal": [1.02, 0.857], "hard": [1.04, 0.969]}
-## How many rivals, the strongest first, have a second boost.
-const RIVAL_FIGHTERS := 3
 const GIVES_WAY := 9
 const GRID_LUCK := 0.25 ## how far luck moves a rival on a first grid, as a share of the whole field's spread
-const NAMES_PATH := "res://assets/names_it.json"
-## Always on the grid, and always the six fastest, in an order drawn for each championship or race.
-const STARS: Array[String] = ["Tony Zanella", "Bella Tartari", "Ma Antonio", "Chico Ambrosini",
-		"Judith Rosetta", "Valente Bardini"]
 ## Rivals the owner renamed: a championship saved under the old name keeps its points.
 const RENAMED := {"Beia Tartari": "Bella Tartari", "Vilmar Bardo": "Ma Antonio"}
 
+const Bots := preload("res://scripts/sim/bots.gd")
 const Resolutions := preload("res://scripts/game/resolutions.gd")
 
 const DEFAULT_SETTINGS := {
-	"difficulty": "normal", ## DIFFICULTY
+	"difficulty": "normal", ## Bots.DIFFICULTY
 	"world_open_all": false, ## World Tour: every country open; off gives back what was earned
 	"master_volume": 1.0,
 	"music_volume": 1.0,
@@ -262,8 +252,7 @@ const DEFAULT_SETTINGS := {
 	"car_id": "fido_cupola",
 	"car2_id": "elfa_gvt", ## player 2's car in split screen
 	"online_name": "DRIVER",
-	"online_max": 8,
-	"online_bots": true,
+	"online_rivals": 2, ## the bots of a room we open: Bots.LEVELS
 	"car3_id": "lanza_cappa",
 	"car4_id": "fido_bravata",
 	"split_layout": "horizontal", ## "horizontal" | "vertical" | "optimized"
@@ -392,13 +381,13 @@ func redo_world_tour(raced: bool) -> void:
 	_save()
 
 
-## A human with the purple time in every sector wins the track's amethyst, once every car is home (or
-## the players leave: `leaving`). It is never lost again.
+## The players win the track's amethyst (Amethyst.won) once every car is home (or they leave:
+## `leaving`). It is never lost again.
 func _take_gem(rows: Array, leaving := false) -> void:
 	if not world_race or ai_drove or world_tour.gems.has(map_id):
 		return
 	var home := rows.all(func(row: Dictionary) -> bool: return row["finished"])
-	if (home or leaving) and rows.any(func(row: Dictionary) -> bool: return row["human"] and row["purple"]):
+	if (home or leaving) and Amethyst.won(rows):
 		world_tour.gems[map_id] = Amethyst.random()
 		_save()
 
@@ -553,28 +542,6 @@ func championship_in_progress() -> bool:
 	return r > 0 and r < CUP_RACES
 
 
-## `count` different drivers, "First Surname", a man or a woman with a matching first name.
-func random_names(count: int) -> Array:
-	var lists: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(NAMES_PATH))
-	var surnames: Array = (lists["surnames"] as Array).duplicate()
-	surnames.shuffle()
-	var out: Array = []
-	for i in count:
-		var first: Array = lists["male" if randf() < 0.5 else "female"]
-		out.append("%s %s" % [first[randi() % first.size()], surnames[i]])
-	return out
-
-
-## Fifteen rivals, strongest first: the six regulars in a fresh order, then nine drawn.
-func drivers() -> Array:
-	var out: Array = STARS.duplicate()
-	out.shuffle()
-	for n: String in random_names(RIVAL_TEAMS.size()):
-		if out.size() < RIVAL_TEAMS.size() and not STARS.any(func(s: String) -> bool: return s.get_slice(" ", 1) == n.get_slice(" ", 1)):
-			out.append(n)
-	return out
-
-
 ## What the race is part of and keeps its "roster" and "last" finish: the World Tour, a championship, or
 ## null for a single race.
 func _series() -> Variant:
@@ -588,8 +555,8 @@ func roster() -> Array:
 	var series: Variant = world_tour if world_race else championship
 	var names: Variant = series["roster"]
 	if not names is Array or (names as Array).size() != RIVAL_TEAMS.size() \
-			or not STARS.all(func(n: String) -> bool: return n in (names as Array).slice(0, STARS.size())):
-		names = drivers()
+			or not Bots.STARS.all(func(n: String) -> bool: return n in (names as Array).slice(0, Bots.STARS.size())):
+		names = Bots.names(RandomNumberGenerator.new())
 		series["roster"] = names
 		_save()
 	return names
@@ -600,16 +567,16 @@ func roster() -> Array:
 ## Each race deals the caps again: a little luck on each, so neighbours sometimes share one and
 ## fight for the place.
 func rival_field() -> Array:
-	var names: Array = roster() if _series() != null else drivers()
+	var names: Array = roster() if _series() != null else Bots.names(RandomNumberGenerator.new())
 	var first_car := hash(names[0])
 	var taken := range(players).map(func(k: int) -> Array: return [get_setting(car_key(k)), int(get_setting(color_key(k)))])
 	var out: Array[Dictionary] = []
-	var level: Array = DIFFICULTY[get_setting("difficulty")]
-	var above: float = level[0]
+	var level: String = get_setting("difficulty")
+	var above := Bots.share(level, 0)
 	for i in RIVAL_TEAMS.size():
-		var share := lerpf(level[0], level[1], i / float(RIVAL_TEAMS.size() - 1))
+		var share := Bots.share(level, i)
 		if i > 0:
-			share = clampf(snappedf(share + randf_range(-0.012, 0.012), 0.01), level[1], above)
+			share = clampf(snappedf(share + randf_range(-0.012, 0.012), 0.01), Bots.share(level, Bots.COUNT - 1), above)
 		above = share
 		var entry: Dictionary = CARS[(first_car + i) % CARS.size()]
 		var paint := 0

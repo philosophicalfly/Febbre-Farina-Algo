@@ -96,7 +96,7 @@ func update() -> void:
 	for ev: Array in net.poll():
 		match ev[0]:
 			"connect":
-				send(P.Msg.HELLO, {"protocol": P.VERSION, "rules": P.RULES, "name": name})
+				send(P.Msg.HELLO, {"protocol": P.VERSION, "version": P.release(), "rules": P.RULES, "name": name})
 			"disconnect":
 				server = -1
 				lost.emit()

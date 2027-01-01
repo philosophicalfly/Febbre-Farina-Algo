@@ -46,7 +46,7 @@ class Link:
 		net.send(peer, Codec.encode(type, msg), true)
 
 	func hello() -> void:
-		say(P.Msg.HELLO, {"protocol": P.VERSION, "rules": P.RULES, "name": "MALLORY"})
+		say(P.Msg.HELLO, {"protocol": P.VERSION, "version": P.release(), "rules": P.RULES, "name": "MALLORY"})
 
 
 var args := {}
@@ -95,7 +95,7 @@ func _process(_delta: float) -> bool:
 					sent += 1
 					link.say(P.Msg.PING, {"client_ms": i})
 					link.say(P.Msg.INPUT, {"tick": sent, "frames": PackedInt32Array([1, 2, 3])})
-					link.say(P.Msg.SET, {"car": i % P.CARS, "colour": 0, "max": 8, "flags": 0, "state": 1, "loaded": 0})
+					link.say(P.Msg.SET, {"car": i % P.CARS, "colour": 0, "bots": 0, "state": 1, "loaded": 0})
 		"steal":
 			for link in links:
 				if link.up:
@@ -113,7 +113,7 @@ func _heard(link: Link, msg: Dictionary) -> void:
 			if args["mode"] != "silent":
 				link.hello()
 			if args["mode"] == "places" and links.find(link) % 2 == 0:
-				link.say(P.Msg.CREATE, {"max": 2, "car": 0, "colour": 0, "flags": 0})
+				link.say(P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0})
 		P.Msg.ROOM when args["mode"] == "places":
 			var i := links.find(link)
 			if i % 2 == 0 and msg["members"].size() == 1:

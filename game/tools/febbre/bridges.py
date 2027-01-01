@@ -7,6 +7,8 @@ import math
 
 import numpy as np
 
+import exact
+
 DECK = 1.2     # depth of a deck
 ROOM = 8.6     # metres from the road's edge to the inside of a parapet: a car never gets that far
 STYLES = {"stone": "b0a48e", "steel": "a8382c", "cable": "d8dce0", "wood": "7a5230", "concrete": "b4b2aa"}
@@ -29,8 +31,8 @@ class Bridge:
 
     def at(self, metre, lat, rise):
         """A point of the bridge: metres along it, across from its middle in half widths, and above the road."""
-        across = lambda v: np.array([np.interp(metre, self.metres, v[:, k]) for k in range(3)])
-        half = np.interp(metre, self.metres, self.half)
+        across = lambda v: np.array([exact.interp(metre, self.metres, v[:, k]) for k in range(3)])
+        half = exact.interp(metre, self.metres, self.half)
         return across(self.pos) + across(self.right) * lat * half + [0, rise, 0]
 
     def ground(self, metre, lat):
@@ -49,11 +51,11 @@ class Bridge:
     def beam(self, a, b, wide, high, colour):
         """A bar of wide x high from a to b."""
         a, b = np.asarray(a, float), np.asarray(b, float)
-        way = (b - a) / max(np.linalg.norm(b - a), 1e-6)
+        way = (b - a) / max(exact.norm(b - a), 1e-6)
         side = np.cross(way, [0, 1, 0]) if abs(way[1]) < 0.95 else self.fwd[0]
-        side = side / np.linalg.norm(side) * wide / 2
+        side = side / exact.norm(side) * wide / 2
         up = np.cross(side, way)
-        up = up / np.linalg.norm(up) * high / 2
+        up = up / exact.norm(up) * high / 2
         ring = np.array([side + up, side - up, -side - up, -side + up])
         tris = np.concatenate([a + ring, b + ring])[BEAM]
         colours = np.repeat(np.asarray(colour)[None], 12, axis=0)
@@ -70,7 +72,7 @@ class Bridge:
         p = self.at(metre, lat, 0.0)
         pos, hw = self.ctx["pos"], self.ctx["hw"]
         below = pos[:, 1] < p[1] - 4.0
-        return not (np.hypot(pos[below, 0] - p[0], pos[below, 2] - p[2]) - hw[below] < 11.0).any()
+        return not (exact.hypot(pos[below, 0] - p[0], pos[below, 2] - p[2]) - hw[below] < 11.0).any()
 
     # ------------------------------------------------------------ parts
 
@@ -155,7 +157,7 @@ class Bridge:
                 over = self.at((a + b) / 2, 0, min(ya, yb) - 0.0)
                 self.quad(self.at(a, -1.07, ya), self.at(a, 1.07, ya), self.at(b, 1.07, yb), self.at(b, -1.07, yb), c * 0.62, over + [0, 5, 0])
                 for s in (-1, 1):
-                    tone = c * (0.97 + 0.05 * math.sin(k * 2.3 + a))
+                    tone = c * (0.97 + 0.05 * exact.sin(k * 2.3 + a))
                     self.quad(self.at(a, s * 1.07, -DECK), self.at(b, s * 1.07, -DECK), self.at(b, s * 1.07, yb), self.at(a, s * 1.07, ya), tone, over)
                     # the ring of the arch, a little proud
                     self.beam(self.at(a, s * 1.09, ya + 0.35), self.at(b, s * 1.09, yb + 0.35), 0.4, 0.75, c * 1.2)

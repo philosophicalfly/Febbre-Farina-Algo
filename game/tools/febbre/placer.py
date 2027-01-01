@@ -10,6 +10,7 @@ import numpy as np
 from glow import bright
 
 import assets
+import exact
 import fast
 import models
 from roads import LAST_STRETCH
@@ -108,16 +109,16 @@ class Placer:
     def clear(self, x, z, yaw, half_w, half_d, need):
         """No road within `need` metres beyond its edge of a w by d floor turned by yaw."""
         ids = self.everywhere
-        if math.hypot(half_w, half_d) + max(need, UNDER_COVER) + self.hw.max() < BESIDE:
+        if exact.hypot(half_w, half_d) + max(need, UNDER_COVER) + self.hw.max() < BESIDE:
             ids = self.samples_near(x, z)
             if not len(ids):
                 return True
-        ca, sa = math.cos(yaw), math.sin(yaw)
+        ca, sa = exact.cos(yaw), exact.sin(yaw)
         if fast.LIB:
             return bool(fast.LIB.febbre_clear(*self.road_at, ids.ctypes, len(ids), x, z, ca, sa, half_w, half_d, need, UNDER_COVER))
         dx, dz = self.pos[ids, 0] - x, self.pos[ids, 2] - z
         u, v = dx * ca - dz * sa, dx * sa + dz * ca
-        away = np.hypot(np.maximum(np.abs(u) - half_w, 0), np.maximum(np.abs(v) - half_d, 0)) - self.hw[ids]
+        away = exact.hypot(np.maximum(np.abs(u) - half_w, 0), np.maximum(np.abs(v) - half_d, 0)) - self.hw[ids]
         return away.min() >= need and not (away[self.covered[ids]] < UNDER_COVER).any()
 
     def samples_near(self, x, z):
@@ -138,14 +139,14 @@ class Placer:
     def under(self, x, z, yaw, floor):
         """The land under a floor (x0, x1, z0, z1) turned by yaw: highest along its front, highest and lowest."""
         x0, x1, z0, z1 = floor
-        ca, sa = math.cos(yaw), math.sin(yaw)
+        ca, sa = exact.cos(yaw), exact.sin(yaw)
         across, deep = [np.linspace(a, b, max(int((b - a) / 3.0), 1) + 2) for a, b in ((x0, x1), (z0, z1))]
         lie = np.array([[self.top(x + ca * u + sa * v, z - sa * u + ca * v) for u in across] for v in deep])
         return lie[-1].max(), lie.max(), lie.min()
 
     def lip(self, p, yaw, half_w, half_d, tall):
         """How high a waterfall at p stands: its pool on the land there, but the rest of its front not off the ground."""
-        ca, sa = math.cos(yaw), math.sin(yaw)
+        ca, sa = exact.cos(yaw), exact.sin(yaw)
         land = lambda u, v: self.top(p[0] + ca * u + sa * v, p[2] - sa * u + ca * v)
         lowest = min(land(u, v) for u in (-half_w * 0.4, 0, half_w * 0.4) for v in (half_d * 0.6, half_d * 0.95))
         foot = max(land(0, half_d * v) for v in (0.6, 0.72, 0.85, 1.0))
@@ -163,13 +164,13 @@ class Placer:
 
     def add(self, mesh, at, yaw, scale=1.0):
         tris, cols = mesh
-        soup, ca, sa = self.ctx["soup"], math.cos(yaw), math.sin(yaw)
+        soup, ca, sa = self.ctx["soup"], exact.cos(yaw), exact.sin(yaw)
         world = np.empty((len(tris), 3, 6))
         if fast.LIB:
             tris, wide, at = fast.numbers(tris, np.broadcast_to(cols, tris.shape), at)
             fast.LIB.febbre_stand(tris.ctypes, wide.ctypes, len(tris), ca, sa, scale, at.ctypes, world.ctypes)
         else:
-            world[..., :3] = tris @ np.array([[ca, 0, -sa], [0, 1, 0], [sa, 0, ca]]) * scale + at
+            world[..., :3] = exact.dot(tris, np.array([[ca, 0, -sa], [0, 1, 0], [sa, 0, ca]])) * scale + at
             world[..., 3:] = cols
         own = self.lit and bright(cols[:, 0])
         parts = [(world[own], True), (world[~own], False)] if np.any(own) else [(world, False)]
@@ -178,13 +179,13 @@ class Placer:
 
     def move(self, moving, at, yaw, scale, half):
         """What the game moves of a model (models.moving) that stands there."""
-        ca, sa = math.cos(yaw), math.sin(yaw)
+        ca, sa = exact.cos(yaw), exact.sin(yaw)
         turn = np.array([[ca, 0, -sa], [0, 1, 0], [sa, 0, ca]]) * scale
         falls, plumes = moving
         if len(falls):
             self.ctx["notches"].append((at[0], at[2], yaw, half))
-            self.ctx["falls"].append(np.concatenate([falls[..., :3] @ turn + at, falls[..., 3:]], 2))
-        self.ctx["plumes"] += [[*(p[:3] @ turn + at), p[3] * scale, p[4] * scale, *p[5:]] for p in plumes]
+            self.ctx["falls"].append(np.concatenate([exact.dot(falls[..., :3], turn) + at, falls[..., 3:]], 2))
+        self.ctx["plumes"] += [[*(exact.dot(p[:3], turn) + at), p[3] * scale, p[4] * scale, *p[5:]] for p in plumes]
 
     def mark(self, mesh, p, half, square):
         """Remembers it for the picture on the card."""
@@ -193,7 +194,7 @@ class Placer:
     def facing(self, i, side):
         """The turn that looks at the road from beside sample i."""
         toward = -self.right[i] * side
-        return math.atan2(toward[0], toward[2])
+        return exact.atan2(toward[0], toward[2])
 
     def stand(self, meshes, i, side, off, turn=0.0, scale=1.0, need=None, wet=False, square=False, sink=0.0, steep=3.5, walls=False, front=False, moving=((), ())):
         """One model `off` metres beyond the road's edge at sample i; False if that ground will not do.
@@ -203,7 +204,7 @@ class Placer:
         lo, hi = [corner * scale for corner in self.extent(near[0])]
         half_w, half_d = max(-lo[0], hi[0]), max(-lo[2], hi[2])
         yaw = self.facing(i, side) + turn
-        depth = abs(math.cos(turn)) * half_d + abs(math.sin(turn)) * half_w
+        depth = abs(exact.cos(turn)) * half_d + abs(exact.sin(turn)) * half_w
         p = self.pos[i] + self.right[i] * side * (self.hw[i] + off + depth)
         if self.is_wet(p[0], p[2]) != wet or not self.clear(p[0], p[2], yaw, half_w, half_d, RESERVED if need is None else need):
             return False
@@ -212,7 +213,7 @@ class Placer:
         elif front:
             p[1] = self.lip(p, yaw, half_w, half_d, hi[1])
         else:
-            ca, sa = math.cos(yaw), math.sin(yaw)
+            ca, sa = exact.cos(yaw), exact.sin(yaw)
             reach = 1.0 if square else 0.8
             feet = [(p[0] + ca * u + sa * v, p[2] - sa * u + ca * v) for u in (-half_w * reach, half_w * reach) for v in (-half_d * reach, half_d * reach)]
             if square and any(self.is_wet(*f) for f in feet):
@@ -323,16 +324,16 @@ class Placer:
             if self.to_end[i] < LAST_STRETCH + SEAM:
                 continue
             around = self.pos[np.arange(i - 14, i + 15) % len(self.pos)]
-            bow = np.abs((around - self.pos[i])[:, [0, 2]] @ self.right[i][[0, 2]]).max()
+            bow = np.abs(exact.dot((around - self.pos[i])[:, [0, 2]], self.right[i][[0, 2]])).max()
             if bow < 0.5 and not self.covered[np.arange(i - 30, i + 31) % len(self.pos)].any():
                 scale = max(1.0, (self.hw[i] + 8.6) / inside)
-                self.add(near, self.pos[i] - [0, 0.3, 0], math.atan2(-self.fwd[i, 0], -self.fwd[i, 2]), scale)
+                self.add(near, self.pos[i] - [0, 0.3, 0], exact.atan2(-self.fwd[i, 0], -self.fwd[i, 2]), scale)
                 self.stood[name] = self.stood.get(name, 0) + 1
                 return
 
     def show(self, name, ids):
         """The one big thing of a scene: where the road, coming out of a corner, points at it."""
-        ahead = np.arctan2(self.fwd[:, 0], self.fwd[:, 2])
+        ahead = exact.atan2(self.fwd[:, 0], self.fwd[:, 2])
         turning = (np.roll(ahead, -25) - np.roll(ahead, 25) + math.pi) % (2 * math.pi) - math.pi
         best = ids[np.argsort(-np.abs(turning[ids]) + self.rng.uniform(0, 0.5, len(ids)))]
         for i in best[::7][:60]:
@@ -348,7 +349,7 @@ class Placer:
         while left > 0 and tries < total * 2:
             tries += 1
             i, side = int(rng.choice(ids)), int(rng.choice((-1, 1)))
-            off = low + rng.random() ** 1.9 * (high - low)
+            off = low + exact.power(rng.random(), 1.9) * (high - low)
             x, z = self.pos[i, [0, 2]] + self.right[i, [0, 2]] * side * (self.hw[i] + off)
             if noise(x, z, 0.031, 1.3) < rng.uniform(-1.4, 0.4):
                 continue
@@ -425,5 +426,5 @@ def emptiest(ctx, reach=45.0, window=100.0):
         return 0
     least = 10 ** 6
     for i in ids[::int(window / step)]:
-        least = min(least, int((np.hypot(things[:, 0] - pos[i, 0], things[:, 1] - pos[i, 2]) < reach + window / 2).sum()))
+        least = min(least, int((exact.hypot(things[:, 0] - pos[i, 0], things[:, 1] - pos[i, 2]) < reach + window / 2).sum()))
     return least

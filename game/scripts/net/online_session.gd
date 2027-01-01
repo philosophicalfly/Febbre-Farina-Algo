@@ -5,9 +5,10 @@ extends Node
 signal changed ## the room, the connection or the status line
 signal race_ready(grid: Dictionary) ## the track is here and the grid is set: build the scene
 signal countdown(value: int) ## 3, 2, 1, then 0: GO
-signal results_in(rows: Array)
+signal results_in ## of the race: result()
 signal race_over ## back to the lobby
 signal closed(why: String) ## the connection is gone
+signal outdated ## the server plays another version of the game
 signal refused(why: String) ## the server said no to what we asked in the room
 signal pictured(id: String) ## the picture of this track is here
 
@@ -18,9 +19,10 @@ const RaceClient := preload("res://scripts/net/race_client.gd")
 const TrackFetch := preload("res://scripts/net/track_fetch.gd")
 const TrackData := preload("res://scripts/sim/track_data.gd")
 const Frame := preload("res://scripts/sim/input_frame.gd")
+const Bots := preload("res://scripts/sim/bots.gd")
 const ServerAddress := preload("res://scripts/net/server_address.gd")
 
-const MESSAGES := {P.Err.VERSION: "UPDATE THE GAME TO PLAY ONLINE", P.Err.BAD_CODE: "NO ROOM WITH THAT CODE",
+const MESSAGES := {P.Err.BAD_CODE: "NO ROOM WITH THAT CODE",
 		P.Err.ROOM_FULL: "THAT ROOM IS FULL", P.Err.NOT_HOST: "ONLY THE HOST CAN START",
 		P.Err.NOT_ENOUGH: "WAITING FOR ONE MORE DRIVER", P.Err.SERVER_FULL: "THE SERVER IS FULL. TRY AGAIN IN A MINUTE",
 		P.Err.RATE_LIMITED: "TOO MANY TRIES. WAIT A MINUTE", P.Err.NO_TRACK: "NO TRACK TO RACE",
@@ -56,15 +58,14 @@ var _name := ""
 var _entry: Array = [] ## the lobby message that gets us in: [type, body]
 var _seat: Dictionary = {} ## {"code", "token"} once we have one
 var tracks: Array = [] ## the rows of the last TRACKS: what may be raced, and what this room has chosen
-var _mine := {"car": 0, "colour": 0, "max": P.MAX_PLAYERS, "flags": 0, "state": P.Seat.CHOOSING, "loaded": 0} ## our SET message
+var _mine := {"car": 0, "colour": 0, "bots": 0, "state": P.Seat.CHOOSING, "loaded": 0} ## our SET message
 var _untold := false ## the server does not have it yet
 var _told_at := 0
 var _pictures: Array = [] ## the rows whose picture is still to come, the first one on its way
 var _track_url := ""
 var _tries := 0
 var _attempt := 0 ## counts connections: what a timer of an earlier one says no longer matters
-var _newest: Dictionary = {} ## the last snapshot that came this frame: older ones say nothing more
-var _bytes := 0 ## of all that came
+var _fresh: Array = [] ## the snapshots that came this frame: [message, bytes], oldest first
 
 
 func _ready() -> void:
@@ -120,13 +121,12 @@ func _connect(message: Array, shard := 0) -> void:
 	client.gridded.connect(_on_grid)
 	client.going.connect(_on_go)
 	client.snapshot.connect(func(msg: Dictionary, size: int) -> void:
-		_bytes += size
-		if msg["tick"] > _newest.get("tick", -1):
-			_newest = msg)
+		_fresh.append([msg, size]))
 	client.finished.connect(func(rows: Array) -> void:
 		if racing:
 			results = rows
-			results_in.emit(rows))
+			race.run_free()
+			results_in.emit())
 	status = "RECONNECTING" if _tries > 0 else "CONNECTING"
 	if message[0] in [P.Msg.JOIN, P.Msg.REJOIN]:
 		var code := str(message[1]["code"]).strip_edges()
@@ -187,7 +187,32 @@ func start() -> void:
 		client.send(P.Msg.START)
 
 
-## Changes some of what the room knows of us ("car", "colour", "state"), or as its host "max" and "flags".
+## The results as the results card takes them (Game.notify_finished).
+func result() -> Dictionary:
+	var rows: Array = []
+	for r: Dictionary in results:
+		var who: Dictionary = grid["rows"][r["slot"]]
+		rows.append({"name": who["name"], "player": r["slot"] == race.slot, "human": who["bot"] == Bots.NONE, "finished": true,
+				"time": r["time_ms"] / 1000.0, "best_lap": r["best_ms"] / 1000.0 if r["best_ms"] > 0 else INF,
+				"gap": (r["time_ms"] - results[0]["time_ms"]) / 1000.0, "purple": r["flags"] >> P.RESULT_PURPLES})
+	var place := 1 + rows.find_custom(func(row: Dictionary) -> bool: return row["player"])
+	var own: Dictionary = rows[maxi(place - 1, 0)] # who only watched sees the winner's
+	var out := {"race": true, "map_id": track_id, "time": own["time"], "best_lap": own["best_lap"], "position": place,
+			"field": rows.size(), "lap_count": race.laps, "classification": rows, "championship": {}}
+	var table: Array = room().get("table", [])
+	if not table.is_empty():
+		out["championship"] = {"round": room()["round"], "rounds": P.CUP_RACES, "standings": table.map(func(row: Dictionary) -> Dictionary:
+			return {"name": row["name"], "points": row["points"], "player": row["id"] == client.player_id})}
+	return out
+
+
+## The host, home already, ends the race for everybody.
+func end_race() -> void:
+	if client != null:
+		client.send(P.Msg.END)
+
+
+## Changes some of what the room knows of us ("car", "colour", "state"), or as its host "bots".
 func tell(changes: Dictionary) -> void:
 	_mine.merge(changes, true)
 	_untold = true
@@ -276,6 +301,9 @@ func _on_error(code: int, final: bool) -> void:
 		_entry = [P.Msg.JOIN, {"code": _seat["code"], "car": _mine["car"], "colour": _mine["colour"]}]
 		_seat = {}
 		client.send(_entry[0], _entry[1])
+	elif code == P.Err.VERSION:
+		_drop("")
+		outdated.emit()
 	elif final or room().is_empty():
 		_drop("THE ROOM IS GONE" if code == P.Err.BAD_CODE and _tries > 0 else why)
 	else:
@@ -285,7 +313,7 @@ func _on_error(code: int, final: bool) -> void:
 func _on_room(info: Dictionary) -> void:
 	_seat = {"code": info["code"], "token": info["token"]}
 	if not _untold:
-		_mine.merge({"max": info["max"], "flags": info["flags"]}, true)
+		_mine["bots"] = info["bots"]
 		for key: String in ["car", "colour", "state"]:
 			_mine[key] = me()[key]
 	if _tries > 0 or status == "CONNECTING":
@@ -340,6 +368,7 @@ func _loading(share: float) -> void:
 
 
 func _on_fetched(ok: bool) -> void:
+	_fetch.build_ahead(room().get("cup", []).map(func(row: Dictionary) -> String: return row["id"]).slice(room().get("round", 0)))
 	_stop_fetch()
 	if ok:
 		track_data = TrackFetch.read(track_id)
@@ -364,7 +393,7 @@ func _on_grid(msg: Dictionary) -> void:
 		_waiting_grid = msg
 		return
 	_waiting_grid = {}
-	_newest = {}
+	_fresh.clear()
 	var next := RaceClient.new()
 	next.client = client
 	next.begin(msg, track_data, client.player_id)
@@ -425,12 +454,23 @@ func _process(_delta: float) -> void:
 		_untold = false
 		_told_at = Time.get_ticks_msec()
 		client.send(P.Msg.SET, _mine)
-	if race != null and not _newest.is_empty():
-		race.snapshot(_newest, _bytes)
-	_newest = {}
-	_bytes = 0
+	if race != null:
+		_hear()
+	_fresh.clear()
 	if client != null and client.player_id != 0 and client.quiet > QUIET_MAX:
 		_on_lost()
+
+
+## What a newer snapshot says of a car stands for the older ones too.
+func _hear() -> void:
+	_fresh.sort_custom(func(a: Array, b: Array) -> bool: return a[0]["tick"] < b[0]["tick"])
+	for k in _fresh.size() - 1:
+		for newer: Array in _fresh.slice(k + 1):
+			for i in mini(newer[0]["cars"].size(), _fresh[k][0]["cars"].size()):
+				if newer[0]["cars"][i] != null:
+					_fresh[k][0]["cars"][i] = null
+	for one: Array in _fresh:
+		race.snapshot(one[0], one[1])
 
 
 func _physics_process(delta: float) -> void:

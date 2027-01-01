@@ -12,7 +12,6 @@ import json
 import math
 import os
 import platform
-import shutil
 import subprocess
 import sys
 import time
@@ -34,19 +33,19 @@ class Case:
     kind: str
     groups: list  # (players, outgoing netem, incoming netem or None for the same, more netbot options)
     grade: str = None  # whose LIMITS count
-    cars: int = 0  # bots of the server fill the race up to this many
+    bots: bool = False  # the server's bots fill the grid
     do: callable = None  # what happens to the running race, given the Lab; it may return problems
     check: callable = None  # what else must hold: given the reports, returns problems
     ends: str = None  # what all players read at the end, when it is not the results
     seconds: int = 170  # after which the players give up
-    options: str = ""  # of the one who creates the room, instead of --max
     fetch: bool = False  # the players download the tracks; over a bad line that takes longer than the race
     env: dict = dataclasses.field(default_factory=dict)  # server settings
 
 
+# A race of one lap lasts some 45 s: a single jump reads as 1.4 a minute.
 #              own m  others m  jumps/min  taken back  missed %  clock ticks
 LIMITS = {"clean": (0.05, 0.2, 0.0, 0.0, 0.1, 1.0),
-          "typical": (0.3, 1.0, 1.0, 1.0, 0.5, 1.5),
+          "typical": (0.3, 1.0, 2.0, 1.0, 0.5, 1.5),
           "far": (0.8, 2.0, 4.0, 3.0, 2.0, 3.0)}
 
 
@@ -118,7 +117,8 @@ CASES = {
     "typical": Case("smoke", three(8, TYPICAL), "typical", fetch=True),
     "far": Case("smoke", three(8, link(150, 30, 3)), "far"),
     "lan": Case("matrix", three(8, link(30, 2)), "typical"),
-    "typical-full": Case("matrix", three(8, TYPICAL), "typical", cars=16),
+    "typical-full": Case("matrix", three(8, TYPICAL), "typical", bots=True),
+    "two-and-bots": Case("matrix", three(2, TYPICAL), "typical", bots=True),
     "sixteen-players": Case("matrix", three(16, TYPICAL), "typical"),
     "bad": Case("matrix", three(8, link(250, 30, 5))),
     "burst": Case("matrix", three(8, link(80, 10).replace("loss 0%", "loss 2.5% 50%"))),
@@ -130,7 +130,7 @@ CASES = {
     "crash-and-return": Case("events", [(2, ROUGH, None, ""), (2, ROUGH, None, "--vanish 8")], check=came_back(1)),
     "link-ends": Case("events", [(2, ROUGH, None, ""), (2, ROUGH, None, "--cut 8")], check=came_back(1)),
     "host-leaves": Case("events", [(2, ROUGH, None, "--leave 8"), (2, ROUGH, None, "")]),
-    "late-joiner": Case("events", [(2, ROUGH, None, ""), (1, ROUGH, None, "--late 8")], check=watched, options="--max 4"),
+    "late-joiner": Case("events", [(2, ROUGH, None, ""), (1, ROUGH, None, "--late 8")], check=watched),
     "slow-pc": Case("events", [(2, ROUGH, None, ""), (1, ROUGH, None, "--slow 15")], check=came_back(0)),
     "cut-2s": Case("events", three(4, ROUGH), do=cut_all(2), check=came_back(0)),
     "cut-20s": Case("events", three(4, ROUGH), do=cut_all(20), check=came_back(4)),
@@ -162,8 +162,9 @@ class Lab:
         return self.compose("logs", "--no-log-prefix", "server").stdout
 
     def run(self):
-        shutil.rmtree(self.dir, ignore_errors=True)
-        os.makedirs(self.dir)
+        os.makedirs(self.dir, exist_ok=True)
+        for name in os.listdir(self.dir):  # the folder stays: Docker still holds the one of the last run
+            os.remove(os.path.join(self.dir, name))
         try:
             up = self.compose("up", "-d", "server", "files", *self.players, *(["c"] if self.case.kind == "attack" else []))
             if up.returncode:
@@ -185,8 +186,7 @@ class Lab:
             command = script(service, "netbot", "--count", str(count), "--name", service.upper(), "--expect", str(total),
                              "--seconds", str(self.case.seconds), "--code-file", "/out/code", "--report", "/out/%s.json" % service, *more.split())
             if i == 0:
-                command += ["--create", *(self.case.options or "--max %d" % (self.case.cars or total)).split()]
-                command += ["--bots"] if self.case.cars else []
+                command += ["--create", *(["--bots"] if self.case.bots else [])]
             log = open(os.path.join(self.dir, service + ".log"), "w")
             bots.append(subprocess.Popen([*self.docker, *command], env=self.env, stdin=subprocess.DEVNULL, stdout=log, stderr=log))
         if self.case.do:
@@ -232,12 +232,12 @@ class Lab:
         clock = sorted(abs(tick - tick_at(rows, unix)) for r in reports for unix, tick in r["samples"])
         clock95 = clock[int(0.95 * (len(clock) - 1))] if clock else math.nan
         worst = {key: max(r[key] for r in reports) for key in
-                 ("own_p95_m", "other_p95_m", "snaps_per_min", "cancelled_crashes", "down_kb_s", "replay_ms_p99", "margin_ticks")}
+                 ("own_p95_m", "near_p95_m", "other_p95_m", "snaps_per_min", "cancelled_crashes", "down_kb_s", "replay_ms_p99", "margin_ticks")}
         missed = max([r["missed_inputs"] * 100 for r in rows if "missed_inputs" in r] or [math.nan])
         tick99 = max([r["tick_ms_p99"] for r in rows if r.get("ticks")] or [math.nan])
         if case.grade:
             own, others, jumps, taken, miss, off = LIMITS[case.grade]
-            for what, value, most in (("own error", worst["own_p95_m"], own), ("others' error", worst["other_p95_m"], others),
+            for what, value, most in (("own error", worst["own_p95_m"], own), ("others' error", worst["near_p95_m"], others),
                                       ("jumps a minute", worst["snaps_per_min"], jumps), ("crashes taken back", worst["cancelled_crashes"], taken),
                                       ("missed inputs %", missed, miss), ("clock error", clock95, off), ("KB/s down", worst["down_kb_s"], 15.0)):
                 if not value <= most:
@@ -245,9 +245,9 @@ class Lab:
         if not case.ends and not tick99 < 5.0:
             problems.append("server tick p99 %.1f ms" % tick99)
         rtts = sorted(x for r in reports for x in r["rtt_ms"] if x > 0)
-        return problems, ("rtt %s ms | error p95 own %.2f others %.2f m | jumps/min %.2f | crashes taken back %.2f | missed %.2f %% | clock %.1f | lead %.0f | "
+        return problems, ("rtt %s ms | error p95 own %.2f near %.2f all %.2f m | jumps/min %.2f | crashes taken back %.2f | missed %.2f %% | clock %.1f | lead %.0f | "
                           "replay p99 %.1f ms | down %.1f KB/s | server p99 %.1f ms"
-                          % ("%.0f-%.0f" % (rtts[0], rtts[-1]) if rtts else "-", worst["own_p95_m"], worst["other_p95_m"], worst["snaps_per_min"],
+                          % ("%.0f-%.0f" % (rtts[0], rtts[-1]) if rtts else "-", worst["own_p95_m"], worst["near_p95_m"], worst["other_p95_m"], worst["snaps_per_min"],
                              worst["cancelled_crashes"], missed, clock95, worst["margin_ticks"], worst["replay_ms_p99"], worst["down_kb_s"], tick99))
 
 

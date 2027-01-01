@@ -1,6 +1,6 @@
 extends RefCounted
-## The stone set into the trophy of whoever holds the purple time in all three sectors: a bright cut
-## amethyst, in one of several cuts, and its glow.
+## The stone set into the trophy when the players together hold the purple time in all three sectors: a
+## bright cut amethyst, in one of several cuts, and its glow.
 
 enum Cut { ROUND, EMERALD, PEAR, MARQUISE, CRYSTAL, HEART, TRILLION }
 const DEEP := Color("5510b8")
@@ -8,6 +8,7 @@ const BODY := Color("9a35ff")
 const LIT := Color("e2b4ff")
 const GLOW := Color("a03cff")
 const LIGHT := Vector2(-0.55, -0.83) ## towards the light, on the screen
+const EVERY := 0b111 ## the three sectors, a bit each
 const TABLE := 0.52 ## the flat top's share of the stone
 
 static var _halo: GradientTexture2D
@@ -15,6 +16,23 @@ static var _halo: GradientTexture2D
 
 static func random() -> int:
 	return randi() % Cut.size()
+
+
+## Whether the players won it: between them they hold the purple time in every sector. `rows` as
+## RaceField.classification.
+static func won(rows: Array) -> bool:
+	return rows.reduce(func(held: int, row: Dictionary) -> int: return held | (row["purple"] if row["human"] else 0), 0) == EVERY
+
+
+## Who won it: one player alone, or who of them holds which sector.
+static func credit(rows: Array) -> String:
+	var players := rows.filter(func(row: Dictionary) -> bool: return row["human"])
+	for row: Dictionary in players:
+		if row["purple"] == EVERY:
+			return "%sPURPLE IN EVERY SECTOR" % ("" if row["name"] == "You" else str(row["name"]).to_upper() + ": ")
+	return "  ·  ".join(range(3).map(func(k: int) -> String:
+		var holder: Dictionary = players[players.find_custom(func(row: Dictionary) -> bool: return row["purple"] & (1 << k) != 0)]
+		return "S%d %s" % [k + 1, str(holder["name"]).to_upper()]))
 
 
 ## The stone's outline within a circle of radius 1, y down.

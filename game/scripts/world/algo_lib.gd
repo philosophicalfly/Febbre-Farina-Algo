@@ -291,24 +291,40 @@ static func progress_path() -> String:
 	return dir + "/progress.json"
 
 
+const PACKED := "res://generator.zip"
 static var _python := "" ## "none" when no Python here will do
 
 
-## The generator a player's build brings along (net-lab/build_game.py): no Python can read inside the game's pack.
+## What a player's build brings along to run the generator with (net-lab/build_game.py).
 static func _shipped() -> String:
 	return OS.get_executable_path().get_base_dir().path_join("../Resources/generator" if OS.get_name() == "macOS" else "generator").simplify_path()
 
 
 ## The path of one of the generator's scripts for Python.
 static func tool_path(script: String) -> String:
-	var shipped := _shipped().path_join(script)
-	return shipped if FileAccess.file_exists(shipped) else ProjectSettings.globalize_path("res://tools/febbre/" + script)
+	return ProjectSettings.globalize_path(("user://generator/" if FileAccess.file_exists(PACKED) else "res://tools/febbre/") + script)
+
+
+## A build carries the generator in the game's pack, where no Python can read: it is unpacked once for each version.
+static func _unpack() -> void:
+	var mark := "user://generator/version"
+	var version := FileAccess.get_file_as_string("res://version.txt")
+	if not FileAccess.file_exists(PACKED) or FileAccess.file_exists(mark) and FileAccess.get_file_as_string(mark) == version:
+		return
+	DirAccess.remove_absolute(mark)
+	var zip := ZIPReader.new()
+	zip.open(PACKED)
+	for file in zip.get_files():
+		DirAccess.make_dir_recursive_absolute("user://generator".path_join(file.get_base_dir()))
+		FileAccess.open("user://generator".path_join(file), FileAccess.WRITE).store_buffer(zip.read_file(file))
+	FileAccess.open(mark, FileAccess.WRITE).store_string(version)
 
 
 ## The Python that runs the generator: one with numpy and Pillow, shipped with the game, from an environment
 ## beside the engine or the system's own; "" when there is none. The first call tries them all, which takes a moment.
 static func python() -> String:
 	if _python == "":
+		_unpack()
 		var shipped := _shipped().path_join("python-" + Engine.get_architecture_name())
 		var choices: Array[String] = [shipped + "/bin/python3", shipped + "/python.exe"]
 		var folder := OS.get_executable_path().get_base_dir()

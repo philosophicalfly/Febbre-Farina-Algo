@@ -139,6 +139,12 @@ func close() -> void:
 		_thread.wait_to_finish()
 
 
+## The pool gives this track up for a new one.
+func raced(id: String) -> void:
+	if _config.raced_dir != "" and TrackFetch.safe_id(id):
+		FileAccess.open("%s/%s" % [_config.raced_dir, id], FileAccess.WRITE)
+
+
 ## null when the files are not a track. Runs on the thread.
 static func _load(id: String, pool: String) -> Entry:
 	var track := TrackFetch.read(id, pool)

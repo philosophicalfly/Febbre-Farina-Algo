@@ -17,8 +17,8 @@ func _build() -> void:
 	label("FIVE RACES, POINTS FOR THE FIRST EIGHT", UITheme.HEAD, UITheme.INK, Rect2(260, 200, 1400, 50), page, UITheme.FONT_TITLE, true)
 	_cards.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	page.add_child(_cards)
-	_deal = button("Deal again", Rect2(508, 860, 380, 64), func() -> void: deal_requested.emit())
-	_go = button("Continue  ›", Rect2(912, 860, 500, 64), func() -> void: confirmed.emit(), &"PrimaryButton")
+	_deal = button("Deal again", Rect2(496, 860, 380, 64), func() -> void: deal_requested.emit())
+	_go = button("Continue  ›", Rect2(924, 860, 500, 64), func() -> void: confirmed.emit(), &"PrimaryButton")
 	_go.press_sound = &"start"
 	_note.position.y = 760
 	link([_deal, _go], back)

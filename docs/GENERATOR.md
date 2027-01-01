@@ -106,4 +106,5 @@ python3 game/tests/tools/test_scenery.py   # built tracks: nothing floating, cro
 python3 game/tests/tools/test_signs.py     # the signs
 python3 game/tests/tools/test_generator.py # the fast parts give what the plain ones would
 ```
-The same seed always gives the same tracks.
+The same seed always gives the same tracks, bit for bit, on every system: online races count on it
+([multiplayer/06-tracks.md](multiplayer/06-tracks.md)).

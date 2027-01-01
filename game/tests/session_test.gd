@@ -11,7 +11,7 @@ const Lobby := preload("res://server/lobby_server.gd")
 const Config := preload("res://server/config.gd")
 
 const PORT := 7560
-const HOST := [P.Msg.CREATE, {"max": 4, "car": 0, "colour": 0, "flags": 0}]
+const HOST := [P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0}]
 
 
 ## One server process's worth of server. `frozen`: it hears and says nothing.
@@ -177,8 +177,10 @@ func _run() -> void:
 	_ok(await _until(func() -> bool: return told.size() == 4) and told[-1].begins_with("THE SERVER IS FULL"), "a full server")
 	main.lobby.config.max_peers = 256
 	main.lobby.rules = 1
+	var outdated := [false]
+	session.outdated.connect(func() -> void: outdated[0] = true)
 	session.open("TESTER", HOST)
-	_ok(await _until(func() -> bool: return told.size() == 5) and told[-1].begins_with("UPDATE THE GAME"), "another version")
+	_ok(await _until(func() -> bool: return told.size() == 5) and await _until(func() -> bool: return outdated[0]), "another version")
 	main.lobby.rules = P.RULES
 
 	# thrown out for what it did: no knocking again

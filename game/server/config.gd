@@ -19,6 +19,7 @@ var stats_seconds := 10.0
 var laps := 2
 var tracks := "wt_br_1,wt_it_1,wt_jp_1,wt_is_2,wt_us_2" ## World Tour tracks: raced when there is no pool
 var pool := "" ## directory trackpool.py fills with generated tracks
+var raced_dir := "" ## where trackpool.py is told which tracks were raced: it puts new ones in their place
 var track_url := "" ## where players fetch them from, e.g. https://host/tracks/
 var max_racing := 5 ## rooms racing at once: what one core carries (tests/capacity.gd)
 var max_rooms := 200

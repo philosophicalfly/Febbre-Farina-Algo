@@ -5,13 +5,14 @@ signal car_requested
 signal race_requested
 signal options_requested
 
+const Bots := preload("res://scripts/sim/bots.gd")
 const SeatCard := preload("res://scripts/ui/widgets/seat_card.gd")
 const CODE := Rect2(EDGE, 136, 1200, 170)
 const SEATS := Rect2(EDGE, 326, 1200, 570)
 const SEAT_TALL := 180.0 ## at most
 const NEXT := Rect2(1290, 136, 570, 760)
 const PICTURE := Rect2(TrackCard.INSET, TrackCard.INSET, 550, 270)
-const GAP := 16.0
+const SPACE := 16.0 ## between two seats
 const COPIED := 2.0 ## seconds the button says so
 
 var _code: Label
@@ -95,10 +96,10 @@ func _copy_code() -> void:
 
 func _show_seats(room: Dictionary) -> void:
 	var members: Array = room["members"]
-	var places: int = room["max"]
+	var places := mini(members.size() + 1, P.MAX_PLAYERS) # one more chair than there are drivers
 	var columns := 2 if places <= 8 else 4
 	var rows := ceili(float(places) / columns)
-	var cell := Vector2((SEATS.size.x - GAP * (columns - 1)) / columns, minf((SEATS.size.y - GAP * (rows - 1)) / rows, SEAT_TALL))
+	var cell := Vector2((SEATS.size.x - SPACE * (columns - 1)) / columns, minf((SEATS.size.y - SPACE * (rows - 1)) / rows, SEAT_TALL))
 	var came := false
 	var were := _here
 	_here = {}
@@ -107,7 +108,7 @@ func _show_seats(room: Dictionary) -> void:
 		seat.visible = i < places
 		if not seat.visible:
 			continue
-		seat.position = SEATS.position + Vector2(i % columns, i / columns) * (cell + Vector2(GAP, GAP))
+		seat.position = SEATS.position + Vector2(i % columns, i / columns) * (cell + Vector2(SPACE, SPACE))
 		seat.size = cell
 		if i >= members.size():
 			seat.show_member({})
@@ -134,6 +135,7 @@ func _show_race() -> void:
 	var row: Dictionary = session.track_row(id)
 	var cup: bool = not room["cup"].is_empty()
 	_round.text = "CHAMPIONSHIP  ·  RACE %d OF %d" % [mini(room["round"] + 1, P.CUP_RACES), P.CUP_RACES] if cup else "SINGLE RACE"
+	_round.text += "  ·  BOTS: " + Bots.LEVELS[room["bots"]].to_upper() if room["bots"] > 0 else ""
 	if row.is_empty():
 		_name.text = "NO TRACK YET"
 		_facts.text = "The host is choosing" if not session.hosting() else "Choose one with Change race"

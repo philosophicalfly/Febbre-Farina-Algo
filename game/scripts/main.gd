@@ -110,8 +110,10 @@ func _ready() -> void:
 	Game.online = online
 	online.race_ready.connect(_on_online_race)
 	online.countdown.connect(_on_online_countdown)
-	online.race_over.connect(_on_menu_requested)
-	online.results_in.connect(func(_rows: Array) -> void: ui.hud.hide_hud())
+	online.results_in.connect(_on_online_results)
+	online.race_over.connect(func() -> void:
+		ui.results.hide_result(true)
+		_on_menu_requested())
 	online.closed.connect(func(_why: String) -> void:
 		if not _online_drivers.is_empty():
 			Game.request_menu())
@@ -148,7 +150,8 @@ func _online_arguments(args: PackedStringArray) -> void:
 
 
 func _process(_delta: float) -> void:
-	var driving := car != null and (Game.state == Game.State.RACING \
+	# (a camera that stays at the flag is not fast)
+	var driving := car != null and chase.is_processing() and (Game.state == Game.State.RACING \
 			or Game.state == Game.State.LIAISON)
 	post.speed_target = PostFX.streaks(car) if driving else 0.0
 	post.blur_target = PostFX.blur(car) if driving else 0.0
@@ -425,6 +428,8 @@ func _on_online_race(grid: Dictionary) -> void:
 	_busy = false
 	ui.transition_in()
 	online.drive()
+	if not online.results.is_empty(): # it ended behind the cover
+		_on_online_results()
 
 
 func _spawn_online(grid: Dictionary) -> void:
@@ -476,9 +481,10 @@ func _spawn_online(grid: Dictionary) -> void:
 	race = RaceField.new()
 	race.name = "Race"
 	race.reports = false
+	race.car_finished.connect(_on_race_car_finished)
 	add_child(race)
 	race.setup(map, session, int(grid["laps"]))
-	race.humans = [car]
+	race.humans.assign(_online_drivers.filter(func(d: ArcadeDriver) -> bool: return rows[d.slot]["id"] != 0).map(func(d: ArcadeDriver) -> Car: return d.car))
 	for entry: Dictionary in field:
 		race.add(entry["car"], entry["info"])
 	if race.player == null:
@@ -494,6 +500,21 @@ func _on_online_countdown(value: int) -> void:
 		race.start()
 		Game.set_state(Game.State.RACING)
 		Game.notify_race_started()
+
+
+## The race is over for everybody: on to the results, as offline.
+func _on_online_results() -> void:
+	if _online_drivers.is_empty() or _busy or Game.state == Game.State.FINISHED:
+		return
+	var run := _run
+	await ui.close_race()
+	if run != _run or not online.racing:
+		return
+	Game.set_state(Game.State.FINISHED)
+	var result := online.result()
+	result["top_speed_kmh"] = session.top_speed_kmh
+	ui.results.show_result(result)
+	_orbit(run)
 
 
 ## What the prediction saw in its newest ticks, shown by the car it happened to.
@@ -552,11 +573,17 @@ func _on_session_finished(result: Dictionary) -> void:
 		_take_over(mate, true)
 	if _split == null:
 		chase.set_process(false)
+		post.still()
 	Sound.stop_music(0.4)
 	await get_tree().create_timer(Celebration.COVER_AT, true, false, true).timeout
 	if run != _run:
 		return
 	_end_split()
+	_orbit(run)
+
+
+## The cinematic orbit round the player's car, behind the results.
+func _orbit(run: int) -> void:
 	chase.set_process(true)
 	chase.snap()
 	post.letterbox_target = 1.0
@@ -690,7 +717,7 @@ func _spawn_race(route: String) -> void:
 		driver.brain.top = float(r["top"])
 		driver.brain.start_top = float(grid[0]["top"])
 		driver.brain.skill = RivalBrain.skill_for(float(r["top"]))
-		driver.brain.burst = 2 if g < Game.RIVAL_FIGHTERS else 1
+		driver.brain.burst = 2 if g < Game.Bots.FIGHTERS else 1
 		driver.brain.laps = Game.laps_of(map.route_id)
 		driver.brain.lane = (g % 3 - 1) * 4.5
 		driver.road_ending.connect(_on_road_ending.bind(driver))
@@ -731,6 +758,14 @@ func _spawn_race(route: String) -> void:
 ## A car took the flag. Rivals simply race on. In a split screen a player's car is handed to the AI and
 ## their view stays at the line, with their place (one player: _on_session_finished).
 func _on_race_car_finished(c: Car, place: int) -> void:
+	if online.racing:
+		if c == car and online.race.slot >= 0:
+			# as at any flag; from here the server has the car
+			chase.set_process(false)
+			post.still()
+			Sound.stop_music(0.4)
+			ui.show_finish(place, race.entrant_of(c).time)
+		return
 	if mates.is_empty() or (c != car and not c in mates):
 		return
 	_take_over(c, true)

@@ -10,6 +10,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "exact.h"
+
 #define PI 3.14159265358979323846
 #define RAD (PI / 180.0)
 #define TRIES 9000
@@ -227,7 +229,7 @@ static int solve(int *doubt, Lap *lap, double total, double closes) {
         if (p->corner) {
             double turn = p->size * RAD, r = copysign(p->r, turn);
             heading += turn;
-            double s2 = sin(heading), c2 = cos(heading);
+            double s2 = exact_sin(heading), c2 = exact_cos(heading);
             b[0] -= r * (s2 - s);
             b[1] -= r * (c - c2);
             s = s2, c = c2;
@@ -240,7 +242,7 @@ static int solve(int *doubt, Lap *lap, double total, double closes) {
     }
     /* no choice of straights reaches far enough some way: it cannot close */
     for (int w = 0; w < 24; w++) {
-        double wx = cos(w * PI / 12), wz = sin(w * PI / 12);
+        double wx = exact_cos(w * PI / 12), wz = exact_sin(w * PI / 12);
         for (int j = -2; j <= 2; j++) {
             double k = j * 0.5, most = 0;
             for (int f = 0; f < n; f++) {
@@ -376,7 +378,7 @@ static int trace(int *doubt, const Lap *lap, double min_r, Line *line, double *k
     double heading = 0, x = 0, z = 0, c0 = 0, s0 = 0, mx = 0, mz = 0;
     for (int i = 0; i < n; i++) {
         heading += k[i] * ds;
-        double c = cos(heading), s = sin(heading);
+        double c = exact_cos(heading), s = exact_sin(heading);
         if (i == 0) c0 = c, s0 = s;
         line->x[i] = x += c * ds;
         line->z[i] = z += s * ds;
@@ -402,9 +404,9 @@ static void tighten(int *doubt, Line *line, const Plan *p, double *dh, double *n
     x[n] = x[0], z[n] = z[0];
     for (int i = 0; i < n; i++) step += sqrt((x[i + 1] - x[i]) * (x[i + 1] - x[i]) + (z[i + 1] - z[i]) * (z[i + 1] - z[i]));
     step /= n;
-    double was = first = atan2(z[1] - z[0], x[1] - x[0]);
+    double was = first = exact_atan2(z[1] - z[0], x[1] - x[0]);
     for (int i = 0; i < n; i++) {
-        double now = i == n - 1 ? first : atan2(z[i + 2] - z[i + 1], x[i + 2] - x[i + 1]);
+        double now = i == n - 1 ? first : exact_atan2(z[i + 2] - z[i + 1], x[i + 2] - x[i + 1]);
         dh[i] = bend(now - was);
         was = now;
     }
@@ -463,7 +465,7 @@ static void tighten(int *doubt, Line *line, const Plan *p, double *dh, double *n
     for (int i = 0; i < n; i++) wx += x[i], wz += z[i];
     for (int i = 0; i < n; i++) {
         x[i] = px, z[i] = pz;
-        px += cos(heading) * step, pz += sin(heading) * step;
+        px += exact_cos(heading) * step, pz += exact_sin(heading) * step;
         heading += dh[i];
     }
     for (int i = 0; i < n; i++) {
@@ -503,7 +505,7 @@ static int hard_corners(int *doubt, const Line *l, double step, double under) {
         double bx = l->x[i] - l->x[a], bz = l->z[i] - l->z[a], fx = l->x[b] - l->x[i], fz = l->z[b] - l->z[i];
         double across = fabs(bx * fz - bz * fx), ahead = bx * fx + bz * fz;
         if (across < 0.7 * least * ahead) continue; /* the tangent of a turn this small is no more than that */
-        double turn = atan2(across, ahead);
+        double turn = exact_atan2(across, ahead);
         if (!over(doubt, under, 6 * step / fmax(turn, 1e-6), 1e-7)) continue;
         if (first < 0) first = i;
         else count += over(doubt, (i - last) * step, 100.0, 1e-9);
@@ -574,7 +576,7 @@ static int crossings(int *doubt, const Line *l, int *at, double *angle) {
             if (fabs(den) > 0.9e-9 && t > -1e-6 && t < 1 + 1e-6 && u > -1e-6 && u < 1 + 1e-6) {
                 if (fabs(den) < 1e-6 || fabs(t) < 1e-6 || fabs(t - 1) < 1e-6 || fabs(u) < 1e-6 || fabs(u - 1) < 1e-6) *doubt = 1;
                 double c = fabs(x1 * x2 + z1 * z2) / (sqrt(x1 * x1 + z1 * z1) * sqrt(x2 * x2 + z2 * z2));
-                *angle = acos(fmin(c, 1.0)) / RAD;
+                *angle = exact_acos(fmin(c, 1.0)) / RAD;
                 at[0] = i, at[1] = j;
                 if (++found == 2) return 2;
             }
@@ -589,7 +591,7 @@ static int straight_at(int *doubt, const Line *l, int c, double metre) {
     double was = 0;
     for (int i = c - 40; i <= c + 41; i++) {
         int a = (i % n + n) % n, b = (a + 1) % n;
-        double h = atan2(l->z[b] - l->z[a], l->x[b] - l->x[a]);
+        double h = exact_atan2(l->z[b] - l->z[a], l->x[b] - l->x[a]);
         if (i > c - 40 && over(doubt, fabs(bend(h - was)) / metre, 1.0 / 220.0, 1e-9)) return 0;
         was = h;
     }
@@ -644,7 +646,7 @@ static double interest(int *doubt, const Line *l, const double *k, const Lap *la
         straights += band == 0;
     }
     for (int i = 0; i < 7; i++)
-        if (bands[i]) entropy -= (double)bands[i] / n * log((double)bands[i] / n);
+        if (bands[i]) entropy -= (double)bands[i] / n * exact_log((double)bands[i] / n);
     for (int i = 0; i < lap->n; i++) {
         double size = lap->piece[i].size;
         if (!lap->piece[i].corner) {

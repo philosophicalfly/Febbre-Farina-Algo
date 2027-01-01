@@ -20,20 +20,21 @@ services:
       FF_LAPS: "${LAPS:-2}"
       FF_MAX_RACING: "${MAX_RACING:-5}"
       FF_POOL: /srv/tracks
+      FF_RACED_DIR: /srv/raced
       FF_TRACK_URL: "https://${DOMAIN}/tracks/"
-    volumes: ["tracks:/srv/tracks:ro", "./tls:/tls:ro"]
+    volumes: ["tracks:/srv/tracks:ro", "raced:/srv/raced", "./tls:/tls:ro"]
     tmpfs: ["/run/ff:size=1m,uid=10001", "/tmp:size=32m,uid=10001"]
     mem_limit: "${SERVER_MEMORY:-1g}"
     pids_limit: 400
   tracks:
     <<: *common
     image: ff-tools:${TAG}
-    command: ["python3", "/tools/trackpool.py", "--out", "/srv/tracks", "--size", "${POOL:-12}"]
+    command: ["python3", "/tools/trackpool.py", "--out", "/srv/tracks", "--size", "${POOL:-12}", "--raced", "/srv/raced"]
     network_mode: none
     cpu_shares: 64 # races come first
     mem_limit: 1g
     pids_limit: 100
-    volumes: ["tracks:/srv/tracks"]
+    volumes: ["tracks:/srv/tracks", "raced:/srv/raced"]
     tmpfs: ["/tmp:size=64m,uid=10001"]
   web:
     <<: *common
@@ -50,4 +51,5 @@ services:
     tmpfs: ["/config:uid=10001", "/tmp"]
 volumes:
   tracks:
+  raced: # the tracks the server has raced, for the generator to replace
   caddy:

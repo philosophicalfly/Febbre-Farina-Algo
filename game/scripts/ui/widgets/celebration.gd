@@ -18,7 +18,9 @@ const TOP_ASPECT := 2.2 / 4.8
 const SIDE_ASPECT := 1.6 / 4.8
 
 signal done
+signal covered ## the screen is shut: what is behind it may change
 
+var held := false ## the band stays up until close()
 var sweeps := true ## false: the band stays until the node goes (one player's view of a split screen)
 
 var _t := -1.0
@@ -55,6 +57,7 @@ func play_sweep() -> void:
 
 
 func _start() -> void:
+	held = false
 	if sweeps:
 		var cars: Array = UIApi.game().CARS.duplicate()
 		cars.shuffle()
@@ -64,6 +67,14 @@ func _start() -> void:
 	_t = 0.0
 	visible = true
 	set_process(true)
+
+
+## Sweeps the screen shut: at once, or with a band up as soon as that has had its time.
+func close() -> void:
+	if _t < 0.0:
+		play_sweep()
+		_t = COVER_AT - SWEEP
+	held = false
 
 
 func stop() -> void:
@@ -79,7 +90,12 @@ static func ordinal(n: int) -> String:
 
 
 func _process(delta: float) -> void:
+	var before := _t
 	_t += delta / maxf(Engine.time_scale, 0.001)
+	if held:
+		_t = minf(_t, COVER_AT - SWEEP)
+	elif before < COVER_AT and _t >= COVER_AT:
+		covered.emit()
 	queue_redraw()
 	if not sweeps and _t > ALL_IN:
 		set_process(false) # it stands still from here

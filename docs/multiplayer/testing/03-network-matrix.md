@@ -15,6 +15,7 @@ One room and one race for each case. The table is the intent; the exact values a
 | mixed | 30 / 100 / 220 | 10 | 1 % | 16 | |
 | asymmetric | 40 up, 160 down | 10 | 1 % | 2 | |
 | pile-up | 100 | 10 | 1 % | 16 ramming | |
+| two-and-bots | 80 | 10 | 1 % | 2, and 14 bots | |
 | over-limit | 400 | 60 | 10 % | 4 | |
 
 ## Event cases
@@ -29,6 +30,5 @@ One room and one race for each case. The table is the intent; the exact values a
 | drain | the race ends properly, then "The server is being updated" |
 | a PC that stops for 15 s | keeps its seat |
 | wrong version | clean refusal |
-| room of 2, third joins | "room full" |
 
 Every case also asserts no script errors in any log and the same final state on all clients.

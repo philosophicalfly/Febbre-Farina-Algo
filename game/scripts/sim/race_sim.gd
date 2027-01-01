@@ -9,6 +9,7 @@ const CarState := preload("res://scripts/sim/car_state.gd")
 const Specs := preload("res://scripts/sim/car_specs.gd")
 const Frame := preload("res://scripts/sim/input_frame.gd")
 const Rules := preload("res://scripts/sim/race_rules.gd")
+const Bots := preload("res://scripts/sim/bots.gd")
 const DT := 1.0 / CarSim.RATE
 const BUCKET := 8.0
 const RESET_GAP := 5 * CarSim.RATE ## a driver may reset this often
@@ -17,6 +18,7 @@ var data: RefCounted ## TrackData
 var cars: Array = [] ## CarState per slot
 var humans: Array = [] ## bool per slot: may take bottles
 var brains: Array = [] ## a RivalBrain where the server drives the car, else null
+var every := 1 ## ticks between two thoughts of a brain
 var last_frames := PackedInt32Array() ## the controls each car was last stepped with
 var rules: Rules ## null on a client
 var tick := 0
@@ -86,6 +88,17 @@ func limit_reset(slot: int, frame: int, at_tick: int) -> int:
 	return frame
 
 
+## The controls of the car in `slot`, driven by `brain`, for `at_tick`.
+func think(slot: int, brain: RefCounted, at_tick: int) -> int:
+	if every > 1 and at_tick > go_tick + Bots.WIDE_AWAKE:
+		if (at_tick + slot) % every != 0:
+			return Frame.held(last_frames[slot])
+		brain.think(DT * every, data.track, cars)
+	else:
+		brain.think(DT, data.track, cars)
+	return Frame.pack(brain.throttle, brain.brake, brain.steer, brain.drift, brain.nitro)
+
+
 ## One tick. `frames` holds the packed controls of each slot; slots with a brain ignore theirs.
 ## `active` (a replay only) marks the cars to step; the others are left where they are.
 func step(frames: PackedInt32Array, active := PackedByteArray()) -> void:
@@ -105,8 +118,7 @@ func step(frames: PackedInt32Array, active := PackedByteArray()) -> void:
 		var f := frames[i] if i < frames.size() else Frame.STILL
 		var brain: RefCounted = brains[i]
 		if brain != null:
-			brain.think(DT, data.track, cars)
-			f = Frame.pack(brain.throttle, brain.brake, brain.steer, brain.drift, brain.nitro)
+			f = think(i, brain, tick)
 		last_frames[i] = f
 		if Frame.reset(f):
 			CarSim.unstick(st)

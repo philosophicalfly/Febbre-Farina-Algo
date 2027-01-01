@@ -8,7 +8,7 @@ const CarSelector := preload("res://scripts/ui/widgets/car_selector.gd")
 const TrackCard := preload("res://scripts/ui/widgets/track_card.gd")
 const PAINT := preload("res://shaders/ui/car_paint.gdshader")
 const AMBER := Color("f0a83c")
-const GREEN := Color("6fcf57")
+const READY := Color(0.07, 0.3, 0.1, 0.92) ## the whole card of who is ready
 
 var member: Dictionary = {} ## a row of ROOM; {} while the seat is free
 var _host := false
@@ -71,12 +71,15 @@ func state() -> Array:
 	if _loading:
 		return ["LOADING  %d %%" % member["loaded"], AMBER]
 	if member["state"] == P.Seat.READY or _host:
-		return ["READY", GREEN]
+		return ["READY  ✓", UITheme.LIVELY]
 	return ["NOT READY", UITheme.INK_SOFT]
 
 
 func _draw() -> void:
-	_box.bg_color = Color(UITheme.PANEL, UITheme.PANEL.a if not member.is_empty() else 0.45)
+	var ready: bool = not member.is_empty() and state()[1] == UITheme.LIVELY
+	_box.bg_color = READY if ready else Color(UITheme.PANEL, UITheme.PANEL.a if not member.is_empty() else 0.45)
+	_box.border_color = UITheme.LIVELY
+	_box.set_border_width_all(UITheme.FOCUS_LINE if ready else 0)
 	draw_style_box(_box, Rect2(Vector2.ZERO, size))
 	var px := UITheme.BODY if _narrow() else UITheme.LEAD
 	if member.is_empty():

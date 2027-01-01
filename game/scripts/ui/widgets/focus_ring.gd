@@ -24,6 +24,7 @@ var _line := StyleBoxFlat.new()
 
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	z_index = 10 # over the dialogs, which stand over their page
 	_line.draw_center = false
 	_line.corner_detail = 12
 	_line.anti_aliasing_size = 1.0

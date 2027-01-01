@@ -34,6 +34,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import assets  # noqa: E402
 import bridges  # noqa: E402
 import build_tracks as bt  # noqa: E402
+import exact  # noqa: E402
 import fast  # noqa: E402
 import scenery  # noqa: E402
 import preview  # noqa: E402
@@ -78,8 +79,8 @@ def seg_cross(xz):
     hit = (np.abs(den) > 1e-9) & (t >= 0) & (t < 1) & (u >= 0) & (u < 1)
     out = []
     for p, q in zip(i[hit], j[hit]):
-        c = abs(float(d[p] @ d[q]) / (np.linalg.norm(d[p]) * np.linalg.norm(d[q])))
-        out.append((int(p), int(q), math.degrees(math.acos(min(c, 1.0)))))
+        c = abs(float(exact.dot(d[p], d[q])) / (exact.norm(d[p]) * exact.norm(d[q])))
+        out.append((int(p), int(q), math.degrees(exact.acos(min(c, 1.0)))))
     return sorted(out)
 
 
@@ -234,8 +235,16 @@ def side(rng, character, must, count, target, bay):
 
 CLOSES = 4.0  # metres a lap may miss its own start, or its length, by: `trace` spreads them over the lap
 # ways to look at whether a lap can close: every 15 degrees, each with the lap's length counted for, against or not at all
-WAYS = np.array([(math.cos(a), math.sin(a), k) for a in np.arange(24) * math.pi / 12 for k in (-1.0, -0.5, 0.0, 0.5, 1.0)])
+WAYS = np.array([(exact.cos(a), exact.sin(a), k) for a in np.arange(24) * math.pi / 12 for k in (-1.0, -0.5, 0.0, 0.5, 1.0)])
 WAYS_SPAN = np.abs(WAYS).sum(1)
+
+
+def pseudo_inverse(A):
+    """Of three equations, or None where they are not independent: all the straights run in two directions."""
+    square = exact.dot(A, A.T)
+    inverse = np.stack([np.cross(square[(i + 1) % 3], square[(i + 2) % 3]) for i in range(3)], 1)
+    size = (square[0] * inverse[:, 0]).sum()
+    return None if abs(size) < 1e-10 else exact.dot(A.T, inverse / size)
 
 
 def assemble(rng, kind, character, total):
@@ -292,30 +301,32 @@ def assemble(rng, kind, character, total):
         if p[0] == "c":
             a = math.radians(p[1])
             r = math.copysign(p[2], a)
-            x_end += r * (math.sin(heading + a) - math.sin(heading))
-            z_end += r * (math.cos(heading) - math.cos(heading + a))
+            x_end += r * (exact.sin(heading + a) - exact.sin(heading))
+            z_end += r * (exact.cos(heading) - exact.cos(heading + a))
             heading += a
         elif k in free_at:
-            rows.append((math.cos(heading), math.sin(heading), 1.0))
+            rows.append((exact.cos(heading), exact.sin(heading), 1.0))
         else:
-            x_end += p[1] * math.cos(heading)
-            z_end += p[1] * math.sin(heading)
+            x_end += p[1] * exact.cos(heading)
+            z_end += p[1] * exact.sin(heading)
     A = np.array(rows).T
     b = np.array([-x_end, -z_end, total - arcs])
     low, high = np.array([f[1] for f in free], float), np.array([f[2] for f in free], float)
     # no choice of straights reaches far enough some way: it cannot close
-    push = WAYS @ A
-    if (np.where(push > 0, push * high, push * low).sum(1) < WAYS @ b - CLOSES * WAYS_SPAN).any():
+    push = exact.dot(WAYS, A)
+    if (np.where(push > 0, push * high, push * low).sum(1) < exact.dot(WAYS, b) - CLOSES * WAYS_SPAN).any():
         return None
     x = np.array([pieces[f[0]][1] for f in free])
-    pinv = np.linalg.pinv(A)
-    aim, keep = pinv @ b, np.eye(len(x)) - pinv @ A
+    pinv = pseudo_inverse(A)
+    if pinv is None:
+        return None
+    aim, keep = exact.dot(pinv, b), np.eye(len(x)) - exact.dot(pinv, A)
     for _ in range(20):
         for _ in range(10):
-            was, x = x, np.minimum(np.maximum(aim + keep @ x, low), high)
+            was, x = x, np.minimum(np.maximum(aim + exact.dot(keep, x), low), high)
         if (x == was).all():
             break
-    if np.abs(A @ x - b).max() > CLOSES:
+    if np.abs(exact.dot(A, x) - b).max() > CLOSES:
         return None
     for f, length in zip(free, x):
         pieces[f[0]][1] = float(length)
@@ -332,12 +343,12 @@ def trace(pieces):
     total = at[-1]
     n = int(round(total / 2.0))
     ds = total / n
-    k = np.diff(np.interp(np.arange(n + 1) * ds, at, turned)) / ds
+    k = np.diff(exact.interp(np.arange(n + 1) * ds, at, turned)) / ds
     for _ in range(2):  # two passes of a moving average: a clothoid-like entry and exit
-        k = np.convolve(np.concatenate([k[-8:], k, k[:8]]), np.ones(17) / 17.0, mode="valid")
+        k = exact.smoothed(np.concatenate([k[-8:], k, k[:8]]), 17)
     heading = np.cumsum(k * ds)
-    xz = np.cumsum(np.stack([np.cos(heading), np.sin(heading)], 1) * ds, axis=0)
-    xz -= np.outer(np.arange(1, n + 1) / n, xz[-1] - xz[0] + np.array([math.cos(heading[0]), math.sin(heading[0])]) * ds)
+    xz = np.cumsum(np.stack([exact.cos(heading), exact.sin(heading)], 1) * ds, axis=0)
+    xz -= np.outer(np.arange(1, n + 1) / n, xz[-1] - xz[0] + np.array([exact.cos(heading[0]), exact.sin(heading[0])]) * ds)
     return xz - xz.mean(0), total, k
 
 
@@ -353,7 +364,7 @@ def hull_area(pts):
         return out[:-1]
 
     h = np.array(half(pts) + half(pts[::-1]))
-    return abs(float(np.dot(h[:, 0], np.roll(h[:, 1], -1)) - np.dot(h[:, 1], np.roll(h[:, 0], -1)))) / 2
+    return abs(float(exact.dot(h[:, 0], np.roll(h[:, 1], -1)) - exact.dot(h[:, 1], np.roll(h[:, 0], -1)))) / 2
 
 
 def interest(xz, k, pieces, beat):
@@ -362,18 +373,19 @@ def interest(xz, k, pieces, beat):
     ak = np.abs(k)
     band = np.digitize(ak, [1 / 600, 1 / 220, 1 / 140]) * np.where(k >= 0, 1, -1)
     share = np.unique(band, return_counts=True)[1] / len(k)
-    entropy = float(-(share * np.log(share)).sum())
+    entropy = float(-(share * exact.log(share)).sum())
     corners = [p[1] for p in pieces if p[0] == "c"]
     changes = sum(1 for a, b in zip(corners, corners[1:] + corners[:1]) if a * b < 0)
     longest = max(p[1] for p in pieces if p[0] == "g")
     straight = float((ak < 1 / 600).mean())
     if 2.0 * entropy + 0.25 * min(changes, 8) + min(longest, 650) / 260.0 + 2.2 - 4.0 * abs(straight - 0.40) < beat:
         return -math.inf
-    bays = 1.0 - min(abs(float(np.dot(xz[:, 0], np.roll(xz[:, 1], -1)) - np.dot(xz[:, 1], np.roll(xz[:, 0], -1)))) / 2
+    bays = 1.0 - min(abs(float(exact.dot(xz[:, 0], np.roll(xz[:, 1], -1)) - exact.dot(xz[:, 1], np.roll(xz[:, 0], -1)))) / 2
                      / hull_area(xz[::6]), 1.0)
-    span = np.linalg.svd(xz - xz.mean(0), compute_uv=False)
+    (x, z), mid = xz.T, (xz * xz).sum() / 2
+    off = exact.hypot(((x * x).sum() - (z * z).sum()) / 2, (x * z).sum())
     return (2.0 * entropy + 0.25 * min(changes, 8) + min(longest, 650) / 260.0 + 7.0 * min(bays, 0.30)
-            - 4.0 * abs(straight - 0.40) - 0.8 * max(span[0] / span[1] - 2.2, 0.0))
+            - 4.0 * abs(straight - 0.40) - 0.8 * max(math.sqrt((mid + off) / (mid - off)) - 2.2, 0.0))
 
 
 def attempt(dice, kind, character, race):
@@ -404,7 +416,7 @@ def attempt(dice, kind, character, race):
         if arc_gap(i, j, n) * 2.0 < 900.0:
             return None
         # the road runs nearly straight where it crosses
-        turn = np.arctan2(*np.diff(np.vstack([flat, flat[:2]]), axis=0).T[::-1])
+        turn = exact.atan2(*np.diff(np.vstack([flat, flat[:2]]), axis=0).T[::-1])
         k = ((np.diff(turn) + math.pi) % (2 * math.pi) - math.pi)[:n] / (length / n)
         if max(np.abs(k[np.arange(c - 40, c + 41) % n]).max() for c in (i, j)) > 1.0 / 220.0:
             return None
@@ -451,9 +463,9 @@ def plain_layout(kind, race):
     """The dull shape that always passes (never seen unless the dice fail 9000 times)."""
     t = np.linspace(0, 2 * math.pi, 1500, endpoint=False)
     if kind == "loop":
-        xz = np.stack([1.25 * np.cos(t), np.sin(t)], 1) * 450.0
+        xz = np.stack([1.25 * exact.cos(t), exact.sin(t)], 1) * 450.0
     else:
-        xz = np.stack([np.sin(t), 1.35 * np.sin(t) * np.cos(t)], 1) * 560.0
+        xz = np.stack([exact.sin(t), 1.35 * exact.sin(t) * exact.cos(t)], 1) * 560.0
     xz, _, length = bt.resample(xz, np.zeros((len(xz), 1)), 2.0)
     xz = xz * (race / length)
     xz, _, length = bt.resample(xz, np.zeros((len(xz), 1)), 2.0)
@@ -472,17 +484,17 @@ def trace_open(pieces):
         at.append(at[-1] + length)
         turned.append(turned[-1] + (math.radians(p[1]) if p[0] == "c" else 0.0))
     n = int(at[-1] // 2.0)
-    k = np.diff(np.interp(np.arange(n + 1) * 2.0, at, turned)) / 2.0
+    k = np.diff(exact.interp(np.arange(n + 1) * 2.0, at, turned)) / 2.0
     for _ in range(2):
-        k = np.convolve(np.pad(k, 8, mode="edge"), np.ones(17) / 17.0, mode="valid")
+        k = exact.smoothed(np.pad(k, 8, mode="edge"), 17)
     heading = np.cumsum(k * 2.0)
-    return np.cumsum(np.stack([np.cos(heading), np.sin(heading)], 1) * 2.0, axis=0), k
+    return np.cumsum(np.stack([exact.cos(heading), exact.sin(heading)], 1) * 2.0, axis=0), k
 
 
 def resample_open(xz, step=2.0):
-    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(xz, axis=0), axis=1))])
+    d = np.concatenate([[0], np.cumsum(exact.norm(np.diff(xz, axis=0), axis=1))])
     u = np.arange(int(d[-1] // step)) * step
-    return np.stack([np.interp(u, d, xz[:, k]) for k in range(2)], 1)
+    return np.stack([exact.interp(u, d, xz[:, k]) for k in range(2)], 1)
 
 
 def layout_open(rng, character, race):
@@ -524,7 +536,7 @@ def layout_open(rng, character, race):
         xz = resample_open(xz * SHRINK)
         coarse = xz[::2]
         s = np.arange(len(coarse)) * 4.0
-        dist = np.hypot(coarse[:, None, 0] - coarse[None, :, 0], coarse[:, None, 1] - coarse[None, :, 1])
+        dist = exact.hypot(coarse[:, None, 0] - coarse[None, :, 0], coarse[:, None, 1] - coarse[None, :, 1])
         if ((np.abs(s[:, None] - s[None, :]) > 230.0) & (dist < APART)).any():
             continue
         if not runs_on(xz):
@@ -537,14 +549,14 @@ def layout_open(rng, character, race):
             best = (score, xz)
     if best is None:  # never seen: a long gentle S
         x = np.arange(0.0, race + RUN_UP + RUN_OFF, 2.0)
-        best = (0, resample_open(np.stack([x, 220.0 * np.sin(x / 700.0)], 1)))
+        best = (0, resample_open(np.stack([x, 220.0 * exact.sin(x / 700.0)], 1)))
     return best[1] - best[1].mean(0)
 
 
 def runs_on(xz):
     """Whether the whole road lies behind its last stretch, so that this can go on for ever."""
     ahead = xz[-1] - xz[-20]
-    past = (xz - xz[-1]) @ (ahead / np.linalg.norm(ahead))
+    past = exact.dot(xz - xz[-1], ahead / exact.norm(ahead))
     return past[:-int(roads.LAST_STRETCH / 2) - 1].max() < -roads.LAST_STRETCH + 1.0
 
 
@@ -579,8 +591,10 @@ def climb(metres, race, heights, closed):
     d = metres if closed else np.clip(metres, 0.0, race)
     k = np.clip(np.searchsorted(x, d, side="right") - 1, 0, len(x) - 2)
     h, t = (x[k + 1] - x[k]), (d - x[k]) / (x[k + 1] - x[k])
-    return ((2 * t ** 3 - 3 * t ** 2 + 1) * y[k] + (t ** 3 - 2 * t ** 2 + t) * h * m[k]
-            + (-2 * t ** 3 + 3 * t ** 2) * y[k + 1] + (t ** 3 - t ** 2) * h * m[k + 1])
+    t2 = t * t
+    t3 = t2 * t
+    return ((2 * t3 - 3 * t2 + 1) * y[k] + (t3 - 2 * t2 + t) * h * m[k]
+            + (-2 * t3 + 3 * t2) * y[k + 1] + (t3 - t2) * h * m[k + 1])
 
 
 def road(rng, kind, character, form, grade=0.075):
@@ -593,7 +607,7 @@ def road(rng, kind, character, form, grade=0.075):
         cross = None
         if closed:
             xz, _, cross = layout(rng, "eight" if kind == "eight" else "loop", character, target)
-            length = float(np.linalg.norm(np.diff(np.vstack([xz, xz[:1]]), axis=0), axis=1).sum())
+            length = float(exact.norm(np.diff(np.vstack([xz, xz[:1]]), axis=0), axis=1).sum())
         else:
             xz = layout_open(rng, character, target)
             length = len(xz) * 2.0
@@ -615,7 +629,7 @@ def road(rng, kind, character, form, grade=0.075):
         if cross:
             over, under_at = cross if rng.random() < 0.5 else cross[::-1]
             under = arc_gap(s, under_at, length) < 320.0
-            near = np.hypot(xz[:, None, 0] - xz[None, under, 0], xz[:, None, 1] - xz[None, under, 1]).min(1)
+            near = exact.hypot(xz[:, None, 0] - xz[None, under, 0], xz[:, None, 1] - xz[None, under, 1]).min(1)
             crossing = (arc_gap(s, over, length) < 200.0) & (near < 52.0)
             keep_off = (arc_gap(s, over, length) < 330.0) | (arc_gap(s, under_at, length) < 330.0)
 
@@ -653,7 +667,7 @@ def road(rng, kind, character, form, grade=0.075):
                     mid = xz[ids[len(ids) // 2]]
                     off = np.abs(s - s[ids[len(ids) // 2]])
                     off = np.minimum(off, length - off) if closed else off
-                    if np.hypot(*(xz[off > long_ + 120.0] - mid).T).min() < long_ / 2 + 110.0:
+                    if exact.hypot(*(xz[off > long_ + 120.0] - mid).T).min() < long_ / 2 + 110.0:
                         continue
                     bridge[ids] = True
                     spans.append((ids, style, None))
@@ -669,8 +683,8 @@ def road(rng, kind, character, form, grade=0.075):
         # heights: the climb from line to line, and the rolling of each sector about it
         waves = max(int(round(length / 2700.0)), 1)  # hills about as long on every track
         ph, u = rng.uniform(0, 6.28, 3), 2 * math.pi * s / length
-        relief = np.array(form["hills"], float) @ scenery.sector_weights(metres if closed else np.clip(metres, scenery.BLEND / 2, race - scenery.BLEND / 2), race)
-        rolling = relief * (0.6 * np.sin(2 * waves * u + ph[0]) + 0.3 * np.sin(3 * waves * u + ph[1]) + 0.15 * np.sin(5 * waves * u + ph[2]))
+        relief = exact.dot(np.array(form["hills"], float), scenery.sector_weights(metres if closed else np.clip(metres, scenery.BLEND / 2, race - scenery.BLEND / 2), race))
+        rolling = relief * (0.6 * exact.sin(2 * waves * u + ph[0]) + 0.3 * exact.sin(3 * waves * u + ph[1]) + 0.15 * exact.sin(5 * waves * u + ph[2]))
         base = climb(metres, race, form["heights"], closed)
         for amp in (1.0, 0.85, 0.7, 0.55, 0.4, 0.25, 0.12, 0.0):  # as hilly as the slopes allow
             y = base * min(amp * 1.8, 1.0) + rolling * amp
@@ -679,11 +693,11 @@ def road(rng, kind, character, form, grade=0.075):
                 flat = (y[int(over / length * n) % n] + y[int(under_at / length * n) % n]) / 2
                 y = y * (1 - w) + flat * w
                 d = arc_gap(s, over, length)
-                y = y + np.where(d < BUMP_HALF, BUMP * (1 + np.cos(math.pi * d / BUMP_HALF)) / 2, 0.0)
+                y = y + np.where(d < BUMP_HALF, BUMP * (1 + exact.cos(math.pi * d / BUMP_HALF)) / 2, 0.0)
             for ids, *_ in spans[1 if cross else 0:]:  # a bridge arches up, well clear of what is under it
                 d = np.abs(s - s[ids[len(ids) // 2]])
                 d = np.minimum(d, length - d) if closed else d
-                y = y + np.where(d < HUMP_HALF, HUMP * (1 + np.cos(math.pi * d / HUMP_HALF)) / 2, 0.0)
+                y = y + np.where(d < HUMP_HALF, HUMP * (1 + exact.cos(math.pi * d / HUMP_HALF)) / 2, 0.0)
             if not closed:  # the last stretch is level
                 w = smoothstep((s - (length - RUN_OFF - 300.0)) / 380.0)
                 y = y * (1 - w) + y[int((length - RUN_OFF) / 2)] * w
@@ -693,7 +707,7 @@ def road(rng, kind, character, form, grade=0.075):
 
         hw = bt.widths(metres, race, [LANES[k] for k in form["lanes"]], closed)
         fx, fz = np.roll(xz[:, 0], -1) - np.roll(xz[:, 0], 1), np.roll(xz[:, 1], -1) - np.roll(xz[:, 1], 1)
-        norm = np.hypot(fx, fz)
+        norm = exact.hypot(fx, fz)
         a = np.stack([xz[:, 0], y, xz[:, 1], fx / norm, fz / norm, hw, np.minimum(np.clip(metres, 0, race - 1) // third, 2),
                       bridge + 4.0 * tunnel, s, np.zeros(n)], 1).astype(np.float32)
         if not closed:
@@ -794,8 +808,8 @@ def structures(ctx):
         return
     frac = np.clip((np.arange(n) * (ctx["length"] / n) - ctx["start"]) % ctx["length"], 0, ctx["race"] - 1)
     mix = scenery.sector_weights(frac, ctx["race"])
-    land = mix.T @ np.array([lin(lk["ground"][0]) for lk in looks])
-    rock = mix.T @ np.array([lin(lk["high"]) for lk in looks])
+    land = exact.dot(mix.T, np.array([lin(lk["ground"][0]) for lk in looks]))
+    rock = exact.dot(mix.T, np.array([lin(lk["high"]) for lk in looks]))
     wall, roof_ = lin("55565e") * (0.75 if night else 1.0), lin("1c1e24")
     lamp = lin("ffd060")
 
@@ -812,7 +826,7 @@ def structures(ctx):
         if closed:
             gap = np.minimum(gap, n - gap)
         other = gap * step_m > 170.0
-        free = (np.hypot(*(flat[other] - flat[i]).T) - hw[other]).min() - hw[i] - 22.0 if other.any() else 60.0
+        free = (exact.hypot(*(flat[other] - flat[i]).T) - hw[other]).min() - hw[i] - 22.0 if other.any() else 60.0
         width[i] = min(max(free, 13.0), 55.0)
     narrow = width.copy()
     for k in range(-12, 13):
@@ -829,7 +843,7 @@ def structures(ctx):
                 (off + 1.6, max(0.8 * top, CEIL + 2.0)), (off * 0.45, 0.94 * top)]
 
         def rough(k, rise):
-            return rise * (1.0 + 0.13 * math.sin(i * 0.19 + k * 2.3) + 0.08 * math.sin(i * 0.067 + k * 5.1))
+            return rise * (1.0 + 0.13 * exact.sin(i * 0.19 + k * 2.3) + 0.08 * exact.sin(i * 0.067 + k * 5.1))
 
         out = [(-x, max(rough(k, h), CEIL + 1.4) if x <= off + 2 else (h if k == 0 else rough(k, h))) for k, (x, h) in enumerate(half)]
         out.append((0.0, max(rough(5, top), CEIL + 2.0)))
@@ -865,7 +879,7 @@ def structures(ctx):
                 col = land[i] * (1 - stone) + rock[i] * stone
                 if snow and high_ > 22.0:
                     col = lin(snow) * (0.6 if night else 0.92)
-                grain = 1.0 + 0.09 * math.sin((i // 3) * 1.7 + seg * 2.1) + 0.06 * math.sin((i // 5) * 2.9 + seg)
+                grain = 1.0 + 0.09 * exact.sin((i // 3) * 1.7 + seg * 2.1) + 0.06 * exact.sin((i // 5) * 2.9 + seg)
                 soup.add([[q[0], q[1], q[2]], [q[0], q[2], q[3]]], col * grain, mid, outward=soup.UP)
     for i in np.flatnonzero(tunnel):
         for step in (-1, 1):
@@ -884,7 +898,7 @@ def structures(ctx):
             rise = np.clip((face[..., 1] - pos[i, 1]) / 30.0, 0.0, 1.0)[..., None]
             soup.add(face, (rock[i] * 0.75 + land[i] * 0.25) * (0.62 + 0.6 * rise), pos[i], outward=face.mean(1) - inside)
             # a portal of cast concrete stands out from it
-            stone, yaw = lin("8c8a86") * dim, math.atan2(fwd[i, 0], fwd[i, 2])
+            stone, yaw = lin("8c8a86") * dim, exact.atan2(fwd[i, 0], fwd[i, 2])
             for side in (1, -1):
                 p = at(i, side * (off + 0.9), CEIL / 2 - 0.6) + fwd[i] * step * 0.5
                 soup.add(box(p, (1.9, CEIL + 4.4, 1.6), yaw), stone, pos[i])
@@ -903,14 +917,14 @@ def structures(ctx):
 
 def sample_tris(tris, spacing=2.0):
     """Points over triangles, no further apart than about `spacing`."""
-    edges = np.stack([np.linalg.norm(tris[:, 1] - tris[:, 0], axis=1), np.linalg.norm(tris[:, 2] - tris[:, 1], axis=1),
-                      np.linalg.norm(tris[:, 0] - tris[:, 2], axis=1)])
+    edges = np.stack([exact.norm(tris[:, 1] - tris[:, 0], axis=1), exact.norm(tris[:, 2] - tris[:, 1], axis=1),
+                      exact.norm(tris[:, 0] - tris[:, 2], axis=1)])
     n = np.clip(np.ceil(edges.max(0) / spacing), 1, 24).astype(int)
     out = []
     for k in np.unique(n):
         ij = np.array([(i, j) for i in range(k + 1) for j in range(k + 1 - i)], float) / k
         bary = np.stack([1 - ij[:, 0] - ij[:, 1], ij[:, 0], ij[:, 1]], 1)
-        out.append(np.einsum("pc,tcx->tpx", bary, tris[n == k]).reshape(-1, 3))
+        out.append(sum(bary[:, c, None] * tris[n == k][:, None, c] for c in range(3)).reshape(-1, 3))
     return np.concatenate(out)
 
 
@@ -989,7 +1003,7 @@ def check(way, tris, ground, steepest=0.085, deepest=6.0):
     length = info["total"]
     if not 0.94 * info["target"] <= info["length"] <= 1.06 * info["target"]:
         broken.append("length %.0f" % info["length"])
-    steps = np.linalg.norm(np.diff(np.vstack([pos, pos[:1]]) if closed else pos, axis=0), axis=1)
+    steps = exact.norm(np.diff(np.vstack([pos, pos[:1]]) if closed else pos, axis=0), axis=1)
     if steps.max() > 2.6 or steps.min() < 1.5:
         broken.append("uneven samples %.2f..%.2f" % (steps.min(), steps.max()))
     bends = bt.radii(pos[:, [0, 2]], length / n)
@@ -1004,7 +1018,7 @@ def check(way, tris, ground, steepest=0.085, deepest=6.0):
     if grade > steepest:
         broken.append("grade %.3f" % grade)
     i, j = bt.near_pairs(pos[:, [0, 2]], 2 * (hw.max() + DRIVE), 150.0 * n / length, closed)
-    close = np.hypot(*(pos[i] - pos[j])[:, [0, 2]].T) < hw[i] + hw[j] + 2 * DRIVE
+    close = exact.hypot(*(pos[i] - pos[j])[:, [0, 2]].T) < hw[i] + hw[j] + 2 * DRIVE
     i, j = i[close], j[close]
     if cross is None and len(i):
         broken.append("two stretches of road overlap")
@@ -1038,7 +1052,7 @@ def check(way, tris, ground, steepest=0.085, deepest=6.0):
 
 def srgb(linear):
     """Linear colours as picture bytes."""
-    return (np.clip(linear, 0.0, 1.0) ** (1 / 2.2) * 255).astype(np.uint8)
+    return (exact.power(np.clip(linear, 0.0, 1.0), 1 / 2.2) * 255).astype(np.uint8)
 
 
 def land_picture(size, origin, world, land):
@@ -1055,9 +1069,9 @@ def land_picture(size, origin, world, land):
     x, z = [(origin[k] + (np.arange(n) + 0.5) / n * world[k] - land[axis][12]) / step
             for k, n, axis in ((0, W, "xs"), (1, H, "zs"))]
     x, z = np.meshgrid(x, z)
-    beyond = np.hypot(x - np.clip(x, 0, wide - 1), z - np.clip(z, 0, high - 1))
+    beyond = exact.hypot(x - np.clip(x, 0, wide - 1), z - np.clip(z, 0, high - 1))
     bend = np.clip(beyond * 0.6, 0.0, 130.0 / step)
-    x, z = [at + bend * (np.sin(x * step / a + z * step / b) + 0.5 * np.sin(z * step / c - x * step / d + 2.0))
+    x, z = [at + bend * (exact.sin(x * step / a + z * step / b) + 0.5 * exact.sin(z * step / c - x * step / d + 2.0))
             for at, a, b, c, d in ((x, 210.0, 330.0, 90.0, 140.0), (z, 370.0, -190.0, 120.0, 80.0))]
     x, z = [np.abs((at + n - 1) % (2 * n - 2) - (n - 1)) for at, n in ((x, wide), (z, high))]
     col, row = np.minimum(x.astype(int), wide - 2), np.minimum(z.astype(int), high - 2)
@@ -1070,21 +1084,22 @@ def land_picture(size, origin, world, land):
 def scattered(origin, world, pos, land, placed):
     """More of the same houses, trees and rocks over the country away from the road, in clumps, so the
     picture is a whole land and not a little scene round the street."""
-    rng = np.random.default_rng(len(pos))
+    rng = exact.Rng(len(pos))
     kinds = [p for p in placed if p[4] < 12.0]
     if not kinds:
         return []
     step = land["xs"][1] - land["xs"][0]
     road = pos[::6][:, [0, 2]]
     # from further up (a long road, a wide picture) they are specks: fewer clumps, or they turn into noise
-    clumps = int(world[0] * world[1] / 9000.0 * min(1.0, 1500.0 / world[0]) ** 3)
+    share = min(1.0, 1500.0 / world[0])
+    clumps = int(world[0] * world[1] / 9000.0 * share * share * share)
     out = []
     for centre in origin + rng.random((clumps, 2)) * world:
         colour, square, _, _, half = kinds[rng.integers(len(kinds))]
         for x, z in centre + rng.normal(0.0, 22.0, (rng.integers(3, 14), 2)):
             col, row = int((x - land["xs"][0]) / step), int((z - land["zs"][0]) / step)
             wet = 0 <= row < land["wet"].shape[0] and 0 <= col < land["wet"].shape[1] and land["wet"][row, col]
-            if not wet and np.hypot(road[:, 0] - x, road[:, 1] - z).min() > 90.0:
+            if not wet and exact.hypot(road[:, 0] - x, road[:, 1] - z).min() > 90.0:
                 out.append((colour, square, x, z, half * rng.uniform(0.8, 1.1)))
     return out
 
@@ -1109,7 +1124,7 @@ def card(path, th, data, way):
     for colour, square, x, z, half in sorted(things, key=lambda p: p[3]):
         px, pz = (np.array([x, z]) - origin) / world * [W * fine, H * fine]
         r = float(np.clip(half * metre, 2.0, 16.0 * fine))  # a great hall is not a slab over the map
-        fill = "#%02x%02x%02x" % tuple(srgb(np.asarray(colour) * (1.0 + 0.2 * math.sin(x * 3.1 + z))))
+        fill = "#%02x%02x%02x" % tuple(srgb(np.asarray(colour) * (1.0 + 0.2 * exact.sin(x * 3.1 + z))))
         if square:
             d.rectangle((px - r + 2, pz - r * 0.8 + 3, px + r + 3, pz + r * 0.8 + 4), fill="#1c1e22")
             d.rectangle((px - r, pz - r * 0.8, px + r, pz + r * 0.8), fill=fill)
@@ -1163,7 +1178,7 @@ def make(out, seed, plan, tell):
     tid = "algo_%d" % seed
     failures = []
     for attempt in range(40):  # as many as it takes: the player is never told
-        rng = np.random.default_rng([seed, attempt])
+        rng = exact.Rng([seed, attempt])
         kind, character, sky = plan["kind"], plan["character"], plan["sky"]
         if attempt >= 5:  # something in this plan keeps failing: without tunnels and valleys
             plan = dict(plan, tunnels=0, bridge=False)
@@ -1179,7 +1194,7 @@ def make(out, seed, plan, tell):
             world, written = {}, {}
 
             def dress(ctx, hooks):
-                placer = Placer(ctx, hooks, np.random.default_rng([seed, attempt, 2]), lit(sky))
+                placer = Placer(ctx, hooks, exact.Rng([seed, attempt, 2]), lit(sky))
                 for k, scene in enumerate(made.dressing):
                     tell(0.46 + 0.08 * k, "Dressing the %s" % looks[k]["name"])
                     placer.dress(k, scene)
@@ -1241,7 +1256,7 @@ def medals(length):
 def plans(seed, count, recent=()):
     """What the tracks of a set are: every kind and character in turn, no vibe twice, first those the player has
     not seen lately (recent), at most a third of them by night, two to four with tunnels, about half over a valley."""
-    rng = np.random.default_rng([seed, 77])
+    rng = exact.Rng([seed, 77])
 
     def deal(cards):
         """`count` cards off a pack that is shuffled again each time it runs out."""
@@ -1410,7 +1425,7 @@ def main():
             args.kind = args.kind or "any"
             # a lone track would always be a figure eight with a tunnel: throw dice instead
             for i, plan in enumerate(every):
-                dice = np.random.default_rng([args.seed, i, 5])
+                dice = exact.Rng([args.seed, i, 5])
                 loops = list(TYPES)
                 plan["kind"] = loops[int(dice.integers(0, len(loops)))] if args.kind == "any" else args.kind
                 plan["tunnels"] = int(dice.integers(1, 3)) if dice.random() < 0.5 else 0

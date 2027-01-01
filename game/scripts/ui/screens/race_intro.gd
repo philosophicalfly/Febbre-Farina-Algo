@@ -84,7 +84,8 @@ func _build_card() -> void:
 	_name.stepped_fps = 12.0
 	_name.stagger = 0.04
 	_name.distance = 50.0
-	_name.position = Vector2(0, 14)
+	_name.align = HORIZONTAL_ALIGNMENT_CENTER
+	_name.position = _swash.position - Vector2(4, 0) # the font leans over to the right
 	right.add_child(_name)
 
 	_tagline = UITheme.make_label("", UITheme.FONT_UI, UITheme.LEAD, UITheme.INK)
@@ -125,6 +126,7 @@ func setup(map_id: String, mode: String) -> void:
 	_tagline.text = str(m.get("tagline", ""))
 	_swash.set_param("paint", UITheme.RED)
 	_swash.size.x = _name.text_width() + 110.0
+	_name.size = _swash.size
 	_kicker.visible = race and game.championship_active
 	if _kicker.visible:
 		_kicker.text = "CHAMPIONSHIP  ·  ROUND %d OF %d" % [int(game.championship["round"]) + 1, game.CUP_RACES]

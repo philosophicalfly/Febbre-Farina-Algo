@@ -12,6 +12,7 @@ const PANEL := Color(0.055, 0.055, 0.055, 0.9)
 const RED := Color("e3141c")
 const GOLD := Color("ffd31a")
 const GREEN := Color("5d9a4c") ## a better time
+const LIVELY := Color("6fcf57") ## ready, a good connection
 ## Player 1 to 4, wherever players are told apart.
 const PLAYERS: Array[Color] = [RED, GOLD, Color("2f7bff"), Color("2fbf4a")]
 

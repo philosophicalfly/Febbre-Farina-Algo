@@ -108,6 +108,14 @@ func snap() -> void:
 	_fade = fade_target
 
 
+## No streaks and no blur from this moment: the camera has stopped.
+func still() -> void:
+	speed_target = 0.0
+	blur_target = 0.0
+	_speed = 0.0
+	_blur = 0.0
+
+
 func _process(delta: float) -> void:
 	var k := 1.0 - exp(-delta * 6.0)
 	_speed = lerpf(_speed, speed_target, k)

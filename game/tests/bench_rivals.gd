@@ -69,8 +69,7 @@ func _race(id: String, level: String, player: String, plan: Variant) -> Array:
 	var card: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/world/tracks/%s.json" % id))["card"]
 	# (another try is another race: the rivals roll new dice)
 	var sim: RefCounted = TestSim.bot_race(id, 16, hash(id) + (plan if plan is int else 0), int(card.get("laps", 2)))
-	# (read off the script: the autoloads are not there to ask)
-	var span: Array = load("res://scripts/autoload/game.gd").get_script_constant_map()["DIFFICULTY"][level]
+	var span: Array = Bots.DIFFICULTY[level]
 	var how: Array = PLAYERS[player]
 	var car := _best_car()
 	for i in 16:

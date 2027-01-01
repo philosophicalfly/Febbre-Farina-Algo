@@ -3,7 +3,7 @@ ARG BASE=debian:trixie-slim@sha256:faa19aad47c2bab02ff384beff2e98af8a452d6a08901
 
 FROM ${BASE} AS server
 RUN apt-get update && apt-get install -y --no-install-recommends libfontconfig1 ca-certificates && rm -rf /var/lib/apt/lists/* \
- && useradd --uid 10001 --no-create-home febbre && install -d -o febbre /run/ff /srv/tracks
+ && useradd --uid 10001 --no-create-home febbre && install -d -o febbre /run/ff /srv/tracks /srv/raced
 ARG TARGETARCH
 COPY --chmod=755 godot.${TARGETARCH} /usr/local/bin/godot
 COPY --chmod=755 run-server.sh /usr/local/bin/

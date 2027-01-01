@@ -8,6 +8,7 @@ const Specs := preload("res://scripts/sim/car_specs.gd")
 const CarSim := preload("res://scripts/sim/car_sim.gd")
 const CarState := preload("res://scripts/sim/car_state.gd")
 const Brain := preload("res://scripts/ai/rival_brain.gd")
+const Bots := preload("res://scripts/sim/bots.gd")
 
 
 static func track(id: String) -> RefCounted:
@@ -137,9 +138,9 @@ func test_full_race(t) -> void:
 	var rules := sim.rules
 	for slot in 16:
 		rules.entries[slot].best_sectors = {0: 100, 1: 100 + slot, 2: 100}
-	t.ok(rules.all_purple(0) and not rules.all_purple(1), "the best in every sector, a shared best time included")
+	t.ok(rules.purples(0) == 0b111 and rules.purples(1) == 0b101, "the best in every sector, a shared best time included")
 	rules.entries[5].best_sectors[2] = 99
-	t.ok(not rules.all_purple(0) and not rules.all_purple(5), "nobody best in all three")
+	t.ok(rules.purples(0) == 0b011 and rules.purples(5) == 0b101, "two of them hold the three together")
 	for k in range(1, order.size()):
 		t.ok(sim.rules.entries[order[k - 1]].finish_time <= sim.rules.entries[order[k]].finish_time, "order")
 
@@ -224,17 +225,19 @@ func test_boosted_rivals_get_round_the_first_corner(t) -> void:
 		t.ok(crashed.size() <= 5, "%s: %d of 16 crashed" % [id, crashed.size()])
 
 
-## The online rivals are as strong as the offline ones.
-func test_roster_matches_the_game(t) -> void:
-	if not ResourceLoader.exists("res://scripts/autoload/game.gd"):
-		t.ok(true, "not the full game")
-		return
-	var game: Dictionary = load("res://scripts/autoload/game.gd").get_script_constant_map()
-	var roster: Array = load("res://scripts/sim/bots.gd").ROSTER
-	for i in roster.size():
-		var level: Array = game["DIFFICULTY"]["normal"]
-		var want := lerpf(level[0], level[1], i / float(roster.size() - 1))
-		t.ok(absf(roster[i][1] - want) < 0.0006, "%s: %.3f, not %.3f" % [roster[i][0], roster[i][1], want])
+## Every rival has an Italian name of their own, the six regulars first; strong ones first, too.
+func test_rivals(t) -> void:
+	var lists: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Bots.NAMES_PATH))
+	for k in 50:
+		var dice := RandomNumberGenerator.new()
+		dice.seed = k
+		var names := Bots.names(dice)
+		t.ok(names.size() == Bots.COUNT and names.slice(0, 6).all(func(n: String) -> bool: return n in Bots.STARS), "the regulars")
+		t.ok(names.slice(6).all(func(n: String) -> bool:
+			return names.count(n) == 1 and lists["surnames"].any(func(s: String) -> bool:
+				return n.ends_with(" " + s) and n.trim_suffix(" " + s) in lists["male"] + lists["female"])), "nine from the list: %s" % [names])
+	for level: String in Bots.DIFFICULTY:
+		t.ok(range(1, Bots.COUNT).all(func(i: int) -> bool: return Bots.share(level, i) < Bots.share(level, i - 1)), level)
 
 
 ## Holds the throttle on the grid for `seconds` (and the third of one before GO), leaves the line and drives two seconds: metres covered.

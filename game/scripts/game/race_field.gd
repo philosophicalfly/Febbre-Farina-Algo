@@ -72,7 +72,7 @@ class Entrant:
 var map: MapWorld
 var track: Track
 var session: RaceSession
-var reports := true ## false online: the server's results are shown instead
+var reports := true ## false online: the server ends the race and has its results
 var laps: int = 2
 ## Lap progress (m) of each checkpoint; the last one is the lap line.
 var checkpoints := PackedFloat32Array()
@@ -219,12 +219,13 @@ func sector_view(car: Car) -> Dictionary:
 	return SectorStrip.view(e.lap_sectors, e.sectors, elapsed - e.lap_start, e.finished, e.best_sectors, best_sectors)
 
 
-## The car holds the best time of the race in every sector.
-func all_purple(e: Entrant) -> bool:
+## The sectors in which the car holds the best time of the race: a bit each.
+func purples(e: Entrant) -> int:
+	var held := 0
 	for i in 3:
-		if is_inf(e.best_sectors[i]) or e.best_sectors[i] > best_sectors[i]:
-			return false
-	return true
+		if not is_inf(e.best_sectors[i]) and e.best_sectors[i] <= best_sectors[i]:
+			held |= 1 << i
+	return held
 
 
 func _player_checkpoint(index: int, t: float) -> void:
@@ -245,6 +246,8 @@ func _finish(e: Entrant, t: float) -> void:
 	finishers += 1
 	_sort()
 	car_finished.emit(e.car, e.position)
+	if not reports:
+		return
 	if finishers == CUT:
 		_close()
 	if _reported:
@@ -275,8 +278,6 @@ func _close() -> void:
 ## The player's result goes out: the results card opens on it.
 func _report() -> void:
 	_reported = true
-	if not reports:
-		return
 	var best := INF
 	for lt in player.lap_times:
 		best = minf(best, lt)
@@ -341,7 +342,7 @@ func player_neighbour(offset: int) -> Dictionary:
 
 ## Rows in running order: "name", "team", "player", "car_id", "colors", "finished",
 ## "time" (INF until finished), "best_lap" (INF before a lap), "laps_done", "gap" (to the winner,
-## NAN until both finished), "purple" (all_purple).
+## NAN until both finished), "purple" (purples).
 func classification() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for e in order:
@@ -356,7 +357,7 @@ func classification() -> Array[Dictionary]:
 		row["best_lap"] = best
 		row["laps_done"] = e.laps_done
 		row["gap"] = e.time - order[0].time if e.finished and order[0].finished else NAN
-		row["purple"] = all_purple(e)
+		row["purple"] = purples(e)
 		rows.append(row)
 	return rows
 

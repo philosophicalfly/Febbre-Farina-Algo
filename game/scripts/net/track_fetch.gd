@@ -1,7 +1,7 @@
 extends Node
-## Brings the files of a generated track from the server's web address into user://net_tracks,
-## checking each against the SHA-256 the game server named. Ids and sizes are
-## checked before anything touches the disk. World Tour tracks are built here (world_forge.gd): nothing to fetch.
+## Gets a generated track into user://net_tracks: built here from its seed (track_twin.gd) and checked against the
+## SHA-256 the game server named. Only a file that differs, or a game without the generator, downloads from the server's
+## web address. Ids and sizes are checked before anything touches the disk. World Tour tracks are built here (world_forge.gd).
 
 const Wire := preload("res://scripts/net/race_wire.gd")
 const TrackData := preload("res://scripts/sim/track_data.gd")
@@ -23,6 +23,7 @@ var _tries := 0
 var _http: HTTPRequest
 var _forge: Node ## what builds World Tour scenery; none on the server and in the test players
 var _building := "" ## the World Tour track waited for
+var _twin: Node ## what builds the track here, while it does
 
 
 static func safe_id(id: String) -> bool:
@@ -61,13 +62,13 @@ func _ready() -> void:
 func fetch(track: Dictionary, parts: Array = FILES.keys()) -> void:
 	_track = track
 	var id := str(track["id"])
+	var game := get_node_or_null(^"/root/Game")
 	if not safe_id(id) and parts == PICTURE:
 		done.emit(true) # it ships with the game
 		return
 	if not safe_id(id):
 		var here := id.is_valid_filename() and FileAccess.file_exists("res://assets/world/tracks/%s.json" % id)
-		var game := get_node_or_null(^"/root/Game") if here else null
-		_forge = game.forge.world if game != null else null
+		_forge = game.forge.world if here and game != null else null
 		if _forge == null or _forge.share([id]) >= 1.0:
 			done.emit(here)
 		else:
@@ -77,12 +78,26 @@ func fetch(track: Dictionary, parts: Array = FILES.keys()) -> void:
 	DirAccess.make_dir_recursive_absolute(DIR)
 	_left = parts.filter(func(suffix: String) -> bool: return not _matches(id, suffix))
 	_tries = 0
+	if parts != PICTURE and not _left.is_empty() and game != null:
+		for suffix: String in _left:
+			DirAccess.remove_absolute("%s/%s%s" % [DIR, id, suffix])
+		_twin = game.forge.twin
+		_twin.want([id])
+		return
 	_next()
 
 
+## Whether this file is here, and the same as the server's. The server's picture is a smaller one: any will do.
 func _matches(id: String, suffix: String) -> bool:
 	var path := "%s/%s%s" % [DIR, id, suffix]
-	return FileAccess.file_exists(path) and FileAccess.get_sha256(path) == _track[FILES[suffix]]
+	return FileAccess.file_exists(path) and (suffix in PICTURE or FileAccess.get_sha256(path) == _track[FILES[suffix]])
+
+
+## Builds the next tracks of a championship while nobody waits for them.
+func build_ahead(ids: Array) -> void:
+	var game := get_node_or_null(^"/root/Game")
+	if game != null:
+		game.forge.twin.want(ids)
 
 
 func _process(_delta: float) -> void:
@@ -92,6 +107,13 @@ func _process(_delta: float) -> void:
 		if share >= 1.0 or _forge.failed != "":
 			_building = ""
 			done.emit(share >= 1.0)
+		return
+	if _twin != null:
+		progressed.emit(_twin.share)
+		if not _twin.busy(_track["id"]):
+			_twin = null
+			_left = _left.filter(func(suffix: String) -> bool: return not _matches(_track["id"], suffix))
+			_next()
 		return
 	var total: int = _track.get("bytes", 0)
 	if not _left.is_empty() and total > 0:

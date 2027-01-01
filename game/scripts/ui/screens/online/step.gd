@@ -13,6 +13,7 @@ const TrackCard := preload("res://scripts/ui/widgets/track_card.gd")
 
 const EDGE := 60.0 ## the margin on either side
 const BIG := Vector2(620, 460) ## see big_card
+const GAP := 48.0 ## between two buttons: room for their lean and for the ring
 
 var session: Node
 var page := Control.new()
@@ -40,6 +41,7 @@ func _ready() -> void:
 	box.content_margin_top = 6.0
 	box.content_margin_bottom = 6.0
 	_note.add_theme_stylebox_override("normal", box)
+	_note.visible = false
 	_build()
 
 
@@ -94,16 +96,14 @@ func button(text: String, rect: Rect2, pressed: Callable, kind: StringName = &"B
 	return b
 
 
-## A frame for a track's picture, which fills it.
-func frame(rect: Rect2, parent: Control) -> TextureRect:
+## A frame for a track's picture, which fills it, on a card.
+func frame(rect: Rect2, card: Control) -> TextureRect:
 	var picture := TextureRect.new()
-	picture.position = rect.position
 	picture.size = rect.size
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	picture.clip_contents = true
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	parent.add_child(picture)
+	TrackCard.window(rect, card).add_child(picture)
 	return picture
 
 

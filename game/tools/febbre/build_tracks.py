@@ -5,6 +5,7 @@ import math
 
 import numpy as np
 
+import exact
 import fast
 import preview
 import roads
@@ -49,7 +50,7 @@ def widths(d, race, halves, closed=True):
 
 def lin(h):
     c = np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)])
-    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+    return np.where(c <= 0.04045, c / 12.92, exact.power((c + 0.055) / 1.055, 2.4))
 
 
 
@@ -57,18 +58,18 @@ def resample(xz, extra, step):
     """Closed polyline at (about) `step` metres; `extra` columns ride along."""
     c = np.vstack([xz, xz[:1]])
     e = np.vstack([extra, extra[:1]])
-    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))])
+    d = np.concatenate([[0], np.cumsum(exact.norm(np.diff(c, axis=0), axis=1))])
     n = int(d[-1] // step)
     u = np.arange(n) * d[-1] / n
-    return (np.stack([np.interp(u, d, c[:, k]) for k in range(2)], 1),
-            np.stack([np.interp(u, d, e[:, k]) for k in range(e.shape[1])], 1), float(d[-1]))
+    return (np.stack([exact.interp(u, d, c[:, k]) for k in range(2)], 1),
+            np.stack([exact.interp(u, d, e[:, k]) for k in range(e.shape[1])], 1), float(d[-1]))
 
 
 def radii(xz, step, span=6):
     """Turn radius at every point, over +-span samples."""
     f = np.roll(xz, -span, 0) - xz
     b = xz - np.roll(xz, span, 0)
-    turn = np.abs(np.arctan2(b[:, 0] * f[:, 1] - b[:, 1] * f[:, 0], (b * f).sum(1)))
+    turn = np.abs(exact.atan2(b[:, 0] * f[:, 1] - b[:, 1] * f[:, 0], (b * f).sum(1)))
     return span * step / np.maximum(turn, 1e-6)
 
 
@@ -101,8 +102,8 @@ def tighten(xz):
     rest of the lap runs on in the same directions."""
     n = len(xz)
     d = np.diff(xz, axis=0, append=xz[:1])
-    step = float(np.linalg.norm(d, axis=1).mean())
-    h = np.arctan2(d[:, 1], d[:, 0])
+    step = float(exact.norm(d, axis=1).mean())
+    h = exact.atan2(d[:, 1], d[:, 0])
     dh = (np.diff(h, append=h[:1]) + math.pi) % (2 * math.pi) - math.pi
     # every stretch of WINDOW metres, scored by how much it turns one way
     w = int(WINDOW / step)
@@ -137,10 +138,10 @@ def tighten(xz):
         arc = (mid - width // 2 + np.arange(-2, width + 3)) % n
         shape = np.zeros(width + 5)
         shape[2:width + 2] = 1.0
-        shape = np.convolve(shape, np.ones(5) / 5.0, mode="same")
+        shape = exact.smoothed(np.pad(shape, 2), 5)
         new[arc] += turn * shape / shape.sum()
     heading = h[0] + np.concatenate([[0.0], np.cumsum(new[:-1])])
-    out = np.concatenate([[[0.0, 0.0]], np.cumsum(np.stack([np.cos(heading), np.sin(heading)], 1) * step, axis=0)])
+    out = np.concatenate([[[0.0, 0.0]], np.cumsum(np.stack([exact.cos(heading), exact.sin(heading)], 1) * step, axis=0)])
     out = out[:n] - np.outer(np.arange(n) / n, out[n] - out[0])  # close the loop again
     return out - out.mean(0) + xz.mean(0)
 
@@ -167,7 +168,7 @@ class Soup:
         self.corners, self.places, self.dull = [], [], []
         self.turned, self.outward = [], []  # whether it has a side to face; and that side, only of those that have one
         v = np.array(theme["sun"], float)
-        self.sun = v / np.linalg.norm(v)
+        self.sun = v / exact.norm(v)
         self.sun_col = lin(theme["sun_col"])
         self.amb = lin(theme["amb"])
 
@@ -218,7 +219,7 @@ class Soup:
             v[flip] = v[flip][:, [0, 2, 1]]
         dull = np.concatenate(self.dull)
         n = normals_of(v[dull, :, :3])
-        n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+        n /= np.maximum(exact.norm(n, axis=1, keepdims=True), 1e-9)
         v[dull, :, 3:] *= self.light(n)[:, None]
         return self.filed(v, places)
 
@@ -266,7 +267,7 @@ def daylight(facing):  # also in native/mesh.c
 def oriented(tris, centre):
     """Turns every triangle so its normal points away from `centre` (closed convex pieces)."""
     t = np.asarray(tris, float)
-    flip = np.einsum("ij,ij->i", normals_of(t), t.mean(1) - centre) < 0
+    flip = (normals_of(t) * (t.mean(1) - centre)).sum(1) < 0
     t[flip] = t[flip][:, [0, 2, 1]]
     return t
 
@@ -290,8 +291,8 @@ def cut(v, off):
 
 def prism(cx, y0, y1, cz, r0, r1, sides, rot=0.0, cap=True):
     a = rot + np.arange(sides) * 2 * math.pi / sides
-    lo = np.stack([cx + r0 * np.cos(a), np.full(sides, y0), cz + r0 * np.sin(a)], 1)
-    hi = np.stack([cx + r1 * np.cos(a), np.full(sides, y1), cz + r1 * np.sin(a)], 1)
+    lo = np.stack([cx + r0 * exact.cos(a), np.full(sides, y0), cz + r0 * exact.sin(a)], 1)
+    hi = np.stack([cx + r1 * exact.cos(a), np.full(sides, y1), cz + r1 * exact.sin(a)], 1)
     t = []
     for i in range(sides):
         j = (i + 1) % sides
@@ -305,7 +306,7 @@ def prism(cx, y0, y1, cz, r0, r1, sides, rot=0.0, cap=True):
 
 def box(c, size, yaw=0.0):
     sx, sy, sz = (s / 2 for s in size)
-    ca, sa = math.cos(yaw), math.sin(yaw)
+    ca, sa = exact.cos(yaw), exact.sin(yaw)
     v = []
     for dx, dy, dz in [(-1, -1, -1), (1, -1, -1), (1, -1, 1), (-1, -1, 1), (-1, 1, -1), (1, 1, -1),
                        (1, 1, 1), (-1, 1, 1)]:
@@ -351,14 +352,14 @@ def turn_sign(d, u_turn):
     def diamond(reach):
         turn = np.radians(np.arange(0, 360, 90)[:, None] + np.array([-45, -22, 0, 22, 45])).ravel()
         middle = np.repeat(np.arange(4) * math.pi / 2, 5)
-        return [((reach - 0.2) * math.cos(m) + 0.14 * math.cos(a), (reach - 0.2) * math.sin(m) + 0.14 * math.sin(a))
+        return [((reach - 0.2) * exact.cos(m) + 0.14 * exact.cos(a), (reach - 0.2) * exact.sin(m) + 0.14 * exact.sin(a))
                 for m, a in zip(middle, turn)]
 
     def bar(x0, y0, x1, y1):
         return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 
     if u_turn:
-        arc = [(math.cos(a), math.sin(a)) for a in np.linspace(0, math.pi, 9)]
+        arc = [(exact.cos(a), exact.sin(a)) for a in np.linspace(0, math.pi, 9)]
         arrow = [bar(-0.30, -0.42, -0.13, 0.13), bar(0.075, -0.05, 0.245, 0.13), [(-0.04, -0.05), (0.36, -0.05), (0.16, -0.36)]]
         arrow += [[(0.2725 * x - 0.0275, 0.2725 * y + 0.13) for x, y in (a, b)] + [(0.1025 * x - 0.0275, 0.1025 * y + 0.13) for x, y in (b, a)]
                   for a, b in zip(arc, arc[1:])]
@@ -375,14 +376,14 @@ def build(tid, spec):
     """Builds a track. `spec` (algo_tracks.py, world/build_world.py) brings its light, its road, the three
     sector looks and who dresses them, the bridges and tunnels, and what to do with the result."""
     th, a, road, looks = spec["th"], spec["way"].a, spec["way"].info, spec["looks"]
-    rng = np.random.default_rng(spec["seed"])
+    rng = exact.Rng(spec["seed"])
     tell = spec["tell"]
     n = len(a)
     bridge = spec["way"].bridge
     tunnel = spec["way"].tunnel
     pos = a[:, :3].astype(float)
     fwd = np.stack([a[:, 3], np.zeros(n), a[:, 4]], 1).astype(float)
-    fwd /= np.linalg.norm(fwd, axis=1, keepdims=True)
+    fwd /= exact.norm(fwd, axis=1, keepdims=True)
     right = np.stack([-fwd[:, 2], np.zeros(n), fwd[:, 0]], 1)
     hw = a[:, 5].astype(float)
     bank = a[:, 9].astype(float)
@@ -405,7 +406,7 @@ def build(tid, spec):
         return pos[i] + right[i] * lat + np.array([0, -np.clip(lat, -hw[i], hw[i]) * bank[i] + lift, 0])
 
     def dist_road(x, z):
-        d = np.hypot(pos[:, 0] - x, pos[:, 2] - z) - hw
+        d = exact.hypot(pos[:, 0] - x, pos[:, 2] - z) - hw
         return d.min()
 
     # --- road and verge ribbon; verges never rise over another stretch of road
@@ -418,7 +419,7 @@ def build(tid, spec):
         for i in np.unique(np.concatenate(meets)):
             gap = arc_to(s[i])
             for p in (grid[i, k] for k in np.flatnonzero(np.abs(lat[i]) > hw[i])):
-                near = (gap > 70) & (np.hypot(pos[:, 0] - p[0], pos[:, 2] - p[2]) < hw + 3)
+                near = (gap > 70) & (exact.hypot(pos[:, 0] - p[0], pos[:, 2] - p[2]) < hw + 3)
                 near &= np.abs(pos[:, 1] - p[1]) < 4.0  # a road passing over or under is no reason to bend the verge
                 if near.any():
                     p[1] = min(p[1], pos[near, 1].min() - 0.05)
@@ -458,7 +459,7 @@ def build(tid, spec):
             for row in range(2):
                 c = lin("101010") if (k + row) % 2 else lin("f4f4f4")
                 p = road_point(i0, lat)
-                soup.add(box((p[0], p[1] + 6.4 + row * 0.8, p[2]), (1.0, 0.8, 0.3), math.atan2(fwd[i0, 0], fwd[i0, 2])),
+                soup.add(box((p[0], p[1] + 6.4 + row * 0.8, p[2]), (1.0, 0.8, 0.3), exact.atan2(fwd[i0, 0], fwd[i0, 2])),
                          c, pos[i0], glow=True)
 
     gantry(start)
@@ -472,7 +473,7 @@ def build(tid, spec):
         prog = race * (k + 1) / SECTORS
         i = at((start + prog) % length)
         checkpoints.append(dict(index=k, s=float(prog), pos=pos[i].tolist(),
-                                yaw=float(math.atan2(-fwd[i, 0], -fwd[i, 2])), half_width=float(hw[i])))
+                                yaw=float(exact.atan2(-fwd[i, 0], -fwd[i, 2])), half_width=float(hw[i])))
         lane = 2 * hw[i] / lanes_of(hw[i])
         foot = road_point(i, hw[i] + POLE_OUT)
         for lat0 in np.arange(hw[i] - lane, hw[i] + POLE_OUT - 0.01, 0.5):
@@ -507,7 +508,7 @@ def build(tid, spec):
 
     def heading(sd):
         i = at((start + sd) % length)
-        return math.atan2(fwd[i, 0], fwd[i, 2])
+        return exact.atan2(fwd[i, 0], fwd[i, 2])
 
     step = 4.0
     bends = [((heading(k * step + 12) - heading(k * step - 12) + math.pi) % (2 * math.pi) - math.pi) / 24.0
@@ -622,7 +623,7 @@ def build(tid, spec):
         whole, pieces = pieces, []
         for v, _ in whole:
             v = v.reshape(-1, 3, 6)
-            past = lambda t, by: (t[..., :3] - pos[-1]) @ fwd[-1] + by
+            past = lambda t, by: exact.dot(t[..., :3] - pos[-1], fwd[-1]) + by
             v = cut(v, past(v, 0.0))[0]
             before, last = cut(v, past(v, LAST_STRETCH))
             pieces += [(part.reshape(-1, 6), kept) for part, kept in ((before, False), (last, True)) if len(part)]
@@ -630,17 +631,17 @@ def build(tid, spec):
     while pieces:  # let go one by one: together they are the largest thing in memory
         v, last = pieces.pop(0)
         v, mn, mx = as_drawn(v)
-        chunks.append(dict(c=((mn + mx) / 2).tolist(), r=float(np.linalg.norm(mx - (mn + mx) / 2)), last=last, **mesh(v)))
+        chunks.append(dict(c=((mn + mx) / 2).tolist(), r=float(exact.norm(mx - (mn + mx) / 2)), last=last, **mesh(v)))
 
     def sheet(v):
         """Running water: the corners of its triangles, then the four numbers of each (kit.Mesh.falls)."""
         v = np.asarray(v, np.float32)[:, [0, 2, 1]].reshape(-1, 7)
         mn, mx = v[:, :3].min(0), v[:, :3].max(0)
-        return dict(n=len(v), c=((mn + mx) / 2).tolist(), r=float(np.linalg.norm(mx - mn) / 2), **keep(v[:, :3].tobytes() + v[:, 3:].tobytes()))
+        return dict(n=len(v), c=((mn + mx) / 2).tolist(), r=float(exact.norm(mx - mn) / 2), **keep(v[:, :3].tobytes() + v[:, 3:].tobytes()))
 
     def pose(sd, lift=0.3):
         i = at(sd % length)
-        return dict(pos=(pos[i] + [0, lift, 0]).tolist(), yaw=float(math.atan2(-fwd[i, 0], -fwd[i, 2])),
+        return dict(pos=(pos[i] + [0, lift, 0]).tolist(), yaw=float(exact.atan2(-fwd[i, 0], -fwd[i, 2])),
                     half_width=float(hw[i]))
 
     swap = lambda t: np.asarray(t, np.float32)[:, [0, 2, 1]]

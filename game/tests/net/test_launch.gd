@@ -8,6 +8,7 @@ const Rig := preload("res://tests/net/test_rooms.gd").Rig
 const CarState := preload("res://scripts/sim/car_state.gd")
 const Frame := preload("res://scripts/sim/input_frame.gd")
 const Race := preload("res://server/race.gd")
+const RaceWire := preload("res://scripts/net/race_wire.gd")
 
 const FULL := 0x00F000 ## full throttle
 
@@ -39,6 +40,16 @@ class Racing extends Rig:
 			for peer: int in driving:
 				if lobby.peers.has(peer):
 					lobby.received(peer, Codec.encode(P.Msg.INPUT, {"tick": race().sim.tick + 4, "frames": PackedInt32Array([FULL, FULL, FULL, FULL])}))
+		pump()
+
+	## So many seconds in which no car moves.
+	func stand(seconds: int) -> void:
+		for k in seconds:
+			at += 90
+			race().sim.tick = at
+			for peer in [1, 2]:
+				lobby.received(peer, Codec.encode(P.Msg.PING, {"client_ms": 1}))
+			lobby.tick(lobby.now + 1.0)
 		pump()
 
 	func id(peer: int) -> int:
@@ -126,8 +137,8 @@ func test_a4_go_waits_until_all_have_built(t) -> void:
 func test_a8_distances_behind_the_line_survive(t) -> void:
 	var st := CarState.new()
 	st.s = -72.5
-	var back := Codec.decode(Codec.encode(P.Msg.SNAPSHOT, {"tick": 9, "margin": 0, "cars": [st], "frames": PackedInt32Array([0]),
-			"finished": 0, "down": []}))
+	var back := Codec.decode(Codec.encode(P.Msg.SNAPSHOT, {"tick": 9, "margin": 0, "cars": [RaceWire.pack_car(st, 0, 9)],
+			"finished": 0, "bottles": [0.0, 0.0], "down": []}))
 	t.ok(absf(back["cars"][0].s + 72.5) < 0.01, "s is %.2f" % back["cars"][0].s)
 
 
@@ -145,6 +156,46 @@ func test_a9_race_waits_for_dropped_drivers(t) -> void:
 	r.drop(5)
 	r.run(32 * 90, [])
 	t.ok(r.lobby.rooms.get(r.code) == null or r.lobby.rooms[r.code].phase != P.Phase.RACING, "it ends once the seats have run out")
+
+
+## Nobody's race is cut short: it ends when the last player is home, or when the host, home already, says so.
+func test_everybody_is_waited_for(t) -> void:
+	for ended in [false, true]:
+		var r := Racing.new()
+		r.run(600)
+		var race := r.race()
+		var first: RefCounted = race.sim.rules.entries[race.slot_of(r.id(1))]
+		r.say(1, P.Msg.END)
+		t.ok(not race.over, "the host cannot end it from the road")
+		first.finished = true
+		first.finish_time = 500
+		r.stand(100)
+		t.ok(r.lobby.rooms[r.code].phase == P.Phase.RACING, "a minute and a half later it still waits")
+		t.ok(r.room(1)["members"][1]["bits"] & P.BIT_IDLE != 0 and r.room(1)["members"][0]["bits"] & P.BIT_IDLE == 0, "who stands still is named")
+		r.say(2, P.Msg.END)
+		t.ok(r.error(2) == P.Err.NOT_HOST and not race.over, "a guest cannot end it")
+		if ended:
+			r.say(1, P.Msg.END)
+		else:
+			race.sim.rules.entries[race.slot_of(r.id(2))].finished = true
+			race.sim.rules.entries[race.slot_of(r.id(2))].finish_time = 9000
+		r.run(3, [])
+		t.ok(r.lobby.rooms[r.code].phase == P.Phase.RESULTS, "over: %s" % ("the host's word" if ended else "the last one is home"))
+		var rows: Array = r.last(1, P.Msg.RESULTS)["rows"]
+		t.ok(rows[0]["slot"] == race.slot_of(r.id(1)) and (rows[1]["flags"] & P.RESULT_HOME != 0) != ended, "and its order")
+
+
+## A host who has gone to sleep on the road does not hold the others: somebody who is home takes over.
+func test_a_sleeping_host_makes_way(t) -> void:
+	var r := Racing.new()
+	r.run(600)
+	var race := r.race()
+	race.sim.rules.entries[race.slot_of(r.id(2))].finished = true
+	r.stand(12)
+	t.ok(r.room(2)["host_id"] == r.id(2), "the one at home is host")
+	r.say(2, P.Msg.END)
+	r.run(3, [])
+	t.ok(r.lobby.rooms[r.code].phase == P.Phase.RESULTS, "and ends it")
 
 
 func test_a10_silent_driver_is_driven(t) -> void:
@@ -194,11 +245,11 @@ func test_c2_floods(t) -> void:
 	r.join(2, code)
 	r.inbox.clear()
 	for i in 300:
-		r.lobby.received(1, Codec.encode(P.Msg.SET, {"car": i % 5, "colour": 0, "max": 4, "flags": 0, "state": 1, "loaded": 0}))
+		r.lobby.received(1, Codec.encode(P.Msg.SET, {"car": i % 5, "colour": 0, "bots": 0, "state": 1, "loaded": 0}))
 	r.pump()
 	t.ok(r.inbox.get(2, []).size() <= 2, "300 changes reach the others as %d messages" % r.inbox.get(2, []).size())
 	for i in 3000:
-		r.lobby.received(1, Codec.encode(P.Msg.SET, {"car": 1, "colour": 0, "max": 4, "flags": 0, "state": 1, "loaded": 0}))
+		r.lobby.received(1, Codec.encode(P.Msg.SET, {"car": 1, "colour": 0, "bots": 0, "state": 1, "loaded": 0}))
 	t.ok(r.lobby.drops.has(1), "a flood of good messages disconnects")
 
 
@@ -209,7 +260,7 @@ func test_c3_races_per_address(t) -> void:
 	var going := 0
 	for k in 4:
 		r.enter(10 + k, "same")
-		r.say(10 + k, P.Msg.CREATE, {"max": 4, "car": 0, "colour": 0, "flags": 0})
+		r.say(10 + k, P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0})
 		r.enter(20 + k, "same")
 		r.say(20 + k, P.Msg.JOIN, {"code": r.room(10 + k)["code"], "car": 0, "colour": 0})
 		r.say(10 + k, P.Msg.START)
@@ -219,7 +270,7 @@ func test_c3_races_per_address(t) -> void:
 		r.drop(10 + k)
 		r.drop(20 + k)
 	r.enter(30, "same")
-	r.say(30, P.Msg.CREATE, {"max": 4, "car": 0, "colour": 0, "flags": 0})
+	r.say(30, P.Msg.CREATE, {"bots": 0, "car": 0, "colour": 0, "flags": 0})
 	r.enter(31, "same")
 	r.say(31, P.Msg.JOIN, {"code": r.room(30)["code"], "car": 0, "colour": 0})
 	r.say(30, P.Msg.START)
@@ -249,8 +300,8 @@ func test_tracks_change_without_a_pool(t) -> void:
 func test_c4_refused_peers_are_ignored(t) -> void:
 	var r := Rig.new()
 	r.lobby.connected(1, "a")
-	r.say(1, P.Msg.HELLO, {"protocol": 1, "rules": 0, "name": "x"})
-	r.say(1, P.Msg.HELLO, {"protocol": P.VERSION, "rules": 0, "name": "x"})
+	r.say(1, P.Msg.HELLO, {"protocol": 1, "version": 1, "rules": 0, "name": "x"})
+	r.say(1, P.Msg.HELLO, {"protocol": P.VERSION, "version": P.release(), "rules": 0, "name": "x"})
 	t.ok(r.last(1, P.Msg.WELCOME).is_empty(), "no second chance after a refusal")
 
 
@@ -280,7 +331,7 @@ func test_c7_late_packets_do_not_count(t) -> void:
 	var d: Race.Driver = race.drivers[race.slot_of(r.id(1))]
 	race.input(d.id, {"tick": race.sim.tick + 5, "frames": PackedInt32Array([FULL])})
 	race.input(d.id, {"tick": race.sim.tick - 3, "frames": PackedInt32Array([FULL])})
-	t.ok(d.margin == 5, "margin is %d after a late packet" % d.margin)
+	t.ok(d.early == 5, "%d early after a late packet" % d.early)
 
 
 # ---------------------------------------------------------------- D, F
@@ -311,7 +362,7 @@ func test_f3_a_second_start_is_harmless(t) -> void:
 	r.join(2, code)
 	r.say(1, P.Msg.START)
 	r.say(1, P.Msg.START)
-	r.say(1, P.Msg.SET, {"car": 3, "colour": 0, "max": 4, "flags": 0, "state": 1, "loaded": 0})
+	r.say(1, P.Msg.SET, {"car": 3, "colour": 0, "bots": 0, "state": 1, "loaded": 0})
 	t.ok(r.error(1) == 0 and r.lobby.rejected == 0, "no error, no strike")
 
 
@@ -326,7 +377,7 @@ class Wire:
 func _client() -> RefCounted:
 	var c: RefCounted = preload("res://scripts/net/race_client.gd").new()
 	c.client = Wire.new()
-	c.begin({"t0": 0, "go": 0, "seed": 1, "laps": 1, "rows": [{"id": 7, "car": 0, "colour": 0, "bot": 255, "name": "A"},
+	c.begin({"t0": 0, "go": 0, "seed": 1, "laps": 1, "bots": 0, "rows": [{"id": 7, "car": 0, "colour": 0, "bot": 255, "name": "A"},
 			{"id": 8, "car": 0, "colour": 0, "bot": 255, "name": "B"}]}, preload("res://scripts/sim/track_data.gd").load_world("wt_br_1"), 7)
 	return c
 
@@ -334,9 +385,12 @@ func _client() -> RefCounted:
 func test_a7_a_finished_car_follows_the_server(t) -> void:
 	var c := _client()
 	c._remote = PackedInt32Array([0x000F00, FULL])
-	t.ok(c._frames(FULL)[0] == FULL, "ours until the finish")
+	c.input_source = func(_sim: RefCounted, _slot: int) -> int: return FULL
+	c._forward()
+	t.ok(c.controls_of(0) == FULL, "ours until the finish")
 	c.finished = 1
-	t.ok(c._frames(FULL)[0] == 0x000F00, "then the server's")
+	c._forward()
+	t.ok(c.controls_of(0) == 0x000F00, "then the server's")
 
 
 func test_f7_resets_are_predicted_as_the_server_grants_them(t) -> void:
@@ -345,5 +399,5 @@ func test_f7_resets_are_predicted_as_the_server_grants_them(t) -> void:
 	var granted := 0
 	for i in 600:
 		c._forward()
-		granted += 1 if Frame.reset(c._history[c.sim.tick][0]) else 0
+		granted += 1 if Frame.reset(c._history[c.sim.tick][0][0]) else 0
 	t.ok(granted == 2, "%d resets in 6.7 s" % granted)

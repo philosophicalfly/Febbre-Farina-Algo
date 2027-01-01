@@ -13,7 +13,7 @@ const REV_UP := 0.9 ## s the needle takes into the green, and then stays there a
 const TIPS: Array = [
 	["The perfect start", "Rev on the grid. Needle in the green, 5 to 8, at GO: free boost! Above 8 the tyres spin and you lose time.",
 			[]],
-	["The amethyst", "Set the best time of the race in all three sectors of a World Tour track, and the stone goes into your cup.",
+	["The amethyst", "Set the best time of the race in all three sectors of a World Tour track, and the stone goes into your cup. On one screen, you win it together.",
 			[]],
 	["New countries", "Win two of a country's three races, or finish them all in the top three. The next country then opens.",
 			[preload("res://assets/ui/tips/countries.jpg")]],

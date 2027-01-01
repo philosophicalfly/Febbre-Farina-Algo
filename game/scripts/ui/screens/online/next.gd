@@ -7,8 +7,8 @@ const CARD := Vector2(424, 560)
 const PICTURE := Rect2(TrackCard.INSET, TrackCard.INSET, 404, 270)
 const CHOICES := {
 	"random": ["Next race", ""], ## its text is the track the server has drawn
-	"track": ["Choose track", "Pick it from the list"],
 	"same": ["Rematch", ""], ## its text is the track just raced
+	"track": ["Choose track", "Pick it from the list"],
 	"cup": ["Championship", "Five new tracks,\npoints in every race"],
 }
 

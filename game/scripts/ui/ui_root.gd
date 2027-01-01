@@ -72,6 +72,7 @@ func _ready() -> void:
 	settings.closed.connect(_clear_hub)
 	online.visibility_changed.connect(_clear_hub)
 	pause_menu.settings_requested.connect(settings.open)
+	results.leave_requested.connect(online.ask_to_leave_race)
 
 	var game := UIApi.game()
 	game.state_changed.connect(_on_state_changed)
@@ -211,6 +212,26 @@ func _on_race_finished(result: Dictionary) -> void:
 	await get_tree().create_timer(Celebration.COVER_AT, true, false, true).timeout
 	if run == _run_id and int(game.state) == UIApi.state("FINISHED"):
 		results.show_result(result, _split_deltas.duplicate())
+		if race: # with those who came home under the band
+			results.update_classification(game.race.classification())
+
+
+## Online, home before the others: the band stays up with who is still out.
+func show_finish(place: int, time: float) -> void:
+	hud.hide_hud()
+	var game := UIApi.game()
+	UIApi.stinger(&"finish")
+	celebration.play(str(game.current_car()["id"]), place, str(game.format_time(time)), str(game.get_map(game.map_id).get("name", "")))
+	celebration.held = true
+	online.wait_for_others(Celebration.ALL_IN)
+
+
+## Online, the race is over: returns once the screen is swept shut.
+func close_race() -> void:
+	hud.hide_hud()
+	online.stop_waiting()
+	celebration.close()
+	await celebration.covered
 
 
 func _on_paused_changed(paused: bool) -> void:

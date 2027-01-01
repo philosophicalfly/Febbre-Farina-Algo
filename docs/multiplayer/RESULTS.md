@@ -1,5 +1,35 @@
 # Measured results
 
+## Online 2, 2027-01-01 (protocol 7)
+
+Every game builds the tracks and drives the bots itself. Measured on a MacBook Pro M4 Pro; the lab runs server and players on it.
+
+| | Before | Now |
+|---|---|---|
+| New track, each player | 5 to 11 MB | 0 bytes (its picture, for who chooses: 25 KB) |
+| Racing, each player, down | about 15 KB/s | 1.8 KB/s with 2 cars, 4 to 7 KB/s with 8 to 16 |
+| Full rooms a core (8 players, 8 bots, tick p99 under 8 ms) | 6 | 15 |
+| Empty server | two processes, 1.0 % of a core, 102 MB | one process, 0.5 %, 54 MB |
+
+All 27 lab cases pass. Jumps are corrections of the own car over 2 m; a race of one lap lasts some 45 s, so one jump reads as 1.4 a minute.
+
+| Case | Players | RTT ms | own p95 | near p95 | jumps/min | inputs missed | KB/s down |
+|---|---|---|---|---|---|---|---|
+| clean | 2 | 6 | 0.01 m | 0.07 m | 0 | 0 % | 1.8 |
+| lan | 8 | 35 | 0.02 m | 0.08 m | 0 | 0 % | 4.8 |
+| typical | 8 | 85 | 0.01 m | 0.08 m | 0 | 0.07 % | 4.6 |
+| typical-full | 8 and 8 bots | 85 | 0.04 m | 0.09 m | 0 | 0.03 % | 6.3 |
+| two-and-bots | 2 and 14 bots | 87 | 0.02 m | 0.07 m | 1.76 | 0.02 % | 6.0 |
+| sixteen-players | 16 | 85 | 0.02 m | 0.10 m | 1.83 | 0.06 % | 7.3 |
+| far | 8 | 150 | 0.02 m | 0.09 m | 3.22 | 0.01 % | 5.2 |
+| bad | 8 | 250 | 0.02 m | 0.09 m | 5.27 | 0.05 % | 4.3 |
+| mixed-world | 16 | 35 to 228 | 0.02 m | 0.10 m | 7.44 | 0.04 % | 7.2 |
+| over-limit | 4 | 380 | 0.01 m | 0.09 m | 2.95 | 0.03 % | 2.7 |
+
+A soak of 12 minutes: 35 races, none failed, memory flat, no room left behind.
+
+## The first version, December 2026
+
 Filled in while building. Empty cells are not yet measured.
 
 Measured after porting onto main 94c21cbc (its handling, rivals and tracks) unless marked "before".

@@ -7,7 +7,7 @@ const RouteOverlay := preload("res://scripts/ui/widgets/route_overlay.gd")
 const HERO := Rect2(EDGE, 160, 860, 800)
 const HERO_PICTURE := Rect2(TrackCard.INSET, TrackCard.INSET, 840, 560)
 const CELL := Vector2(213, 178)
-const GAP := 16.0
+const SPACE := 16.0 ## between the small cards
 const LEFT := 960.0
 const COLUMNS := 4
 const MOST := 15 ## tracks: with the surprise they fill four rows
@@ -15,6 +15,7 @@ const SURPRISE := ""
 
 var _grid := Control.new()
 var _cards := {} ## track id -> its small card
+var _frames := {} ## track id -> the picture on it
 var _shown := "none" ## the id in the large card
 var _picture: TextureRect
 var _mark: Label ## in the picture's place: the surprise, or on its way
@@ -78,8 +79,8 @@ func _held() -> String:
 func _add(row: Dictionary) -> void:
 	var id: String = row["id"]
 	var i := _cards.size()
-	var card := TrackCard.button(Rect2(Vector2(i % COLUMNS * (CELL.x + GAP), i / COLUMNS * (CELL.y + GAP)), CELL), _grid)
-	frame(Rect2(8, 8, CELL.x - 16, 122), card).name = "Picture"
+	var card := TrackCard.button(Rect2(Vector2(i % COLUMNS * (CELL.x + SPACE), i / COLUMNS * (CELL.y + SPACE)), CELL), _grid)
+	_frames[id] = frame(Rect2(8, 8, CELL.x - 16, 122), card)
 	if id == SURPRISE:
 		label("?", 100, UITheme.RED, Rect2(8, 8, CELL.x - 16, 122), card, UITheme.FONT_TITLE, true)
 	label(row["name"], TrackCard.fitted(row["name"], UITheme.BODY, CELL.x - 20), UITheme.INK, Rect2(10, 134, CELL.x - 20, 36), card, UITheme.FONT_TITLE, true)
@@ -110,7 +111,7 @@ func _dress(id: String) -> void:
 			return
 		_textures[id] = picture
 	if _cards.has(id):
-		(_cards[id].get_node(^"Picture") as TextureRect).texture = _textures[id]
+		_frames[id].texture = _textures[id]
 	if id == _shown:
 		_show(id)
 

@@ -14,7 +14,7 @@ const DRAIN_MAX := 600.0 ## seconds the running races get when the server is to 
 ## Loop turns a second: racing, with players about, alone. Without a limit a whole core would spin.
 const LOOP_RACING := 500
 const LOOP_OPEN := 120
-const LOOP_IDLE := 20
+const LOOP_IDLE := 10
 
 var config := Config.new()
 var lobby: Lobby
@@ -28,6 +28,7 @@ var _step_us := PackedInt32Array()
 
 func _initialize() -> void:
 	config.load_from(OS.get_cmdline_user_args())
+	Engine.physics_ticks_per_second = 1 # the races keep their own time; nothing here needs the engine's
 	lobby = Lobby.new(config)
 	lobby.rules = P.RULES
 	lobby.clock = tick_now

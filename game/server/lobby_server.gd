@@ -8,12 +8,14 @@ const Room := preload("res://server/room.gd")
 const Codes := preload("res://server/room_codes.gd")
 const Config := preload("res://server/config.gd")
 const Race := preload("res://server/race.gd")
+const Bots := preload("res://scripts/sim/bots.gd")
 const Tracks := preload("res://server/tracks.gd")
 const Cup := preload("res://server/cup.gd")
 const Shards := preload("res://server/shards.gd")
 
-const LOAD_TICKS := 120 * P.TICK_RATE ## a track is some 10 MB: time for a slow link to fetch it
-const RESULTS_TICKS := 15 * P.TICK_RATE
+const LOAD_TICKS := 120 * P.TICK_RATE ## time for a slow machine to build the track
+const RESULTS_TICKS := 120 * P.TICK_RATE ## for the host to lead on...
+const RESULTS_LAST := 15 * P.TICK_RATE ## ... and when the server is to stop
 const RACED_MAX := 30 ## tracks a room remembers
 const TELL_GAP := 0.1 ## seconds between two ROOM messages about one room
 const PING_GAP := 2.0 ## how often the lobby hears of new pings
@@ -49,6 +51,7 @@ class Peer:
 
 var config: Config
 var rules := 0 ## what a client's HELLO must name
+var release := P.release() ## and the version of the game
 var clock := Callable() ## the server's tick as a float, for PONG
 var tracks: Tracks
 var shards: Shards ## null for a server on its own
@@ -159,7 +162,7 @@ func received(peer: int, data: PackedByteArray) -> void:
 		_bad(peer, p)
 		return
 	var msg := Codec.decode(data)
-	if msg.is_empty():
+	if msg.is_empty() and type != P.Msg.HELLO: # a HELLO we cannot read is that of another version
 		_bad(peer, p)
 		return
 	match type:
@@ -170,6 +173,7 @@ func received(peer: int, data: PackedByteArray) -> void:
 		P.Msg.SET: _apply_settings(peer, p, msg)
 		P.Msg.PICK: _pick(peer, p, msg)
 		P.Msg.START: _start(peer, p)
+		P.Msg.END: _end(peer, p)
 		P.Msg.LEAVE: _leave(peer, p)
 		P.Msg.PING: _pong(peer, msg)
 		P.Msg.TRACK_READY:
@@ -190,7 +194,7 @@ func _pong(peer: int, msg: Dictionary) -> void:
 
 
 func _hello(peer: int, p: Peer, msg: Dictionary) -> void:
-	if msg["protocol"] != P.VERSION or msg["rules"] != rules:
+	if msg.is_empty() or msg["protocol"] != P.VERSION or msg["version"] != release or msg["rules"] != rules:
 		_refuse(peer, P.Err.VERSION)
 		return
 	p.id = _next_id
@@ -215,8 +219,7 @@ static func clean_name(text: String) -> String:
 # ---------------------------------------------------------------- rooms
 
 func _create(peer: int, p: Peer, msg: Dictionary) -> void:
-	if p.room != null or msg["max"] < P.MIN_PLAYERS or msg["max"] > P.MAX_PLAYERS \
-			or msg["car"] >= P.CARS or msg["colour"] >= P.COLOURS:
+	if p.room != null or msg["bots"] >= Bots.LEVELS.size() or msg["car"] >= P.CARS or msg["colour"] >= P.COLOURS:
 		_bad(peer, p)
 		return
 	var full := draining or rooms.size() >= config.max_rooms
@@ -234,10 +237,9 @@ func _create(peer: int, p: Peer, msg: Dictionary) -> void:
 	_note("create", p.network)
 	var room := Room.new()
 	room.code = Codes.make(config.shard, rooms, _crypto)
-	room.max_players = msg["max"]
-	room.flags = msg["flags"] & P.FLAG_BOT_FILL
+	room.bots = msg["bots"]
 	rooms[room.code] = room
-	_log("room", {"room": room.code, "max": room.max_players})
+	_log("room", {"room": room.code})
 	if not msg["flags"] & P.FLAG_PICKING:
 		_name_track(room)
 	_seat(peer, p, room, msg)
@@ -393,7 +395,7 @@ func _seat(peer: int, p: Peer, room: Room, msg: Dictionary) -> void:
 ## A new car or colour counts from the next race; the room itself changes only in the lobby.
 func _apply_settings(peer: int, p: Peer, msg: Dictionary) -> void:
 	var room := p.room
-	if room == null or msg["car"] >= P.CARS or msg["colour"] >= P.COLOURS or msg["state"] > P.Seat.READY or msg["loaded"] > 100:
+	if room == null or msg["car"] >= P.CARS or msg["colour"] >= P.COLOURS or msg["bots"] >= Bots.LEVELS.size() or msg["state"] > P.Seat.READY or msg["loaded"] > 100:
 		_bad(peer, p)
 		return
 	var m := room.by_peer(peer)
@@ -402,8 +404,7 @@ func _apply_settings(peer: int, p: Peer, msg: Dictionary) -> void:
 	m.state = msg["state"]
 	m.loaded = msg["loaded"]
 	if m.id == room.host_id and room.phase == P.Phase.LOBBY:
-		room.max_players = clampi(msg["max"], maxi(P.MIN_PLAYERS, room.members.size()), P.MAX_PLAYERS)
-		room.flags = msg["flags"] & P.FLAG_BOT_FILL
+		room.bots = msg["bots"]
 	room.touched = now
 	_tell(room)
 
@@ -440,6 +441,36 @@ func _start(peer: int, p: Peer) -> void:
 	_tell(room)
 
 
+## The host, home already, waits for nobody any more.
+func _end(peer: int, p: Peer) -> void:
+	var room := p.room
+	if room == null:
+		_bad(peer, p)
+		return
+	var host := room.by_peer(peer).id
+	if room.phase != P.Phase.RACING: # it has just ended
+		return
+	if host != room.host_id:
+		_error(peer, P.Err.NOT_HOST)
+	elif room.race.home(host) or room.race.slot_of(host) < 0:
+		room.race.end()
+
+
+## Notes whose car stands still. A host who is one of them makes way for somebody who is home.
+func _watch_idle(room: Room) -> void:
+	var idle: Array = room.race.idle()
+	for m in room.members:
+		if m.idle != (m.id in idle):
+			m.idle = not m.idle
+			_tell(room)
+	if room.host_id in idle:
+		for m in room.members:
+			if m.peer != 0 and room.race.home(m.id):
+				room.host_id = m.id
+				_tell(room)
+				return
+
+
 ## What keeps this member from starting the room's race: a P.Err, or 0.
 func _why_not(peer: int, p: Peer, room: Room) -> int:
 	if room.by_peer(peer).id != room.host_id:
@@ -462,9 +493,10 @@ func _begin(room: Room) -> void:
 		_to_lobby(room)
 		return
 	var race := Race.new()
-	race.setup(tracks.data(room.track["id"]), humans, room.bot_fill(), config.laps,
+	race.setup(tracks.data(room.track["id"]), humans, Bots.LEVELS[room.bots], config.laps,
 			_crypto.generate_random_bytes(4).decode_u32(0), tick_count, room.cup.bots if room.cup != null else [])
 	room.race = race
+	tracks.raced(room.track["id"])
 	room.phase = P.Phase.RACING
 	_send_all(room, P.Msg.GRID, race.grid_message())
 	_log("race", {"room": room.code, "track": room.track["id"], "humans": humans.size(), "cars": race.drivers.size()})
@@ -552,6 +584,8 @@ func _run_race(room: Room) -> void:
 		_send_all(room, P.Msg.RESULTS, {"rows": room.race.results})
 		_log("finish", {"room": room.code, "seconds": room.race.sim.tick / P.TICK_RATE, "missed_inputs": snappedf(missed_inputs, 0.0001)})
 		room.phase = P.Phase.RESULTS
+		for m in room.members:
+			m.idle = false
 		room.phase_until = tick_count + RESULTS_TICKS
 		_tell(room)
 
@@ -572,6 +606,10 @@ func tick(time: float) -> void:
 	for peer: int in peers.keys():
 		_check_peer(peer, peers[peer])
 	for room: Room in rooms.values():
+		if room.phase == P.Phase.RACING:
+			_watch_idle(room)
+		elif room.phase == P.Phase.RESULTS and draining:
+			room.phase_until = mini(room.phase_until, tick_count + RESULTS_LAST)
 		for m: Room.Member in room.members.filter(func(m: Room.Member) -> bool: return m.peer == 0 and now - m.away_since >= config.away_seconds):
 			_remove(room, m)
 		if room.members.is_empty() and room.empty_since < 0.0:

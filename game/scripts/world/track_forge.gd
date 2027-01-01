@@ -7,6 +7,7 @@ signal changed
 
 const AlgoLib := preload("res://scripts/world/algo_lib.gd")
 const WorldForge := preload("res://scripts/world/world_forge.gd")
+const TrackTwin := preload("res://scripts/world/track_twin.gd")
 const RESTARTS := 3
 
 var seed_value := -1
@@ -27,11 +28,13 @@ var _idle_wait := 6.0
 var _starved := true ## no track is ready to race; looked up when the batch changes, not on every pace
 var _search := Thread.new() ## for a Python, so that the menu does not wait for it
 var world := WorldForge.new() ## the World Tour's tracks, which go first
+var twin := TrackTwin.new() ## those of online races, which go before all
 
 
 func _ready() -> void:
 	_search.start(AlgoLib.python)
 	add_child(world)
+	add_child(twin)
 	Game.state_changed.connect(func(_new: int, _old: int) -> void: wake())
 	if Game.persistent:
 		WorldForge.drop_old()
@@ -119,6 +122,9 @@ func _exit_tree() -> void:
 
 func _process(delta: float) -> void:
 	if _search.is_alive():
+		return
+	if twin.tick(Game.driving()):
+		stop() # as below
 		return
 	world.duty = duty
 	world.tick(delta)

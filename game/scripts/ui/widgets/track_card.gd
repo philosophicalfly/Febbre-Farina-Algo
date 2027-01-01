@@ -14,10 +14,25 @@ const INSET := 10.0 ## of the picture in the card
 const ROUND := 28 ## of the card's round corners
 
 
-## A card with a picture has both top corners round, as the picture does.
-static func _round_top(card: Button) -> void:
-	for state in ["normal", "focus"]: # button() shares these two boxes among all its states
-		(card.get_theme_stylebox(state) as StyleBoxFlat).corner_radius_top_right = ROUND
+## The window of a picture at `rect` on a card (a Button or a Panel): it cuts what is put in it, round
+## along the top. The card gets both top corners round to match.
+static func window(rect: Rect2, card: Control) -> Panel:
+	var box := StyleBoxFlat.new()
+	for state: StringName in [&"normal", &"focus"] if card is Button else [&"panel"]: # button() shares these two boxes among all its states
+		var edge := card.get_theme_stylebox(state) as StyleBoxFlat
+		edge.corner_radius_top_right = edge.corner_radius_top_left
+		box.corner_radius_top_left = maxi(edge.corner_radius_top_left - int(rect.position.y), 0)
+	box.corner_radius_top_right = box.corner_radius_top_left
+	box.corner_detail = 10
+	box.bg_color = UITheme.NIGHT
+	var holder := Panel.new()
+	holder.position = rect.position
+	holder.size = rect.size
+	holder.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.add_theme_stylebox_override(&"panel", box)
+	card.add_child(holder)
+	return holder
 
 
 ## The file with the picture of a track from above; "" when it has none.
@@ -87,20 +102,7 @@ static func fitted(text: String, px: int, wide: float) -> int:
 static func make(m: Dictionary, at: Vector2, parent: Control) -> Button:
 	var id := str(m["id"])
 	var card := button(Rect2(at, SIZE), parent)
-	_round_top(card)
-	# the picture's window: rounded along the top like the card round it, and it cuts what is put in it
-	var holder := Panel.new()
-	holder.position = Vector2(INSET, INSET)
-	holder.size = Vector2(SIZE.x - INSET * 2.0, 205)
-	holder.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var window := StyleBoxFlat.new()
-	window.bg_color = UITheme.NIGHT
-	window.corner_radius_top_left = ROUND - int(INSET)
-	window.corner_radius_top_right = ROUND - int(INSET)
-	window.corner_detail = 10
-	holder.add_theme_stylebox_override(&"panel", window)
-	card.add_child(holder)
+	var holder := window(Rect2(INSET, INSET, SIZE.x - INSET * 2.0, 205), card)
 	var tex := picture(id)
 	if tex != null:
 		var t := TextureRect.new()

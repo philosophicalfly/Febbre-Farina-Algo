@@ -2,11 +2,13 @@
 """Keeps a pool of generated tracks ready for the game server and the players' downloads
 (docs/multiplayer/06-tracks.md).
 
-    trackpool.py --out /srv/tracks [--size 12] [--rotate-hours 1] [--once]
+    trackpool.py --out /srv/tracks [--size 12] [--raced DIR] [--once]
 
-One track at a time, niced. pool.json lists the whole tracks with the SHA-256 of their files,
-which players check; it is replaced atomically, so the server never reads half of it."""
+A track stays until it is raced: the game server then leaves a file with its name in DIR, and a new track is built
+in its place. One at a time, niced, and nothing at all while nobody races. pool.json lists the whole tracks with the
+SHA-256 of their files, which players check; it is replaced atomically, so the server never reads half of it."""
 import argparse
+import glob
 import hashlib
 import json
 import os
@@ -17,6 +19,9 @@ import sys
 import tempfile
 import time
 
+from PIL import Image
+
+PICTURE = (640, 368)  # for the list the host chooses from; who races the track draws the full one
 SUFFIXES = {".json": "json_sha", ".bin.gz": "bin_sha", "_top.png": "top_sha", "_route.json": "route_sha"}
 RETIRED_SECONDS = 2 * 3600  # a track out of the pool stays this long: somebody may still be fetching or racing it
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,6 +31,13 @@ GENERATOR = os.environ.get("FF_GENERATOR", os.path.join(HERE, "..", "tools", "fe
 def sha(path):
     with open(path, "rb") as f:
         return hashlib.sha256(f.read()).hexdigest()
+
+
+def generator_id():
+    """Changes with the generator: the players' games build the same track only with the same one."""
+    folder = os.path.dirname(GENERATOR)
+    parts = sorted(glob.glob(folder + "/*.py") + glob.glob(folder + "/native/bin/*"))
+    return hashlib.sha256("".join(map(sha, parts)).encode()).hexdigest()
 
 
 def read_list(out, name):
@@ -58,7 +70,19 @@ def sweep(out):
             os.remove(os.path.join(out, name))
 
 
-def generate(out):
+def retire(out, raced, generator):
+    """Takes out of the pool the tracks named in `raced`, and those of another generator."""
+    names = os.listdir(raced) if raced else []
+    rows = read_list(out, "pool.json")
+    old = [r for r in rows if r["id"] in names or r.get("generator") != generator]
+    if old:
+        write_list(out, "retired.json", read_list(out, "retired.json") + [{**r, "retired": int(time.time())} for r in old])
+        write_list(out, "pool.json", [r for r in rows if r not in old])
+    for name in names:
+        os.remove(os.path.join(raced, name))
+
+
+def generate(out, generator):
     """One new track into `out`; returns its pool row, or None."""
     work = tempfile.mkdtemp(dir=out, prefix=".work")
     try:
@@ -71,10 +95,12 @@ def generate(out):
             print("generator failed:", run.stderr[-500:], flush=True)
             return None
         track = made[-1]
+        picture = os.path.join(work, track + "_top.png")
+        Image.open(picture).resize(PICTURE, Image.Resampling.LANCZOS).quantize(32, dither=Image.Dither.NONE).save(picture, optimize=True)
         for suffix in SUFFIXES:
             os.replace(os.path.join(work, track + suffix), os.path.join(out, track + suffix))
         path = os.path.join(out, track)
-        row = {"id": track, "made": int(time.time()), **{key: sha(path + s) for s, key in SUFFIXES.items()},
+        row = {"id": track, "generator": generator, **{key: sha(path + s) for s, key in SUFFIXES.items()},
                "bytes": sum(os.path.getsize(path + s) for s in SUFFIXES), "seconds": round(time.time() - started, 1)}
         print(json.dumps({"event": "track", **row}), flush=True)
         return row
@@ -86,7 +112,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--size", type=int, default=12)
-    ap.add_argument("--rotate-hours", type=float, default=1.0, help="replace the two oldest this often")
+    ap.add_argument("--raced", default="", help="where the game server names the tracks raced")
     ap.add_argument("--once", action="store_true", help="fill the pool and stop")
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
@@ -94,12 +120,13 @@ def main():
         os.nice(10)  # races come first
     except OSError:
         pass
-    rotated = time.time()
+    generator = generator_id()
     while True:
+        retire(args.out, args.raced, generator)
         sweep(args.out)
         rows = read_list(args.out, "pool.json")
         if len(rows) < args.size:
-            row = generate(args.out)
+            row = generate(args.out, generator)
             if row:
                 write_list(args.out, "pool.json", rows + [row])
             else:
@@ -107,14 +134,7 @@ def main():
             continue
         if args.once:
             return
-        if time.time() - rotated >= args.rotate_hours * 3600:
-            rotated = time.time()
-            rows.sort(key=lambda r: r["made"])
-            old = [{**r, "retired": int(time.time())} for r in rows[:2]]
-            write_list(args.out, "retired.json", read_list(args.out, "retired.json") + old)
-            write_list(args.out, "pool.json", rows[2:])
-            continue
-        time.sleep(30)
+        time.sleep(5)
 
 
 if __name__ == "__main__":

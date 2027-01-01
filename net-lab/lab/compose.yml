@@ -19,8 +19,9 @@ services:
       FF_RACES_PER_ADDRESS: "${RACES_PER_ADDRESS:-100}"
       FF_LAPS: "${LAPS:-1}"
       FF_POOL: /srv/tracks
+      FF_RACED_DIR: "${RACED:-}"
       FF_TRACK_URL: "http://files:8080/"
-    volumes: ["tracks:/srv/tracks:ro"]
+    volumes: ["tracks:/srv/tracks:ro", "raced:/srv/raced"]
   files:
     image: ff-tools
     command: ["python3", "-m", "http.server", "8080", "-d", "/srv/tracks"]
@@ -30,3 +31,4 @@ services:
   c: *player
 volumes:
   tracks: {name: "${TRACKS:-ff-lab-tracks}", external: true}
+  raced: {name: ff-lab-raced}

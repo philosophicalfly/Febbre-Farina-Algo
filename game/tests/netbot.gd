@@ -2,7 +2,7 @@ extends SceneTree
 ## Headless players for the lab, many in one process: the game's own OnlineSession with a RivalBrain
 ## at the wheel. Options after `--`:
 ##   --server host:port  --count N  --name BOT  --seconds S (give up after)  --report file.json
-##   --create --max M --bots --code-file f   the first one creates the room and writes its code
+##   --create --bots --code-file f   the first one creates the room and writes its code
 ##   --code-file f       the others read it and join
 ##   --expect K          the host starts when K are in the room
 ##   --races N           race N times in a row, back to the lobby in between
@@ -51,14 +51,14 @@ class Bot:
 			if slow > 0.0:
 				OS.delay_msec(int(slow * 1000.0))
 			session.drive())
-		session.results_in.connect(func(rows: Array) -> void:
-			finals.append(rows)
+		session.results_in.connect(func() -> void:
+			finals.append(session.results)
 			tracks.append(session.track_id))
 		session.closed.connect(func(why: String) -> void: closed = why)
 
 	## What is added up of RaceClient.stats.
 	static func no_stats() -> Dictionary:
-		return {"own_err": [], "other_err": [], "replay_us": [], "snaps": 0, "cancelled": 0, "replays": 0, "bytes": 0}
+		return {"own_err": [], "other_err": [], "near_err": [], "replay_us": [], "snaps": 0, "cancelled": 0, "replays": 0, "bytes": 0}
 
 	func update(delta: float) -> void:
 		var away := session.status == "RECONNECTING"
@@ -157,8 +157,7 @@ func _process(delta: float) -> bool:
 	if t > 0.2 and not _opened:
 		_opened = true
 		if args.has("create"):
-			_enter(bots[0], [P.Msg.CREATE, {"max": int(args.get("max", "16")), "car": 0, "colour": 0,
-					"flags": P.FLAG_BOT_FILL if args.has("bots") else 0}])
+			_enter(bots[0], [P.Msg.CREATE, {"bots": 2 if args.has("bots") else 0, "car": 0, "colour": 0, "flags": 0}])
 	_share_code()
 	for b in bots:
 		b.update(delta)
@@ -277,7 +276,7 @@ func _finish() -> void:
 			"status": bots.map(func(b: Bot) -> String: return b.session.status),
 			"rtt_ms": bots.map(func(b: Bot) -> float: return snappedf(b.session.client.clock.rtt_ms, 0.1) if b.session.client != null else 0.0),
 			"own_p95_m": snappedf(_share(all["own_err"], 0.95), 0.001), "other_p95_m": snappedf(_share(all["other_err"], 0.95), 0.001),
-			"snaps_per_min": snappedf(all["snaps"] / minutes, 0.01), "cancelled_crashes": float(all["cancelled"]) / bots.size(),
+			"near_p95_m": snappedf(_share(all["near_err"], 0.95), 0.001), "snaps_per_min": snappedf(all["snaps"] / minutes, 0.01), "cancelled_crashes": float(all["cancelled"]) / bots.size(),
 			"replays_per_s": snappedf(all["replays"] / minutes / 60.0, 0.1), "replay_ms_p99": snappedf(_share(all["replay_us"], 0.99) / 1000.0, 0.01),
 			"down_kb_s": snappedf(all["bytes"] / 1000.0 / maxf(driven, 0.001), 0.1), "margin_ticks": snappedf(bots[0].margin, 0.1)}
 	print(JSON.stringify(report))

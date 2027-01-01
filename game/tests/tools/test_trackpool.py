@@ -27,4 +27,12 @@ with tempfile.TemporaryDirectory() as out:
     left = {n.split(".")[0].replace("_top", "").replace("_route", "") for n in os.listdir(out)}
     assert left == {"algo_1", "algo_2", "pool", "retired"}, left
     assert [r["id"] for r in json.load(open(os.path.join(out, "retired.json")))] == ["algo_2"]
+with tempfile.TemporaryDirectory() as out, tempfile.TemporaryDirectory() as raced:
+    rows = [{**track(out, "algo_1"), "generator": "now"}, {**track(out, "algo_2"), "generator": "now"}, {**track(out, "algo_3"), "generator": "before"}]
+    tp.write_list(out, "pool.json", rows)
+    open(os.path.join(raced, "algo_2"), "w").close()
+    tp.retire(out, raced, "now")
+    assert [r["id"] for r in tp.read_list(out, "pool.json")] == ["algo_1"], "raced, or from another generator: out"
+    assert [r["id"] for r in tp.read_list(out, "retired.json")] == ["algo_2", "algo_3"], "but still there to be fetched"
+    assert os.listdir(raced) == []
 print("ok")

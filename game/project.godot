@@ -15,6 +15,7 @@ boot_splash/stretch_mode=4
 
 [autoload]
 
+Update="*res://scripts/autoload/update.gd"
 Game="*res://scripts/autoload/game.gd"
 Sound="*res://scripts/autoload/sound.gd"
 

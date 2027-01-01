@@ -7,6 +7,7 @@ import math
 
 import numpy as np
 
+import exact
 import scenery
 from surfaces import MARKINGS, SURFACES, WIDE
 
@@ -27,11 +28,12 @@ def lay(c):
     berm = np.array([SURFACES[p["surface"]]["berm"] for p in c["paving"]])
     which = np.minimum((metres / third).astype(int), 2)
     mix = scenery.sector_weights(metres if closed else np.clip(metres, scenery.BLEND / 2, race - scenery.BLEND / 2), race)
-    bare = mix.T @ np.array([lin(p["verge"]) for p in c["paving"]])
+    bare = exact.dot(mix.T, np.array([lin(p["verge"]) for p in c["paving"]]))
     walk = lin("a8a296")  # the footways of a bridge
     lamps = np.ones(n)
     if th.get("lamps"):
-        lamps += 1.6 * np.maximum(np.cos((c["s"] % 36.0) / 36.0 * 2 * math.pi), 0.0) ** 3
+        lit = np.maximum(exact.cos((c["s"] % 36.0) / 36.0 * 2 * math.pi), 0.0)
+        lamps += 1.6 * lit * lit * lit
 
     # the grid of points: across the road from the left verge to the right one
     outs = [m for m, _ in VERGE]
@@ -42,7 +44,7 @@ def lay(c):
     grid = c["across_road"](lat)
     first, last = len(outs), wide - len(outs) - 1  # the columns of the road's two edges
     solid = grid.copy()  # what a wheel would touch: without the heaped sides
-    heap = (mix.T @ berm) * ~(c["bridge"] | c["tunnel"])
+    heap = exact.dot(mix.T, berm) * ~(c["bridge"] | c["tunnel"])
     for k in (first - 1, last + 1):
         grid[:, k, 1] += heap
 
@@ -75,16 +77,17 @@ def lay(c):
     if not closed:
         d_along[0], d_along[-1] = d_along[1], d_along[-2]
     normal = np.cross(np.gradient(grid, axis=1), d_along)
-    normal /= np.maximum(np.linalg.norm(normal, axis=2, keepdims=True), 1e-9)
+    normal /= np.maximum(exact.norm(normal, axis=2, keepdims=True), 1e-9)
     normal = np.where(normal[..., 1:2] < 0, -normal, normal)
-    day = 0.8 * np.maximum(normal @ soup.sun, 0.0) + 0.1 * (normal @ soup.sun + 1.0)
+    facing = exact.dot(normal, soup.sun)
+    day = 0.8 * np.maximum(facing, 0.0) + 0.1 * (facing + 1.0)
     level = 0.8 * max(soup.sun[1], 0.0) + 0.1 * (soup.sun[1] + 1.0)
     wear = scenery.noise(x, z, 0.16, 0.9) * 0.6 + scenery.noise(x, z, 0.043, 2.2)
     shade = (1.0 + 0.04 * wear) * lamps[:, None] * (0.35 + day) / (0.35 + level)
     lands = np.zeros((n, wide, 3))
     for k in range(wide):
         beyond = max(-across[k], across[k])
-        t = np.interp(beyond, outs, [t for _, t in VERGE]) if beyond else 0.0
+        t = exact.interp(beyond, outs, [t for _, t in VERGE]) if beyond else 0.0
         t = np.clip(t + 0.2 * wear[:, k] * (0 < t < 1), 0, 1)[:, None]
         tint = bare * (1 - t) + land[:, k] * t
         tint = np.where(c["bridge"][:, None], walk * (0.92 if beyond and beyond < 1.0 else 1.0), tint)
@@ -141,7 +144,7 @@ def pack(piece, blob):
     for part in (np.round(p * 128) / 128, custom, uv, uv2):
         blob.extend(part.tobytes() if part.dtype == np.uint8 else part.astype(np.float32).tobytes())
     blob.extend(index.astype(np.int32).tobytes())
-    return dict(c=((lo + hi) / 2).round(2).tolist(), r=round(float(np.linalg.norm(hi - lo)) / 2, 2), sector=piece["sector"], skin=piece["skin"], last=piece["last"],
+    return dict(c=((lo + hi) / 2).round(2).tolist(), r=round(float(exact.norm(hi - lo)) / 2, 2), sector=piece["sector"], skin=piece["skin"], last=piece["last"],
                 offset=offset, points=len(p), corners=int(index.size))
 
 

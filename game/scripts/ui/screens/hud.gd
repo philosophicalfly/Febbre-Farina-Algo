@@ -15,6 +15,9 @@ const Minimap := preload("res://scripts/ui/widgets/minimap.gd")
 
 const EDGE := Vector2(56, 44)
 const NOTICE_HOLD := 1.8
+const PING_GOOD := 80 ## ms: green below
+const PING_FAIR := 160 ## ms: yellow up to here
+const PING_SILENT := 1.0 ## seconds without a word from the server
 
 const SectorStrip := preload("res://scripts/ui/widgets/sector_strip.gd")
 var _sectors: SectorStrip
@@ -37,6 +40,8 @@ var _map_card: PaperCard
 var _map_name: Label
 var _mode_label: Label
 var _minimap: Minimap
+var _ping_card: PaperCard ## online, under the map card
+var _ping: Label
 
 var _tc := Control.new()
 var _tc_inner := Control.new()
@@ -121,6 +126,14 @@ func _build_top_left() -> void:
 	head.add_child(_map_name)
 	_mode_label = UITheme.make_label("", UITheme.tracked(UITheme.FONT_UI, 3), UITheme.HEAD, Color(UITheme.INK, 0.85))
 	head.add_child(_mode_label)
+	_ping_card = PaperCard.new()
+	_ping_card.padding = Vector4(26, 8, 28, 8)
+	_ping_card.radius = 16.0
+	_ping_card.position.y = TOP_CARD_H + 14.0
+	_ping_card.visible = false
+	_tl_inner.add_child(_ping_card)
+	_ping = UITheme.make_label("", UITheme.tracked(UITheme.FONT_UI, 2), UITheme.BODY, UITheme.INK)
+	_ping_card.add_child(_ping)
 
 
 func _build_top_centre() -> void:
@@ -268,6 +281,17 @@ func setup(map_id: String, mode: String) -> void:
 	_notice.visible = false
 
 
+## How good the connection is: green, yellow or red, red also when nothing comes through.
+func _show_ping(online: Node) -> void:
+	_ping_card.visible = online != null and online.racing
+	if not _ping_card.visible:
+		return
+	var silent: bool = online.client == null or online.client.quiet > PING_SILENT
+	var ms := 0 if silent else int(online.client.clock.rtt_ms)
+	_ping.text = "NO CONNECTION" if silent else "PING  %d MS" % ms
+	_ping.label_settings.font_color = UITheme.RED if silent or ms > PING_FAIR else SectorStrip.YELLOW if ms >= PING_GOOD else UITheme.LIVELY
+
+
 func show_hud() -> void:
 	if shown:
 		return
@@ -382,6 +406,7 @@ func _process(delta: float) -> void:
 	if driver != null:
 		_nitro.show_nitro(driver.nitro, driver.nitro_left > 0.0, driver.bottle_shown())
 
+	_show_ping(game.online)
 	_timer_card.position.x = -_timer_card.size.x
 	if narrow:
 		_squeeze_sectors()

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """A server under steady use: soak.py [--minutes 60]
 
-Two shards, a track pool that changes every few minutes, and four players' groups that race again and
+Two shards, a track pool that replaces every track raced, and four players' groups that race again and
 again on a rough line, some of them crashing, losing the link, leaving or coming late; now and then an
 attack. Memory and disk must stay flat, every room must go, and nothing may write a script error."""
 import argparse
@@ -22,14 +22,14 @@ ROUGH = lab.ROUGH
 
 class Soak(lab.Lab):
     def __init__(self):
-        lab.CASES["soak"] = lab.Case("soak", [(2, ROUGH, None, "")] * 3, env={"SHARDS": "2", "TRACKS": "ff-lab-soak", "PER_ADDRESS": "20"})
+        lab.CASES["soak"] = lab.Case("soak", [(2, ROUGH, None, "")] * 3, env={"SHARDS": "2", "TRACKS": "ff-lab-soak", "RACED": "/srv/raced", "PER_ADDRESS": "20"})
         super().__init__("soak", 1)
         self.races = {"ok": 0, "not": 0}
 
     def play(self, service, until):
         while time.time() < until:
             trouble = random.choice(TROUBLE)
-            done = self.compose(*lab.script(service, "netbot", "--count", "2", "--create", "--max", str(random.choice([4, 8, 16])), "--bots",
+            done = self.compose(*lab.script(service, "netbot", "--count", "2", "--create", "--bots",
                                             "--expect", "2", "--seconds", "240", *trouble.split()))
             self.races["ok" if done.returncode == 0 else "not"] += 1
             if done.returncode or "SCRIPT ERROR" in done.stdout + done.stderr:
@@ -51,8 +51,8 @@ class Soak(lab.Lab):
 
     def soak(self, minutes):
         subprocess.run(["docker", "volume", "create", "ff-lab-soak"], check=True, capture_output=True)
-        pool = subprocess.run(["docker", "run", "-d", "--rm", "--platform", "linux/" + lab.ARCH, "-v", "ff-lab-soak:/srv/tracks", "ff-tools", "python3",
-                               "/tools/trackpool.py", "--out", "/srv/tracks", "--size", "4", "--rotate-hours", "0.08"],
+        pool = subprocess.run(["docker", "run", "-d", "--rm", "--platform", "linux/" + lab.ARCH, "-v", "ff-lab-soak:/srv/tracks", "-v", "ff-lab-raced:/srv/raced", "ff-tools", "python3",
+                               "/tools/trackpool.py", "--out", "/srv/tracks", "--size", "4", "--raced", "/srv/raced"],
                               check=True, capture_output=True, text=True).stdout.strip()
         os.makedirs(self.dir, exist_ok=True)
         open(os.path.join(self.dir, "failed.log"), "w").close()
@@ -77,7 +77,7 @@ class Soak(lab.Lab):
             json.dump(samples, open(os.path.join(self.dir, "samples.json"), "w"))
             self.compose("down", "-t", "1")
             subprocess.run(["docker", "stop", "-t", "1", pool], capture_output=True)
-            subprocess.run(["docker", "volume", "rm", "ff-lab-soak"], capture_output=True)
+            subprocess.run(["docker", "volume", "rm", "ff-lab-soak", "ff-lab-raced"], capture_output=True)
         third = max(1, len(samples) // 3)
         early, late = (sum(s[0] for s in part) / len(part) for part in (samples[third:2 * third] or samples, samples[-third:]))
         print("races ok %d, not %d | memory MB: start %.0f, middle third %.0f, last third %.0f, highest %.0f | tracks MB: highest %d | rooms left %d | hangs %d"
