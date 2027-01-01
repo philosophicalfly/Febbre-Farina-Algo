@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Running water, smoke and rows of arches: python3 tests/tools/test_moving.py"""
+import glob
 import json
 import math
 import os
@@ -58,7 +59,7 @@ for gid, item in (("wt_jp_2", "senbon_torii"), ("wt_mx_1", "papel_picado_banners
     build_world.Items.arch = watched
     with tempfile.TemporaryDirectory() as out:
         build_world.build(tid, out)
-        with open(os.path.join(out, gid + ".scene.json")) as f:
+        with open(glob.glob(os.path.join(out, gid + "-*.scene.json"))[0]) as f:
             meta = json.load(f)
     build_world.Items.arch = arch
     if item:

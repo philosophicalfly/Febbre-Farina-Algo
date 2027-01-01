@@ -29,3 +29,38 @@ func test_a_built_track_drives_on_the_shipped_road(t) -> void:
 	var shipped := TrackData.load_world(id)
 	t.ok(world.track.built_s == shipped.track.built_s and world.obstacles.size() == shipped.obstacles.size(), "road and roadside as shipped")
 	world.free()
+
+
+func test_scenery_of_another_road_is_never_shown(t) -> void:
+	var own := AlgoLib.built_dir
+	AlgoLib.built_dir = "user://test_world"
+	DirAccess.make_dir_recursive_absolute(AlgoLib.built_dir)
+	for name: String in ["wt_br_2.scene.json", "wt_br_2-00000000.scene.json"]:
+		FileAccess.open(AlgoLib.built_dir.path_join(name), FileAccess.WRITE).store_string("{}")
+	t.ok(not AlgoLib.built("wt_br_2"), "built for another road")
+	FileAccess.open(AlgoLib.path("wt_br_2", ".scene.json"), FileAccess.WRITE).store_string("{}")
+	t.ok(AlgoLib.built("wt_br_2"), "built for this one")
+	AlgoLib._empty(AlgoLib.built_dir)
+	AlgoLib.built_dir = own
+
+
+func test_a_new_game_brings_its_own_generator(t) -> void:
+	var home := "user://test_generator"
+	DirAccess.make_dir_recursive_absolute(home + "/old")
+	for old: String in ["/version", "/build.py", "/old/gone.py"]: # left by the game before, which had the same version number
+		FileAccess.open(home + old, FileAccess.WRITE).store_string("1")
+	for made: String in ["one", "two"]:
+		var zip := ZIPPacker.new()
+		zip.open("user://test.zip")
+		zip.start_file("build.py")
+		zip.write_file(made.to_utf8_buffer())
+		zip.close_file()
+		zip.close()
+		AlgoLib._unpack("user://test.zip", home)
+		t.ok(FileAccess.get_file_as_string(home + "/build.py") == made, "the generator of game " + made)
+		t.ok(not FileAccess.file_exists(home + "/old/gone.py"), "nothing of the old one")
+	DirAccess.remove_absolute(home + "/build.py")
+	AlgoLib._unpack("user://test.zip", home)
+	t.ok(not FileAccess.file_exists(home + "/build.py"), "the same game does not unpack it again")
+	AlgoLib._empty(home)
+	DirAccess.remove_absolute("user://test.zip")

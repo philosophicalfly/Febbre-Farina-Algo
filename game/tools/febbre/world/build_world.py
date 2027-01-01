@@ -8,7 +8,8 @@ each road.
 
     python3 tools/febbre/world/build_world.py --only wt_br_1 --out DIR [--progress FILE] [--duty FILE]
 
-builds the scenery of those draws on the player's machine: <id>.view, <id>.bin.gz, <id>_shade.gz and, last, <id>.scene.json."""
+builds the scenery of those draws on the player's machine: <id>.view, <id>.bin.gz, <id>_shade.gz and, last,
+<id>-ROAD.scene.json, where ROAD is the checksum of the road it stands beside."""
 import argparse
 import gzip
 import json
@@ -258,13 +259,18 @@ def put(path, data):
     os.replace(path + ".tmp", path)
 
 
+def road_of(meta, blob):
+    """The samples of the road, which all files of a track share."""
+    line = meta["track"]
+    return bytes(blob[line["offset"]:line["offset"] + line["bytes"]])
+
+
 def ship(meta, blob, data, th, way, world):
     """The files the game comes with. The road and what stands on it are the same for everyone, so a player's own
     build takes them from here."""
     path = os.path.join(OUT, meta["card"]["id"])
-    line = meta["track"]
-    road = blob[line["offset"]:line["offset"] + line["bytes"]]
-    put(path + ".road.gz", gzip.compress(bytes(road), 9, mtime=0))
+    road = road_of(meta, blob)
+    put(path + ".road.gz", gzip.compress(road, 9, mtime=0))
     data.update(land=world["land"], placed=world["placed"])
     at.card(path, th, data, way)
     slim = {key: meta[key] for key in SHIPPED}
@@ -273,12 +279,13 @@ def ship(meta, blob, data, th, way, world):
 
 
 def keep(out, meta, blob, shade):
-    """The files built on the player's machine; scene.json last, for it says the others are whole."""
+    """The files built on the player's machine; scene.json last, for it says the others are whole. It is named after its
+    road: the game shows no scenery that was made for another one (algo_lib.gd `path`)."""
     path = os.path.join(out, meta["card"]["id"])
     preview.write(path, meta, blob)
     put(path + ".bin.gz", fast.pack(bytes(blob)))
     put(path + "_shade.gz", fast.pack(shade))
-    put(path + ".scene.json", json.dumps(meta, separators=(",", ":")).encode())
+    put("%s-%08x.scene.json" % (path, zlib.crc32(road_of(meta, blob))), json.dumps(meta, separators=(",", ":")).encode())
 
 
 def build(tid, out="", tell=lambda *_: None):

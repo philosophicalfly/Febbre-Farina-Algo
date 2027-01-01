@@ -9,7 +9,7 @@ const PREFIX := "algo_"
 ## WORLD_DIR, the scenery is built on the player's machine into `built_dir` (world_forge.gd).
 const WORLD := "wt_"
 const WORLD_DIR := "res://assets/world/tracks"
-const WORLD_BUILD := 4 ## up when the builder's output changes: what was built before is built again
+const WORLD_BUILD := 5 ## up when the builder's output changes: what was built before is built again
 const BUILT: Array[String] = [".scene.json", ".bin.gz", "_shade.gz", ".view"]
 const SUFFIXES: Array[String] = [".json", ".bin.gz", "_top.png", "_route.json"]
 const NAME_MAX := 22
@@ -20,6 +20,7 @@ const PER_STYLE := 2
 const VERSION := 12 ## of the generator (algo_tracks.py VERSION)
 
 static var _cards: Dictionary = {}
+static var _roads: Dictionary = {} ## World Tour track -> the checksum of its road
 ## Tool runs set this so that they never touch the player's tracks.
 static var dir := "user://algo"
 static var built_dir := "user://world/v%d" % WORLD_BUILD
@@ -43,10 +44,23 @@ static func built(id: String) -> bool:
 
 static func path(id: String, suffix: String) -> String:
 	var home := (built_dir if suffix in BUILT else WORLD_DIR) if is_world(id) else dir
+	if suffix == ".scene.json": # the scenery of another road has another name: it is never shown
+		suffix = "-%s%s" % [_road_sum(id), suffix]
 	var own := "%s/%s%s" % [home, id, suffix]
 	# a track fetched for an online race lives apart: it is never saved, listed or pruned
 	var fetched := "%s/%s%s" % [NET_DIR, id, suffix]
 	return fetched if not FileAccess.file_exists(own) and FileAccess.file_exists(fetched) else own
+
+
+## The CRC-32 of a shipped road, which gzip keeps before the last four bytes (build_world.py `keep`).
+static func _road_sum(id: String) -> String:
+	if not _roads.has(id):
+		var road := FileAccess.open(path(id, ".road.gz"), FileAccess.READ)
+		if road == null:
+			return ""
+		road.seek_end(-8)
+		_roads[id] = "%08x" % road.get_32()
+	return _roads[id]
 
 
 static func exists(id: String) -> bool:
@@ -305,19 +319,29 @@ static func tool_path(script: String) -> String:
 	return ProjectSettings.globalize_path(("user://generator/" if FileAccess.file_exists(PACKED) else "res://tools/febbre/") + script)
 
 
-## A build carries the generator in the game's pack, where no Python can read: it is unpacked once for each version.
-static func _unpack() -> void:
-	var mark := "user://generator/version"
-	var version := FileAccess.get_file_as_string("res://version.txt")
-	if not FileAccess.file_exists(PACKED) or FileAccess.file_exists(mark) and FileAccess.get_file_as_string(mark) == version:
+## A build carries the generator in the game's pack, where no Python can read: it is unpacked whenever it is not the one
+## unpacked last, and nothing of that one stays.
+static func _unpack(packed := PACKED, home := "user://generator") -> void:
+	var mark := home + "/version"
+	var version := FileAccess.get_md5(packed)
+	if not FileAccess.file_exists(packed) or FileAccess.file_exists(mark) and FileAccess.get_file_as_string(mark) == version:
 		return
-	DirAccess.remove_absolute(mark)
+	DirAccess.make_dir_recursive_absolute(home)
+	_empty(home)
 	var zip := ZIPReader.new()
-	zip.open(PACKED)
+	zip.open(packed)
 	for file in zip.get_files():
-		DirAccess.make_dir_recursive_absolute("user://generator".path_join(file.get_base_dir()))
-		FileAccess.open("user://generator".path_join(file), FileAccess.WRITE).store_buffer(zip.read_file(file))
+		DirAccess.make_dir_recursive_absolute(home.path_join(file.get_base_dir()))
+		FileAccess.open(home.path_join(file), FileAccess.WRITE).store_buffer(zip.read_file(file))
 	FileAccess.open(mark, FileAccess.WRITE).store_string(version)
+
+
+static func _empty(folder: String) -> void:
+	for inner in DirAccess.get_directories_at(folder):
+		_empty(folder.path_join(inner))
+		DirAccess.remove_absolute(folder.path_join(inner))
+	for file in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(file))
 
 
 ## The Python that runs the generator: one with numpy and Pillow, shipped with the game, from an environment

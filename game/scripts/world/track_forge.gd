@@ -150,6 +150,8 @@ func _process(delta: float) -> void:
 		shares = p.get("shares", {})
 		if bool(p.get("finished", false)):
 			_pid = -1
+			if ids.any(func(id: String) -> bool: return AlgoLib.exists(id) and not AlgoLib.up_to_date(id)):
+				failed = "The track generator is not this game's." # building on would never fill the shelf
 			changed.emit()
 			return
 	if not alive:
@@ -169,11 +171,11 @@ func _top_up(delta: float) -> void:
 	if _idle_wait > 0.0 or not Game.persistent or failed != "" or Game.driving():
 		return
 	_idle_wait = 4.0
+	if Game.state == Game.State.MENU:
+		AlgoLib.prune((Game.championship["tracks"] as Array) + [Game.map_id])
 	var short := AlgoLib.missing_styles()
 	if not short.is_empty():
 		begin(randi_range(1, 9_000_000), short)
-	elif Game.state == Game.State.MENU:
-		AlgoLib.prune((Game.championship["tracks"] as Array) + [Game.map_id])
 
 
 ## How far the furthest track of `style` now being built has got (0 when none is).
