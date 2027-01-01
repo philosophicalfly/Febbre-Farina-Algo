@@ -1,7 +1,7 @@
 extends CanvasLayer
 ## The first thing the game shows: the maker's logo on black, swinging slowly while lightning leaves it, as on
 ## daleo.tech. Behind it the rest is loaded in threads, and the opening (splash.gd) gets ready under it: it is this
-## scene's curtain() that lets it start. The engine's boot picture is this scene at its first moment, so the logo is
+## scene's leave() that lets it start. The engine's boot picture is this scene at its first moment, so the logo is
 ## there from the start (tools/build/daleo_boot.gd).
 
 const MAIN := "res://scenes/main.tscn"
@@ -29,7 +29,6 @@ var _bolts: Array = [] ## [mesh, born (s), life (s)]
 var _nudge := Vector3.ZERO
 var _next := FIRST_BOLT
 var _time := 0.0
-var _wanted: Array[String] = [] ## files on their way
 var _held: Array[Resource] = [] ## loaded ones, kept until the game has them
 var _ready_to_leave := false
 
@@ -41,7 +40,7 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred(MAIN)
 		set_process(false)
 		return
-	_want(MAIN)
+	_load_game()
 
 
 func _build() -> void:
@@ -140,10 +139,10 @@ func _strike() -> void:
 	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
 	var way := Vector3.RIGHT.rotated(Vector3.BACK, randf() * TAU)
 	var main := _path(MARK_AT, way, randf_range(1.1, 2.6))
-	_tube(mesh, main, 0.016)
+	_ribbon(mesh, main, 0.016)
 	for k in randi_range(1, 2):
 		var from := main[randi_range(2, JOINTS - 3)]
-		_tube(mesh, _path(from, way.rotated(Vector3.BACK, randf_range(-1.0, 1.0)), randf_range(0.4, 0.9)), 0.008)
+		_ribbon(mesh, _path(from, way.rotated(Vector3.BACK, randf_range(-1.0, 1.0)), randf_range(0.4, 0.9)), 0.008)
 	mesh.surface_end()
 	var bolt := MeshInstance3D.new()
 	bolt.mesh = mesh
@@ -169,7 +168,7 @@ static func _path(from: Vector3, way: Vector3, long: float) -> PackedVector3Arra
 
 
 ## A ribbon along `path`, `half` wide to either side, running out to a point.
-static func _tube(mesh: ImmediateMesh, path: PackedVector3Array, half: float) -> void:
+static func _ribbon(mesh: ImmediateMesh, path: PackedVector3Array, half: float) -> void:
 	for k in path.size() - 1:
 		var across := (path[k + 1] - path[k]).cross(Vector3.BACK).normalized() * half
 		var a := across * (1.0 - float(k) / (path.size() - 1))
@@ -180,32 +179,30 @@ static func _tube(mesh: ImmediateMesh, path: PackedVector3Array, half: float) ->
 
 # ---------------------------------------------------------------- what goes on behind it
 
-func _want(file: String) -> void:
-	ResourceLoader.load_threaded_request(file)
-	_wanted.append(file)
+func _load_game() -> void:
+	await _fetch([MAIN])
+	await _fetch(load("res://scripts/ui/screens/splash.gd").files()) # its scripts came with MAIN
+	_start()
+
+
+func _fetch(files: Array[String]) -> void:
+	for file in files:
+		ResourceLoader.load_threaded_request(file)
+	for file in files:
+		while ResourceLoader.load_threaded_get_status(file) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await get_tree().process_frame
+		_held.append(ResourceLoader.load_threaded_get(file))
 
 
 func _process(delta: float) -> void:
 	_time += minf(delta, 0.05)
 	_storm()
 	show_at(_time)
-	if _wanted.is_empty() or _wanted.any(func(file: String) -> bool:
-			return ResourceLoader.load_threaded_get_status(file) == ResourceLoader.THREAD_LOAD_IN_PROGRESS):
-		return
-	for file in _wanted:
-		_held.append(ResourceLoader.load_threaded_get(file))
-	var first := _held.size() == 1
-	_wanted.clear()
-	if first: # its scripts are there now, which say what the opening needs
-		for file: String in load("res://scripts/ui/screens/splash.gd").files():
-			_want(file)
-	else:
-		_start()
 
 
 func _start() -> void:
 	var main: Node = (_held[0] as PackedScene).instantiate()
-	main.curtain = self
+	main.maker_logo = self
 	get_tree().root.add_child(main)
 	get_tree().current_scene = main
 

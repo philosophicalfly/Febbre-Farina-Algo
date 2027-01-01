@@ -14,8 +14,8 @@ const UPHOLSTERY: Array[Color] = [Color("9a6a3c"), Color("c2b08a"), Color("7d1f2
 static var _window: ShaderMaterial
 
 
-## `who` sits at its wheel (Pilot.seat_any). Returns {"tail": Array[ShaderMaterial], "head": Array[ShaderMaterial]} for CarFX.
-static func apply(car: Car, who := randi()) -> Dictionary:
+## Returns {"tail": Array[ShaderMaterial], "head": Array[ShaderMaterial]} for CarFX.
+static func apply(car: Car) -> Dictionary:
 	var lights := {"tail": [], "head": []}
 	var visuals := car.get_node_or_null(^"Visuals") as CarVisuals
 	if visuals == null or visuals.model == null:
@@ -53,7 +53,7 @@ static func apply(car: Car, who := randi()) -> Dictionary:
 	# re-apply the livery on top of the converted paint (duplicates per car)
 	visuals.apply_livery(car.livery_primary, car.livery_secondary)
 	CarPlates.add(car)
-	Pilot.seat_any(car, who)
+	Pilot.seat_any(car, randi())
 	return lights
 
 

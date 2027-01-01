@@ -1030,12 +1030,17 @@ def extras(sh, bm, tree, cowl):
 
 # ---------------------------------------------------------------- assembly
 
-def build(cid):
+def shape_of(cid):
     spec = dict(CARS[cid], id=cid)
+    fit_arches(spec)
+    return Shape(spec)
+
+
+def build(cid):
+    sh = shape_of(cid)
+    spec = sh.spec
     bpy.ops.wm.read_factory_settings(use_empty=True)
     materials(spec)
-    fit_arches(spec)
-    sh = Shape(spec)
 
     def half(y):
         return belt_half(sh, y)

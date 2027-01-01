@@ -18,6 +18,9 @@ const NAMES_PATH := "res://assets/names_it.json"
 ## Always on the grid, and always the six fastest, in an order drawn for each championship or race.
 const STARS: Array[String] = ["Tony Zanella", "Bella Tartari", "Ma Antonio", "Chico Ambrosini",
 		"Judith Rosetta", "Valente Bardini"]
+const STAR_WOMEN: Array[String] = ["Bella Tartari", "Judith Rosetta"]
+
+static var _names: Dictionary = {} ## "male", "female", "surnames"
 
 
 static func shuffled(list: Array, dice: RandomNumberGenerator) -> Array:
@@ -30,10 +33,22 @@ static func shuffled(list: Array, dice: RandomNumberGenerator) -> Array:
 	return out
 
 
+static func _lists() -> Dictionary:
+	if _names.is_empty():
+		_names = JSON.parse_string(FileAccess.get_file_as_string(NAMES_PATH))
+	return _names
+
+
+## Some first names are in both lists: those are men.
+static func is_woman(full_name: String) -> bool:
+	var first := full_name.get_slice(" ", 0)
+	return full_name in STAR_WOMEN or (first in _lists()["female"] and not first in _lists()["male"])
+
+
 ## The names of all of them, strongest first: the six regulars in a fresh order, then "First Surname", a man
 ## or a woman with a matching first name.
 static func names(dice: RandomNumberGenerator) -> Array:
-	var lists: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(NAMES_PATH))
+	var lists := _lists()
 	var out := shuffled(STARS, dice)
 	var taken := STARS.map(func(star: String) -> String: return star.get_slice(" ", 1))
 	for surname: String in shuffled(lists["surnames"], dice):

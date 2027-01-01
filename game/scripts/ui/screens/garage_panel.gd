@@ -172,7 +172,7 @@ func _sync_car() -> void:
 
 
 func _locked() -> bool:
-	return UIApi.game().gems_missing(_cars[_at]) > 0
+	return UIApi.game().is_locked(_cars[_at])
 
 
 func _confirm() -> void:

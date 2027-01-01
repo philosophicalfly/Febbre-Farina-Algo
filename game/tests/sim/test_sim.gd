@@ -222,8 +222,8 @@ func test_drift_and_steering(t) -> void:
 			low = minf(low, sim.cars[0].v)
 		t.ok(low >= from * (1.0 - CarSim.DRIFT_LOSS) - 0.01, "drift %s: %.1f from %.1f" % [turn, low, from])
 		t.ok(low < from * 0.9, "the drift bleeds speed: %.1f from %.1f" % [low, from])
-	t.ok(is_equal_approx(CarSim.side_speed(0.0), CarSim.SIDE * 0.85), "grip steering 15% weaker")
-	t.ok(is_equal_approx(CarSim.side_speed(1.0), CarSim.SIDE * CarSim.DRIFT_BITE), "drift steering unchanged once it is out")
+	t.ok(is_equal_approx(CarSim.side_speed(false, 0.0), CarSim.SIDE * 0.85), "grip steering 15% weaker")
+	t.ok(is_equal_approx(CarSim.side_speed(true, CarSim.DRIFT_IN), CarSim.SIDE * CarSim.DRIFT_BITE), "drift steering unchanged once it is out")
 
 
 ## The tail takes about half a second to come all the way out, and the steering comes with it.

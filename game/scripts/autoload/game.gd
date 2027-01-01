@@ -491,7 +491,7 @@ func _take_gem(rows: Array, leaving := false) -> void:
 	var home := rows.all(func(row: Dictionary) -> bool: return row["finished"])
 	if (home or leaving) and Amethyst.won(rows):
 		world_tour.gems[map_id] = Amethyst.random()
-		var opened := CARS.find_custom(func(c: Dictionary) -> bool: return CarSpecs.gems_for(CARS.find(c)) == world_tour.gems.size())
+		var opened := range(CARS.size()).find_custom(func(i: int) -> bool: return CarSpecs.gems_for(i) == world_tour.gems.size())
 		new_car = CARS[opened] if opened >= 0 and not settings["cars_open_all"] else {}
 		_save()
 
@@ -1090,6 +1090,10 @@ func gems_missing(car: Dictionary) -> int:
 	return maxi(CarSpecs.gems_for(CARS.find(car)) - car_gems(), 0)
 
 
+func is_locked(car: Dictionary) -> bool:
+	return gems_missing(car) > 0
+
+
 ## What a locked `car` says, "" for an open one.
 func lock_text(car: Dictionary) -> String:
 	var missing := gems_missing(car)
@@ -1098,10 +1102,10 @@ func lock_text(car: Dictionary) -> String:
 
 ## A player's car that has locked makes way for the fastest open one.
 func _swap_locked_cars() -> void:
-	var open := CARS.filter(func(c: Dictionary) -> bool: return gems_missing(c) == 0)
+	var open := CARS.filter(func(c: Dictionary) -> bool: return not is_locked(c))
 	open.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["top"] > b["top"])
 	for k in 4:
-		if gems_missing(get_car(str(settings[car_key(k)]))) > 0:
+		if is_locked(get_car(str(settings[car_key(k)]))):
 			settings[car_key(k)] = open[0]["id"]
 
 

@@ -69,7 +69,8 @@ func _blown(t, id: String, speed: float, turn: float) -> Vector3:
 	for k in 120:
 		car.rotation.y = turn * k / 60.0
 		car.linear_velocity = -car.global_basis.z * speed
-		pilot._process(1.0 / 60.0)
+		pilot._move(1.0 / 60.0)
+		pilot._was = car.linear_velocity
 	var out := pilot._pull
 	car.free()
 	return out

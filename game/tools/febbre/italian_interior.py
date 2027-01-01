@@ -47,14 +47,18 @@ def slab(bm, sections, mat):
     kit.loft(bm, rings, closed=True, cap_start=True, cap_end=True, mat_fn=lambda a, j: mat, cap_mat=mat)
 
 
+def backrest(y, z):
+    """Where the backrest of a front seat at `y` is at height `z` (its middle)."""
+    return y - (z - 0.55) * 0.28
+
+
 def seat(bm, x, y, top, cushion, look):
     """A front seat: cushion, leaning backrest with bolsters, headrest. `top` is the headrest's height, `cushion` the cushion's."""
     wide, waist, bolster, loose = look["seat"]
     shoulder = top - 0.19
-    lean = 0.28
 
     def at(z, dy=0.0):
-        return (x, y - (z - 0.55) * lean + dy, z)
+        return (x, backrest(y, z) + dy, z)
 
     slab(bm, [((x, y + 0.24, cushion - 0.12), waist + 0.06, 0.52), ((x, y + 0.24, cushion), waist + 0.04, 0.50)], "Seat")
     slab(bm, [(at(0.50), waist, 0.13), (at(shoulder - 0.20), wide, 0.13), (at(shoulder), wide - 0.10, 0.09)], "Seat")

@@ -172,7 +172,7 @@ func _keep_cars() -> void:
 
 ## Whether player `i` is looking at a car that is not open yet.
 func _locked(i: int) -> bool:
-	return UIApi.game().gems_missing(UIApi.game().CARS[_index[i]]) > 0
+	return UIApi.game().is_locked(UIApi.game().CARS[_index[i]])
 
 
 ## Player `i`'s gamepad, or a negative number (keyboard, arrows, nothing).

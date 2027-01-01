@@ -183,7 +183,7 @@ static func _hub(part: Node3D, to_car: Transform3D) -> Vector4:
 static func _merge(surfaces: Array) -> ArrayMesh:
 	var importer := ImporterMesh.new()
 	for windows: bool in [false, true]:
-		importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, _merged(surfaces.filter(func(part: Array) -> bool: return part[4] == windows)), [], {}, null, "",
+		importer.add_surface(Mesh.PRIMITIVE_TRIANGLES, _merged_arrays(surfaces.filter(func(part: Array) -> bool: return part[4] == windows)), [], {}, null, "",
 				Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	importer.generate_lods(60.0, 60.0, [])
 	var mesh := importer.get_mesh()
@@ -194,7 +194,7 @@ static func _merge(surfaces: Array) -> ArrayMesh:
 	return mesh
 
 
-static func _merged(surfaces: Array) -> Array:
+static func _merged_arrays(surfaces: Array) -> Array:
 	var verts := PackedVector3Array()
 	var cols := PackedColorArray()
 	var norms := PackedVector3Array()

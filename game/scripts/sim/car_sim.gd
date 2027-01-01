@@ -120,9 +120,9 @@ static func drift_out(held: float) -> float:
 	return smoothstep(0.0, DRIFT_IN, held)
 
 
-## The wheel's sideways speed at full lock and full pace (m/s), `out` (drift_out) of the way from grip to a full drift.
-static func side_speed(out: float) -> float:
-	return SIDE * lerpf(GRIP_STEER, DRIFT_BITE, out)
+## The wheel's sideways speed at full lock and full pace (m/s), in a drift held for `held` seconds or with grip.
+static func side_speed(drifting: bool, held: float) -> float:
+	return SIDE * lerpf(GRIP_STEER, DRIFT_BITE, drift_out(held) if drifting else 0.0)
 
 
 ## One tick of a player's engine on the grid (rivals leave the line on their turbo instead).
@@ -236,7 +236,7 @@ static func drive(st: CarState, thr: float, brk: float, turn: float, drift_butto
 		st.v = move_toward(st.v, OFFROAD_TOP, 20.0 * dt)
 
 	# across the road: the wheel, the car running straight on in a bend, and knocks
-	var side := wheel * smoothstep(0.0, 30.0, st.v) * side_speed(drift_out(st.drift_t) if st.drifting else 0.0) * hold
+	var side := wheel * smoothstep(0.0, 30.0, st.v) * side_speed(st.drifting, st.drift_t) * hold
 	var into := clampf(-wheel * signf(bend), 0.0, 1.0)
 	var wide := (go_wide(st.v * PACE, sharp) / hold * (1.0 - into) + understeer(st.v * PACE, sharp, st.drifting, hold)) * signf(bend)
 	if st.crash_t >= 0.0:

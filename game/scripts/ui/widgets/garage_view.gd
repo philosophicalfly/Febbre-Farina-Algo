@@ -52,6 +52,7 @@ var _angle := 0.0
 var _stuff := Stuff.AUTO ## of what is being built
 var _rich := false ## can show shadows, reflections, glints and ink: not in small rooms or on a chip built into a processor
 var _extras: Array[Node3D] = [] ## what draws them, hidden on Low
+var _furnished := false
 var _skin := ShaderMaterial.new()
 var _floor_skin := ShaderMaterial.new()
 var _image: Node3D ## the room and the car upside down under the floor
@@ -84,9 +85,11 @@ func _ready() -> void:
 
 ## The room itself, built when its first car comes in: the game starts sooner without it.
 func furnish() -> void:
-	if view.get_child_count() == 1: # the camera
-		_build_room()
-		_set_quality()
+	if _furnished:
+		return
+	_furnished = true
+	_build_room()
+	_set_quality()
 
 
 func _set_quality() -> void:

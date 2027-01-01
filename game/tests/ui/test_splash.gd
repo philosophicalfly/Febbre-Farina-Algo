@@ -129,6 +129,5 @@ func test_the_makers_logo(t) -> void:
 	t.ok(FileAccess.file_exists(ProjectSettings.get_setting("application/boot_splash/image")), "its boot picture is there")
 	for file: String in Splash.files():
 		t.ok(ResourceLoader.exists(file), "%s can be loaded ahead" % file)
-	for file in daleo._wanted: # wait for the thread
-		ResourceLoader.load_threaded_get(file)
+	ResourceLoader.load_threaded_get(Daleo.MAIN) # wait for the thread
 	daleo.free()

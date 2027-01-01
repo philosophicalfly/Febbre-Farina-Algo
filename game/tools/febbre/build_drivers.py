@@ -67,14 +67,9 @@ def melt(k, *solids):
 
 
 def cut(k, solid, *tools):
-    def f(p):
-        d = solid(p)
-        for s in tools:
-            e = -s(p)
-            h = np.maximum(k - np.abs(d - e), 0) / k
-            d = np.maximum(d, e) + h * h * k / 4
-        return d
-    return f
+    """`solid` without the `tools`, the edges rounded over about `k`."""
+    rest = melt(k, lambda p: -solid(p), *tools)
+    return lambda p: -rest(p)
 
 
 def both(make):
@@ -144,9 +139,9 @@ def nets(d, lo, step):
     base = np.stack(np.nonzero(used), -1)
     verts = lo + step * (base + total[used] / hits[used][:, None])
     faces = []
+    one = np.eye(3, dtype=int)
     for axis in range(3):
         u, v = (axis + 1) % 3, (axis + 2) % 3
-        one = np.eye(3, dtype=int)
         i = np.stack(np.nonzero(np.diff(inside, axis=axis)), -1)
         i = i[(i[:, u] > 0) & (i[:, v] > 0) & (i[:, u] < cell[u]) & (i[:, v] < cell[v])]
         quad = np.stack([number[tuple((i - o).T)] for o in (one[u] + one[v], one[v], 0 * one[u], one[u])], -1)
@@ -205,12 +200,12 @@ def head(woman):
         return np.where(off < 0.0032, PALETTE.index("lashes"), np.where(off < 0.0078, PALETTE.index("iris"), PALETTE.index("white")))
 
     eyes = both(lambda s: ball((s * EYE[0], EYE[1], EYE[2]), 0.0152))
-    parts.append(skin("eyes", eyes, (-0.05, 0.05, 0.08), (0.05, 0.09, 0.12), 0.0014, gaze, 1400))
-    for ob in parts[-1:]:  # only what shows
-        bm = bmesh.new()
-        bm.from_mesh(ob.data)
-        bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < EYE[1] + 0.004], context="VERTS")
-        bm.to_mesh(ob.data)
+    ob = skin("eyes", eyes, (-0.05, 0.05, 0.08), (0.05, 0.09, 0.12), 0.0014, gaze, 1400)
+    bm = bmesh.new()
+    bm.from_mesh(ob.data)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.y < EYE[1] + 0.004], context="VERTS")  # only what shows stays
+    bm.to_mesh(ob.data)
+    parts.append(ob)
     thick = 0.0016 if woman else 0.0011
     edge = [(0.0160, 0.0725, 0.0965), (0.0220, 0.0835, 0.1040), (0.0315, 0.0872, 0.1068), (0.0410, 0.0828, 0.1045), (0.0480, 0.0735, 0.0990)]
     if woman:
@@ -361,7 +356,7 @@ def meet(a, b, la, lb, hint):
 def pose(at):
     """The joints of somebody sitting at the places `at` (italian_interior.places), x from their own middle."""
     def back(z):
-        return at["seat"] - (z - 0.55) * 0.28 + 0.065  # the face of the backrest
+        return interior.backrest(at["seat"], z) + 0.065  # the face of the backrest
 
     wy, wz = at["wheel"]
     neck = at["roof"] - GAP - CROWN * SIZE
@@ -430,7 +425,7 @@ def body(woman, at, name):
              skin("shirt", shirt, chest + Vector((-0.14, -0.10, -0.18)), chest + Vector((0.14, 0.12, 0.06)), 0.008, "trim", 400),
              skin("neck", neck, chest + Vector((-0.08, -0.09, -0.07)), chest + Vector((0.08, 0.14, 0.15)), 0.006, "skin", 260),
              skin("hands", melt(0.002, *hands), (low[0], at["wheel"][0] - 0.16, at["wheel"][1] - 0.13), (high[0], at["wheel"][0] + 0.13, at["wheel"][1] + 0.16), 0.0038, "skin", 1500),
-             skin("legs", melt(0.03, *legs), (low[0], low[1], low[2]), (high[0], high[1], hip.z + 0.20), 0.009, "trousers", 800),
+             skin("legs", melt(0.03, *legs), low, (high[0], high[1], hip.z + 0.20), 0.009, "trousers", 800),
              skin("shoes", melt(0.004, *shoes), (low[0], at["pedals"] - 0.16, low[2]), (high[0], high[1], interior.FLOOR + 0.18), 0.007, "shoes", 260)]
     return joined(parts, name, 1.0), j["head"]
 
@@ -448,10 +443,8 @@ def joined(parts, name, scale):
 def seats():
     """Each car's places, on its finished body."""
     out = {}
-    for cid, spec in cars.CARS.items():
-        spec = dict(spec, id=cid)
-        cars.fit_arches(spec)
-        sh = cars.Shape(spec)
+    for cid in cars.CARS:
+        sh = cars.shape_of(cid)
         at = interior.places(sh)
         at["seat"], at["pedals"], at["wheel"] = sh.fit(at["seat"]), sh.fit(at["pedals"]), (sh.fit(at["wheel"][0]), at["wheel"][1])
         out[cid] = at

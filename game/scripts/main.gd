@@ -73,7 +73,7 @@ var _split: CanvasLayer
 var _run: int = 0
 const OnlineSession := preload("res://scripts/net/online_session.gd")
 var online: OnlineSession
-var curtain: Node ## the maker's logo (ui/screens/daleo.gd), over everything while the game gets ready; null without it
+var maker_logo: Node ## the maker's logo (ui/screens/daleo.gd), over everything while the game gets ready; null in a test or with --join
 var _online_drivers: Array = [] ## by slot
 var _busy: bool = false
 var _time_tween: Tween
@@ -129,8 +129,8 @@ func _ready() -> void:
 	ui.transition.cover(0.01)
 	_busy = true
 	var args := OS.get_cmdline_user_args()
-	if curtain != null: # not in a test that brings its own tree
-		await ui.play_splash(curtain)
+	if maker_logo != null:
+		await ui.play_splash(maker_logo)
 	_enter_menu(_street(), _run)
 	_online_arguments(args)
 
@@ -463,7 +463,7 @@ func _spawn_online(grid: Dictionary) -> void:
 		_online_drivers.append(driver)
 		if i == mine:
 			car = c
-			var lights := CarLook.apply(c, hash([grid["seed"], i]))
+			var lights := CarLook.apply(c)
 			fx = CarFX.new()
 			fx.name = "CarFX"
 			add_child(fx)
@@ -475,9 +475,9 @@ func _spawn_online(grid: Dictionary) -> void:
 				"car_id": spec["id"], "colors": [paint["primary"], paint["secondary"]]}})
 	PaceBot.flatten(rivals)
 	for i in rows.size(): # the same people on everybody's screen
-		if i != mine and rows[i]["id"] == 0:
+		if rows[i]["id"] == 0:
 			Pilot.seat_named(_online_drivers[i].car, str(rows[i]["name"]))
-		elif i != mine:
+		else:
 			Pilot.seat_any(_online_drivers[i].car, hash([grid["seed"], i]))
 	if mine < 0: # watching: follow the first car
 		car = _online_drivers[0].car

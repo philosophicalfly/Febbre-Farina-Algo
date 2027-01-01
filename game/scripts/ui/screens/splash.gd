@@ -79,7 +79,9 @@ func _process(delta: float) -> void:
 		return
 	if curtain != null:
 		set_process(false)
+		_chase.render_target_update_mode = SubViewport.UPDATE_DISABLED # nobody sees it yet
 		await curtain.leave()
+		_chase.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		curtain = null
 		set_process(true)
 		set_process_input(true)

@@ -5,8 +5,7 @@ extends Node3D
 
 const MODELS := "res://assets/models/drivers.glb"
 const SHADER := preload("res://shaders/pilot.gdshader")
-const NAMES_PATH := "res://assets/names_it.json"
-const WOMEN: Array[String] = ["Bella", "Judith"] ## of the regulars, whose names are in no list
+const Bots := preload("res://scripts/sim/bots.gd")
 const OPEN_CARS: Array[String] = ["bizarro_2000"]
 ## Nobody further away than this is drawn: the windows of the other cars are solid by then (ai/pace_bot.gd).
 const SEEN := 45.0
@@ -39,6 +38,7 @@ static var _models: Dictionary = {} ## name -> Mesh, or the Transform3D of a bod
 var _car: Car
 var _skin := ShaderMaterial.new()
 var _head := Node3D.new()
+var _watched := VisibleOnScreenNotifier3D.new()
 var _open := false
 var _was := Vector3.ZERO ## the car's velocity a moment ago
 var _push := Vector3.ZERO ## what the car's moves do to the hair, smoothed
@@ -70,9 +70,7 @@ static func seat_any(car: Car, who: int) -> Pilot:
 
 ## The driver called `full_name`.
 static func seat_named(car: Car, full_name: String) -> Pilot:
-	var first := full_name.get_slice(" ", 0)
-	var lists: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(NAMES_PATH))
-	return seat(car, hash(full_name), first in WOMEN or (first in lists["female"] and not first in lists["male"]))
+	return seat(car, hash(full_name), Bots.is_woman(full_name))
 
 
 func _dress(car_id: String, who: int, woman: bool) -> void:
@@ -95,6 +93,8 @@ func _dress(car_id: String, who: int, woman: bool) -> void:
 	_add(self, "%s_%s" % [car_id, kind])
 	_head.transform = _model("%s_%s_head" % [car_id, kind])
 	add_child(_head)
+	_watched.aabb = AABB(Vector3(-0.5, -0.5, -0.5), Vector3.ONE)
+	_head.add_child(_watched)
 	_add(_head, "Head_" + kind)
 	_add(_head, "Hair_" + str(pick.call(styles(woman, _open))))
 
@@ -122,13 +122,16 @@ static func _model(model: String) -> Variant:
 
 
 func _process(delta: float) -> void:
-	if delta <= 0.0 or not is_visible_in_tree():
-		return
+	if delta > 0.0 and _watched.is_on_screen():
+		_move(delta)
+	_was = _car.linear_velocity
+
+
+func _move(delta: float) -> void:
 	var step := minf(delta, 0.05)
 	var into := _car.global_basis.inverse()
 	var velocity := _car.linear_velocity
 	_push = _push.lerp(into * (velocity - _was) / delta * -THROW, 1.0 - exp(-12.0 * step))
-	_was = velocity
 	var most := OUTSIDE if _open else INSIDE
 	var goal := _push.limit_length(most)
 	if _open:
