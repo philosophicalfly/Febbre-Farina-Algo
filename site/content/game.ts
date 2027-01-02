@@ -14,7 +14,7 @@ export const CONTROLS = [
 export const FAQ = [
   {
     q: "What is Febbre Farina?",
-    a: "An arcade racing game in the style of the nineties, with thirteen Italian cars to start with and more to unlock. You race fifteen rivals in a World Tour, a championship or a quick race, or drive alone against the clock.",
+    a: "An arcade racing game in the style of the nineties, with fourteen Italian cars to start with and more to unlock. You race fifteen rivals in a World Tour, a championship or a quick race, or drive alone against the clock.",
   },
   {
     q: "Can I play with friends on one screen?",

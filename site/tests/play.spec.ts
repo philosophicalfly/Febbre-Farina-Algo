@@ -20,6 +20,12 @@ test("the garage changes car and paint, and revs", async ({ page }) => {
   await page.keyboard.down("Space");
   await v8;
   await page.keyboard.up("Space");
+  const v12 = page.waitForResponse(/v12\.mp3/);
+  await page.getByRole("button", { name: "Cavallari 256" }).click();
+  await page.getByRole("button", { name: "Hold to rev it" }).focus();
+  await page.keyboard.down("Space");
+  await v12;
+  await page.keyboard.up("Space");
 });
 
 test("a car chosen while the last one's engine loads is the one that is heard", async ({ page }) => {

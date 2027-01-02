@@ -17,55 +17,30 @@ const GAME = path.join(REPO, "game/assets");
 const PUBLIC = path.join(SITE, "public");
 
 // The cars the site shows, by the game's ids.
-const CARS = ["fido_cupola", "fido_bravata", "elfa_gvt", "mascherati_racer", "tomatti_tiger", "cavallari_f535"];
+const CARS = ["fido_cupola", "fido_bravata", "elfa_gvt", "mascherati_racer", "tomatti_tiger", "cavallari_f535", "cavallari_256", "lataura_devil"];
 // The others stay a secret: only their shapes reach the browser, in files without a name.
 const LOCKED = {
   i5: ["lanza_cappa", "fido_maretta", "elfa_561"],
   v6: ["rino_ginevra", "mascherati_merat", "elfa_gvt6", "elfa_zs"],
   v8: ["bizarro_2000", "cavallari_f04", "mascherati_nordi", "mascherati_catorode", "lanza_256"],
-};
-
-/** Where a maker's sign sits on a nose: its lowest and highest point in metres. The site leaves it off. */
-const SIGNS = { mascherati_racer: [0.59, 0.72] };
-/** The same for the small pictures: bumper and grille painted over it. */
-const PATCHES = {
-  mascherati_racer: '<path d="M60 120L72 123V127L60 124.5Z" fill="#8f1114"/><path d="M58 103L80 105V126L58 121Z" fill="#1c1f22"/>',
+  v12: ["pago_vento", "dermoro_16", "buggio_100", "zago_rexo"],
 };
 
 const io = new NodeIO()
   .registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ "meshopt.decoder": MeshoptDecoder, "meshopt.encoder": MeshoptEncoder });
 
-function removeSign(doc, [low, high]) {
-  const inSign = ([x, y, z]) => Math.abs(x) < 0.06 && y > low && y < high && z < -1.8;
-  const body = doc.getRoot().listNodes().find((n) => n.getName() === "Body").getMesh();
-  const chrome = body.listPrimitives().find((p) => p.getMaterial().getName() === "Chrome");
-  const [points, indices] = [chrome.getAttribute("POSITION"), chrome.getIndices()];
-  const kept = [];
-  for (let i = 0; i < indices.getCount(); i += 3) {
-    const corners = [0, 1, 2].map((k) => indices.getScalar(i + k));
-    if (!corners.every((c) => inSign(points.getElement(c, [])))) kept.push(...corners);
-  }
-  indices.setArray(Uint32Array.from(kept));
-}
-
 async function cars() {
   for (const slug of CARS) {
     const doc = await io.read(path.join(GAME, "models/car", `${slug}.glb`));
     await doc.transform(dedup(), weld());
-    if (SIGNS[slug]) removeSign(doc, SIGNS[slug]);
     await doc.transform(
       simplify({ simplifier: MeshoptSimplifier, ratio: 0.6, error: 0.0004 }),
       prune(),
       meshopt({ encoder: MeshoptEncoder, level: "high" }),
     );
     await io.write(path.join(PUBLIC, "models", `${slug}.glb`), doc);
-    const { data: picture, info } = await sharp(path.join(GAME, "ui/cars", `${slug}.png`)).trim().toBuffer({ resolveWithObject: true });
-    const patch = `<svg xmlns="http://www.w3.org/2000/svg" width="${info.width}" height="${info.height}">${PATCHES[slug] ?? ""}</svg>`;
-    await sharp(picture)
-      .composite([{ input: Buffer.from(patch) }])
-      .webp({ quality: 88 })
-      .toFile(path.join(PUBLIC, "models", `${slug}.webp`));
+    await sharp(path.join(GAME, "ui/cars", `${slug}.png`)).trim().webp({ quality: 88 }).toFile(path.join(PUBLIC, "models", `${slug}.webp`));
   }
 }
 
@@ -157,7 +132,7 @@ async function engines() {
   const slot = (loop) => Buffer.concat([loop, loop]).subarray(0, layout.slot * RATE * 2);
   const pack = (name, parts) =>
     execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "s16le", "-ar", `${RATE}`, "-ac", "1", "-i", "-", "-b:a", "96k", path.join(PUBLIC, "audio", `${name}.mp3`)], { input: Buffer.concat(parts) });
-  for (const engine of ["i5", "v6", "v8"]) {
+  for (const engine of ["i5", "v6", "v8", "v12"]) {
     const { idle, on, off } = JSON.parse(await readFile(path.join(GAME, "audio/engine", engine, "engine_loops.json"), "utf8"));
     const sets = { on: Object.values(on), off: [idle, ...Object.values(off)] };
     const loops = [...sets.on, ...sets.off];

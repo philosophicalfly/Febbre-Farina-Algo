@@ -8,7 +8,7 @@ const all = (html: string, pattern: RegExp) => [...html.matchAll(pattern)].map((
 
 // Cars go under made-up names only: no maker, no model, in a text, a file name or a 3D model.
 const NAMES =
-  /\b(fiat|alfa|lancia|maserati|ferrari|lamborghini|pininfarina|bertone|zagato|italdesign|giugiaro|gtv6?|busso|kappa|marea|merak|bravo)\b/i;
+  /\b(fiat|alfa|lancia|maserati|ferrari|lamborghini|diablo|bugatti|pagani|zonda|cizeta|testarossa|pininfarina|bertone|zagato|italdesign|giugiaro|gtv6?|busso|kappa|marea|merak|bravo)\b/i;
 
 test("no car maker or model is named", () => {
   const hits = FILES.flatMap((file) => {
@@ -18,7 +18,7 @@ test("no car maker or model is named", () => {
     const bytes = readFileSync(path.join(OUT, file));
     const text = file.endsWith(".glb") ? bytes.toString("latin1", 20, 20 + bytes.readUInt32LE(12)) : bytes.toString("utf8");
     // program files are full of short symbols, so only the names nothing else uses count there
-    const hit = file.endsWith(".js") ? /\b(fiat|alfa romeo|lancia|maserati|pininfarina|bertone|zagato)\b/i.exec(text) : NAMES.exec(text);
+    const hit = file.endsWith(".js") ? /\b(fiat|alfa romeo|lancia|maserati|lamborghini|bugatti|pagani|cizeta|pininfarina|bertone|zagato)\b/i.exec(text) : NAMES.exec(text);
     return hit ? [`${file}: ${text.slice(Math.max(0, hit.index - 30), hit.index + 40)}`] : [];
   });
   expect(hits).toEqual([]);
@@ -44,7 +44,7 @@ test("the locked cars stay a secret", () => {
   const shown = readFileSync(path.join(OUT, "../content/cars.ts"), "utf8");
   const cars = [...game.matchAll(/^\t\t"id": "(\w+)",[\s\S]*?"name": "(.*?)",\n\t\t"engine": "(\w+)"/gm)];
   const secret = cars.filter(([, id]) => !shown.includes(`"${id}"`));
-  for (const engine of ["i5", "v6", "v8"]) {
+  for (const engine of ["i5", "v6", "v8", "v12"]) {
     expect(shown).toContain(`${engine}: ${secret.filter((car) => car[3] === engine).length}`);
   }
   const hits = FILES.flatMap((file) => {

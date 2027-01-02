@@ -17,7 +17,7 @@ const title = "Febbre Farina: arcade racing game with split screen for four";
 export const metadata: Metadata = {
   ...pageMeta({
     title,
-    description: "A loud nineties-style arcade racer coming early 2027 to desktop, Android and iOS. Thirteen cars to start with, 21 countries, endless tracks and online races.",
+    description: "A loud nineties-style arcade racer coming early 2027 to desktop, Android and iOS. Fourteen cars to start with, 21 countries, endless tracks and online races.",
     path: "/",
   }),
   title: { absolute: title },
@@ -49,7 +49,7 @@ export default function Home() {
         <HeroPicture />
         <div className="wrap hero-text">
           <h1><img src="/logo.webp" alt="Febbre Farina" width={1022} height={425} fetchPriority="high" /></h1>
-          <p>An arcade racer for desktop, Android and iOS. Thirteen cars to start with, more to unlock.</p>
+          <p>An arcade racer for desktop, Android and iOS. Fourteen cars to start with, more to unlock.</p>
           <div className="buttons">
             <MainAction big />
             <Button href="#film" big>Watch the film</Button>
@@ -80,7 +80,7 @@ export default function Home() {
         <div className="wrap">
           <div className="heading heading-row">
             <div>
-              <h2>Five cylinders, six, or a V8</h2>
+              <h2>Five cylinders, six, eight or twelve</h2>
               <p className="lead">Two of each to try right here. What hides behind the padlocks, only the game shows.</p>
             </div>
             <Button href="/garage/">Open the garage</Button>

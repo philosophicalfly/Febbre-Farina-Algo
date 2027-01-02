@@ -23,6 +23,12 @@ is exported. Keep the real names out of everything under `game/`.
 | 8 CYL | Ferrari F355 | Cavallari F535 | `cavallari_f535` |
 | 8 CYL | Bizzarrini BZ-2001 | Bizarro 2000 | `bizarro_2000` |
 | 8 CYL | Ferrari F40 | Cavallari F04 | `cavallari_f04` |
+| 12+ CYL | Ferrari 512 TR | Cavallari 256 | `cavallari_256` |
+| 12+ CYL | Lamborghini Diablo | Lataura Devil | `lataura_devil` |
+| 12+ CYL | Cizeta-Moroder V16T | Dermoro 16 | `dermoro_16` |
+| 12+ CYL | Zagato Raptor | Zago Rexo | `zago_rexo` |
+| 12+ CYL | Pagani Zonda C12 S | Pago Vento | `pago_vento` |
+| 12+ CYL | Bugatti EB110 Super Sport | Buggio 100 | `buggio_100` |
 
 ## Brands
 
@@ -30,9 +36,14 @@ is exported. Keep the real names out of everything under `game/`.
 |---|---|
 | Alfa Romeo | Elfa |
 | Bizzarrini | Bizarro |
+| Bugatti | Buggio |
+| Cizeta-Moroder | Dermoro |
 | De Tomaso | Tomatti |
 | Dino | Rino |
 | Ferrari | Cavallari |
 | Fiat | Fido |
+| Lamborghini | Lataura |
 | Lancia | Lanza |
 | Maserati | Mascherati |
+| Pagani | Pago |
+| Zagato | Zago |

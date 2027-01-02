@@ -294,13 +294,14 @@ many seeds), run `python3 tests/tools/test_generator.py` (fast parts equal the p
 or above the ground), look at the card pictures, then drive them in the game.
 
 ## 6. Cars
-Eighteen Italian cars, one list (`Game.CARS`), a row per `engine` in the car picker
+Twenty-four Italian cars, one list (`Game.CARS`), a row per `engine` in the car picker
 (`widgets/car_selector.gd` sorts each row by `top`, slowest first; the list itself keeps its order,
 because online messages name a car by its index).
 
-The **8 CYL row is a faster class** (`CarSpecs.V8_FROM` on). When a player drives one, every rival's cap
-is raised by `CarSpecs.rival_pace` (the average `top` of that row), offline and online. One V8 among
-the players is enough. The other rows are close together: keep the best within 2 % of the next.
+The **8 CYL row is a faster class** (`CarSpecs.V8_FROM` on) and the **12+ CYL row the fastest** (`V12_FROM` on; its `engine`
+is `v12` for all six, and the Dermoro's own V16 sound is named in its scene). Whatever the players drive, every rival's cap follows
+the fastest of their cars (`CarSpecs.rival_pace`), offline and online, and a better car keeps a small lead. The first two rows are
+close together: keep the best within 2 % of the next.
 After a change run `tests/bench_rivals.gd -- --car ID` for the row's slowest and fastest car.
 
 | id | car | engine | factory colour |
@@ -323,6 +324,12 @@ After a change run `tests/bench_rivals.gd -- --car ID` for the row's slowest and
 | cavallari_f535 | Cavallari F535 | V8 | yellow |
 | bizarro_2000 | Bizarro 2000 (open) | V8 | red |
 | cavallari_f04 | Cavallari F04 | V8 | red |
+| cavallari_256 | Cavallari 256 | flat 12 | red |
+| lataura_devil | Lataura Devil | V12 | purple |
+| dermoro_16 | Dermoro 16 | V16 | red |
+| zago_rexo | Zago Rexo | V12 | teal |
+| pago_vento | Pago Vento | V12 | silver |
+| buggio_100 | Buggio 100 | V12 | yellow |
 
 Each `Game.CARS` entry has: `engine`, `paints` (its own six colours, launch colours first), `top`, `accel` (multipliers,
 0.94 to 1.1; the same numbers in `sim/car_specs.gd`), `exhaust`, `scene`, `stats` (garage bars only, one scale for all cars). Colour 0 is the
@@ -349,7 +356,7 @@ are slanted tabs over the car row (`widgets/paint_tabs.gd`). Materials named `Pa
   The look (`shaders/pilot.gdshader`, `pilot_ink.gdshader`): flat colours with sharp edges, dark folds and ink round them, all
   computed from the sculpture.
 - Window panes use the material `Window` (`shaders/car_glass.gdshader`: dark, see-through, reflecting
-  the sky). `Glass` is only for smoked lamp covers and badges.
+  the sky). `Glass` is only for smoked lamp covers.
 - Black dividing lines are slim: `LINE` 0.6 and `FRAME` 0.019 in `build_italians.py`.
 - Models are generated, all in metres: `tools/febbre/italian_specs.py` (the shape and every
   detail of each car), `italian_shapes.py` (lamp, grille, plate outlines), `build_italians.py`
@@ -365,13 +372,15 @@ are slanted tabs over the car row (`widgets/paint_tabs.gd`). Materials named `Pa
   `*_clay.png` show the bare metal: check them for dents.
 - `cut_side` presses a duct into both flanks. `sails` lets the rear pillars run on beside a sunken engine lid
   (F535, Tiger). `open` leaves only the windscreen and opens the cockpit, `humps` adds the fairings behind the seats (Bizarro).
+  `crest` raises the front wings over the bonnet without a fold, `bubbles` makes a double-bubble roof, `visor` blackens the front
+  pillars (Rexo), `mirror_at` puts the mirrors on stalks (Rexo, Vento, Buggio). A `wing_rear` path that starts off the centre line makes two wings (Vento).
 - `cut_front` / `cut_rear` cut real openings (grilles, intakes). A part that lies wholly inside one is
   measured from the opening's floor, any other part from the body.
 - Lamps that turn a corner go in `front_wrap` / `rear_wrap`: there x runs along the body from the
   centre line, so they keep their shape on the flank.
 - A part drawn over a frame needs a larger `depth` than the frame, or it is hidden.
 - The build **stops** with `[placement]` if a front or rear part lands on the bonnet or boot.
-  Badges and vents that belong there go in `top_parts`; lamps there need `bonnet_lamps=True` (Cupola).
+  Vents that belong there go in `top_parts`; lamps there need `bonnet_lamps=True` (Cupola).
   `--draft` only reports such parts and skips the `_hi` models.
 - When a tailpipe moves, copy the `EXHAUST` lines of the build into `exhaust` in `game.gd`.
 - Side lines, shut lines and bumper strips (`lines`, `seams`, `bands`) are solids that follow the
@@ -384,14 +393,14 @@ are slanted tabs over the car row (`widgets/paint_tabs.gd`). Materials named `Pa
   `TYRE_W` 0.19 with a low sidewall; the face is scaled by `RIM_GROW`/`RIM_NARROW` in `car_kit.py`.
 - Each car has its **factory wheel design** (`wheel=` in `italian_specs.py`, drawn by `spokes()` in
   `italian_wheels.py`): swirl, teledial, petal, vpairs, curved, rings, twins, campag, slots, seven,
-  zs. The cap and bolts are part of each design.
+  zs, bolted, broad, sevenarm, pairs. The cap and bolts are part of each design.
 - The body is raised over the wheel arches where the bonnet line is lower (`section()`, `arch_z`);
   side lines stop at the arches.
 - Windows and glass must show no holes: `scripts/gaps.py` (Blender, magenta background) then
   `scripts/gapsheet.py`, for the normal and the `_hi` ids.
 - Model contract: Blender Z up, front +Y; specs are drawn on axles Y +1.27 / -1.28 and the finished car
   is fitted to its real `wheelbase` (physics keeps 1.27 / 1.28); track ±0.78, wheel radius 0.33;
-  nodes `Body`, `Wheel_FL/FR/RL/RR`, `Caliper_*`. No badges or lettering.
+  nodes `Body`, `Wheel_FL/FR/RL/RR`, `Caliper_*`. No badges, emblems or lettering on any car (owner's wish).
 
 - The frame round the glass and the shut lines are matte black strips of one width (`FRAME` in
   `build_italians.py`, material `Trim`). In `car_look.gd` match `trim` **before** `rim` ("trim"
@@ -402,15 +411,18 @@ are slanted tabs over the car row (`widgets/paint_tabs.gd`). Materials named `Pa
 1. Add it to `italian_specs.py`, build it (`--import` afterwards).
 2. Copy a `scenes/car/car_*.tscn`, change `model_path`, `engine_sound`, the drivetrain name.
 3. Add a `Game.CARS` entry (all the fields above).
-4. Thumbnail: without a window, `tools/febbre/car_thumbs_blender.py`; or the in-game look, **windowed, not headless**:
+4. `sim/car_specs.gd` (same order, added at the end), `P.CARS` and `P.RULES` (`net/protocol.gd`), the wheel in `SHOWN_SPIN` (`car.gd`).
+5. `tools/febbre/build_drivers.py`: it also writes where the driver of each car sits.
+6. Silhouettes of the screen transitions: `tools/febbre/car_shapes_blender.py`.
+7. Thumbnail: without a window, `tools/febbre/car_thumbs_blender.py`; or the in-game look, **windowed, not headless**:
    `godot --path game --resolution 640x360 -s res://tools/build/car_thumbs.gd -- <id>`, then import.
 
-Cars are chosen everywhere with `widgets/car_selector.gd`: one endless carousel per engine (5 cyl, 6 cyl),
+Cars are chosen everywhere with `widgets/car_selector.gd`: one endless carousel per engine,
 one row in view, the next ones only a faded edge above or below; long names shrink to fit.
-Each car has a `drive` (FWD/RWD) used by the garage dynamometer and car info only.
+Each car has a `drive` (FWD/RWD/AWD) used by the garage dynamometer and car info only.
 
 ### Locked cars
-The last five V8s are locked, in the order of `sim/car_specs.gd`: every third amethyst of the World Tour opens one. A locked
+The last five V8s and then the last five of the 12+ CYL row are locked, in the order of `sim/car_specs.gd`: every third amethyst of the World Tour opens one. A locked
 car can be looked at but not driven. The bots drive every open car and the next locked one (`CarSpecs.bot_cars`); online
 the room owner's amethysts count. Options > Developer > Cars opens them all or goes back to what was earned. Resetting
 the World Tour takes the amethysts, and so locks them again.
@@ -420,7 +432,9 @@ the World Tour takes the amethysts, and so locks them again.
 `tools/febbre/build_engines.py` (on `tools/audio/synth_engine.py`) builds `i4, i5, v6, i6, v8, v10`
 into `assets/audio/engine/<key>/`. `level()` gives all six the same loudness (-13 LUFS); keep it.
 A new engine needs: an entry there, and one in `ENGINE_SETS` (`car_audio.gd`).
-There is no engine choice in Options: each car uses its own `engine`.
+`tools/febbre/build_big_engines.py` builds `v12` and `v16` on its own, as loud as the `v10`. The synthesiser under the older six
+(`tools/audio/`) is not in the repository: their sound files cannot be built again.
+There is no engine choice in Options: each car uses the `engine_sound` of its scene.
 
 Volume also eases with revs: 100 % at 0 rpm to 85 % at 8000 (`REV_QUIET`, not a user setting).
 

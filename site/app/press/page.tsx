@@ -61,7 +61,7 @@ export default function Press() {
           </div>
         </div>
       </section>
-      <PageEnd href="/garage/" title="Meet the cars">Five cylinders, six and V8s, to walk around, paint and rev.</PageEnd>
+      <PageEnd href="/garage/" title="Meet the cars">From five cylinders to twelve, to walk around, paint and rev.</PageEnd>
     </>
   );
 }
