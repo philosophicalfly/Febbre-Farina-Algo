@@ -2,9 +2,10 @@ extends SceneTree
 ## Draws one caption of the films with the game's own plates and letters, moving, on a transparent ground:
 ## godot --path game --disable-vsync -s "$PWD/site/scripts/captions.gd" -- JOB
 ##
-## JOB, as JSON: {"out", "width", "height", "seconds", "fit", "logo", "here", "stay", "lines": [{"text", "size", "red"}]}.
-## Logo and lines stand under each other in the middle; "fit" is the widest a line may get and "logo" the width of the
-## logo, both in pixels. "here": it stands there from the first frame on; "stay": it does not leave at the end.
+## JOB, as JSON: {"out", "width", "height", "seconds", "side", "edge", "logo", "here", "stay", "lines": [{"text", "size", "red"}]}.
+## Logo and lines stand under each other, "edge" pixels from the left (side -1) or the right (side 1), or in the middle
+## (no side); "logo" is the width of the logo. No line gets wider than the room between the edges.
+## "here": it stands there from the first frame on; "stay": it does not leave at the end.
 ## Writes a .mov file with premultiplied alpha (video.mjs runs this).
 const UITheme := preload("res://scripts/ui/ui_theme.gd")
 const FPS := 60
@@ -29,7 +30,7 @@ func _draw(job: Dictionary) -> void:
 	var encoder := OS.execute_with_pipe("ffmpeg", ["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", "%dx%d" % [view.size.x, view.size.y],
 			"-r", str(FPS * BLUR), "-i", "-", "-vf", "tmix=frames=%d,framestep=%d" % [BLUR, BLUR], "-c:v", "qtrle", "-pix_fmt", "argb", job["out"]])
 	var picture := PackedByteArray()
-	for frame in int(job["seconds"] * FPS) * BLUR:
+	for frame in ceili(job["seconds"] * FPS) * BLUR:
 		words.time = float(frame) / (FPS * BLUR)
 		if frame % BLUR == 0 or words.is_fast():
 			words.queue_redraw()
@@ -54,15 +55,21 @@ class Words extends Node2D:
 	const GAP := 0.1
 	var time := 0.0
 	var job: Dictionary
+	var side := 0.0 ## where it stands and comes from: -1 left, 1 right; 0 in the middle, from the left
 	var lines: Array = []
 
 	func setup(what: Dictionary) -> void:
 		job = what
+		side = job.get("side", 0.0)
 		for line: Dictionary in job["lines"]:
 			var size := float(line["size"])
 			var wide := _width(line["text"], size) + _padding(size) * 2.0
-			size = floorf(size * minf(1.0, job["fit"] / wide))
+			size = floorf(size * minf(1.0, (job["width"] - job["edge"] * 2.0) / wide))
 			lines.append({"text": line["text"], "size": size, "red": line.get("red", false), "width": _width(line["text"], size) + _padding(size) * 2.0})
+
+	## The left edge of something so wide on its side.
+	func _left(width: float) -> float:
+		return lerpf(job["edge"], job["width"] - job["edge"] - width, (side + 1.0) / 2.0)
 
 	## Coming or going; in between it only drifts.
 	func is_fast() -> bool:
@@ -84,7 +91,8 @@ class Words extends Node2D:
 		if logo_width > 0.0:
 			var grown := lerpf(1.7, 1.0, _back(time / ENTER))
 			var box := Vector2(logo_width, logo_height) * grown
-			draw_texture_rect(LOGO, Rect2(Vector2(job["width"] / 2.0, y + logo_height / 2.0) - box / 2.0, box), false, Color(1, 1, 1, clampf(time / 0.12, 0.0, 1.0)))
+			var middle := Vector2(_left(logo_width) + logo_width / 2.0, y + logo_height / 2.0)
+			draw_texture_rect(LOGO, Rect2(middle - box / 2.0, box), false, Color(1, 1, 1, clampf(time / 0.12, 0.0, 1.0)))
 			y += logo_height
 		for i in lines.size():
 			_draw_line(lines[i], i, y)
@@ -95,14 +103,14 @@ class Words extends Node2D:
 		var box := Vector2(line["width"], size * PLATE_HEIGHT)
 		var since := time - i * STAGGER - (0.25 if job.has("logo") else 0.0) + (1.0 if job.get("here", false) else 0.0)
 		var left := INF if job.get("stay", false) else float(job["seconds"]) - LEAVE - (lines.size() - 1 - i) * STAGGER / 2.0 - time
-		var middle: float = (job["width"] - box.x) / 2.0
+		var way := 1.0 if side <= 0.0 else -1.0 # it comes and goes
 		# the lower line stands a little to the left: the whole block leans as its plates do
-		var rest: float = middle - (i - (lines.size() - 1) / 2.0) * box.y * UITheme.LEAN + (since - job["seconds"] / 2.0) * DRIFT * job["width"]
-		var x := lerpf(-box.x * 1.2, rest, _back(since / ENTER))
+		var rest: float = _left(box.x) - (i - (lines.size() - 1) / 2.0) * box.y * UITheme.LEAN + (since - job["seconds"] / 2.0) * DRIFT * job["width"] * way
+		var x := lerpf(-box.x * 1.2 if way > 0.0 else job["width"] + box.x * 0.2, rest, _back(since / ENTER))
 		if left < 0.0:
-			x += pow(-left / LEAVE, 2.0) * (job["width"] + box.x) / 1.2
-		_streaks(since, x, y, box, 1.0)
-		_streaks(-left, x, y, box, -1.0)
+			x += pow(-left / LEAVE, 2.0) * (job["width"] + box.x) / 1.2 * (way if side == 0.0 else -way) # from a side, back to it
+		_streaks(since, x, y, box, way)
+		_streaks(-left, x, y, box, -way if side == 0.0 else way)
 		var plate := UITheme.plate()
 		UITheme.cut(plate, int(size * 0.2))
 		plate.bg_color = UITheme.RED

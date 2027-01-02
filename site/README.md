@@ -51,13 +51,13 @@ pnpm assets   # cars, scenery, workshop, globe, World Tour, songs, engine sounds
 
 The garage's workshop is the game's own room. `scripts/export-workshop.gd` writes it out of the game and `scripts/build-workshop.mjs` packs it for the web; the first lines of each show the command.
 
-New screenshots, the film and the upright videos for Instagram and Facebook come from the game itself. `scripts/capture.gd` drives one track with the autopilot and records it with its sound, one take a run (its first lines show the command). Only the cars of `content/cars.ts` are on the road; the others stay a secret. "film" takes show what the player sees, "cine" the same drive through the menu's film cameras, "tall" and "tallcine" are those two for upright videos.
+New screenshots, the film and the upright videos for Instagram and Facebook come from the game itself. `scripts/capture.gd` drives one track with the autopilot and records it with its sound, one take a run (its first lines show the command). Only the cars of `content/cars.ts` are on the road; the others stay a secret. "film" takes show what the player sees, "cine" the same drive through the menu's film cameras, "tall" and "tallcine" are those two for upright videos. Next to each take stands a list of what happens in it and when (start, boost, drift, crash, place), to cut by.
 
-`MOMENTS` and `FILM` in `build-media.mjs` pick the pictures and the shots, `VIDEOS` in `build-social.mjs` the shots and words of the upright videos, in English and Portuguese. Both cut on the bars of the game's songs (`video.mjs`), and the game draws the words itself (`captions.gd`). `GODOT` names the Godot program.
+`MOMENTS` and `FILM` in `build-media.mjs` pick the pictures and the shots, `VIDEOS` in `build-social.mjs` the shots and words of the upright videos, in English and Portuguese. Both cut on the bars of the game's songs (`video.mjs`) and can put a moment of a take on a beat, and the game draws the words itself (`captions.gd`). `GODOT` names the Godot program. Godot now and then draws a single black frame into a take: look for them in the finished videos with ffmpeg's `blackframe`, and move the clip.
 
 ```sh
-node scripts/build-media.mjs TAKES        # screenshots, share pictures, film (needs ffmpeg); add "film" for the film alone
-node scripts/build-social.mjs TAKES OUT   # the upright videos; not part of the site. TAKES holds the folders wide and tall
+node scripts/build-media.mjs TAKES        # screenshots, share pictures, film (needs ffmpeg); add "film" for the film alone; its crash take is in the folder crash
+node scripts/build-social.mjs TAKES OUT   # the upright videos; not part of the site. TAKES holds the folders it names
 pnpm build && pnpm start                  # in one terminal
 node scripts/build-stills.mjs             # in another: the pictures behind the 3D scenes
 ```

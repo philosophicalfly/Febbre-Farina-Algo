@@ -10,13 +10,17 @@ export const FPS = 60;
 const ROOT = path.join(import.meta.dirname, "../..");
 const GODOT = process.env.GODOT ?? "godot";
 
-/** Beats a minute of the game's songs. */
-const TEMPO = {
-  apex_fever: 150, final_lap: 121.5, midnight_highway: 124, neon_horizon: 130, nitro_nights: 132, redline_run: 117, rising_speed: 140, turbo_sunrise: 140,
-};
+/** Beats a minute of the songs whose drums, measured, keep to one tempo from start to end. The game's other songs drift. */
+const TEMPO = { midnight_highway: 124, neon_horizon: 130, nitro_nights: 132, rising_speed: 140, turbo_sunrise: 140 };
 export const bar = (song) => 240 / TEMPO[song];
 
+/** How much closer the picture jumps on a beat, and how many frames it takes to fall back. */
+const JUMP = 0.06, JUMP_FRAMES = 7;
+
 export const ffmpeg = (...args) => execFileSync("ffmpeg", ["-v", "error", "-y", ...args], { stdio: "inherit" });
+
+/** How high `lines` stand, one under the other (captions.gd). */
+export const heightOf = (lines) => 2 * Math.ceil(lines.reduce((sum, { size }) => sum + size, 0) * 1.26 / 2);
 
 /** Draws every caption of `jobs` (see captions.gd) with the game's own letters, a few at a time. */
 export async function drawWords(jobs) {
@@ -31,11 +35,11 @@ export async function drawWords(jobs) {
 }
 
 /** Writes the film `out`, near lossless and without an end to its sound if it is to `loop`, `size` [width, height] large.
- * clips: {take, second, bars, framed}: where in which take, for how long. "framed" stands a wide take in an upright film:
- * {left, y}: how many of its pixels to leave out at the left, and its top edge.
- * words: {file, at, y}: captions, the bar they come at and their top edge. mark: {from, to, width, y}: a small logo, if any, in bars.
+ * clips: {take, second, bars, lead}: where in which take, for how many bars. With `lead`, `second` is a moment (a hit, a drift,
+ * the start) that falls so many bars after the cut. The picture jumps a little closer at the cut and at that moment.
+ * words: {file, at, y}: captions, the bar they come at and their top edge.
  * song: {name, parts: [[first bar, bars]], volume}; engines: how loud the game itself is. Both in dB. */
-export function cut({ takes, size: [width, height], clips, words, mark, song, engines, loop = false, out }) {
+export function cut({ takes, size: [width, height], clips, words, song, engines, loop = false, out }) {
   const BAR = bar(song.name);
   let at = 0;
   const spans = clips.map(({ bars }) => {
@@ -44,20 +48,22 @@ export function cut({ takes, size: [width, height], clips, words, mark, song, en
     return (Math.round(at * BAR * FPS) - first) / FPS;
   });
   const end = Math.round(at * BAR * FPS) / FPS;
+  // a take that is too short would pull every later cut off the beat
+  clips.forEach(({ take, second, lead = 0 }, i) => {
+    const long = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path.join(takes, `${take}.mp4`)]));
+    const from = second - lead * BAR;
+    if (from < 0 || from + spans[i] > long) throw new Error(`${take} has no ${from.toFixed(2)} to ${(from + spans[i]).toFixed(2)} s`);
+  });
   const inputs = [
-    ...clips.flatMap(({ take, second }, i) => ["mp4", "wav"].flatMap((kind) => ["-ss", `${second}`, "-t", `${spans[i]}`, "-i", path.join(takes, `${take}.${kind}`)])),
+    ...clips.flatMap(({ take, second, lead = 0 }, i) => ["mp4", "wav"].flatMap((kind) => ["-ss", `${second - lead * BAR}`, "-t", `${spans[i]}`, "-i", path.join(takes, `${take}.${kind}`)])),
     "-i", path.join(ROOT, `game/assets/audio/music/${song.name}.mp3`),
     ...words.flatMap(({ file }) => ["-i", file]),
-    ...(mark ? ["-loop", "1", "-framerate", `${FPS}`, "-t", `${end}`, "-i", path.join(ROOT, "site/public/logo.png")] : []),
   ];
-  const music = clips.length * 2, firstWord = music + 1, logo = firstWord + words.length;
-  const fit = (i) => clips[i].framed
-    ? `split[a${i}][b${i}];[a${i}]scale=-2:${height},crop=${width},gblur=sigma=30,eq=brightness=-0.12[back${i}];`
-      + `[b${i}]crop=iw-${clips[i].framed.left}:ih:${clips[i].framed.left}:0,scale=${width}:-2[wide${i}];[back${i}][wide${i}]overlay=0:${clips[i].framed.y},`
-    : `scale=${width}:${height}:flags=lanczos,`;
+  const music = clips.length * 2, firstWord = music + 1;
+  const jump = (at) => `+${JUMP}*exp(-(on-${at})/${JUMP_FRAMES})*gte(on,${at})`;
   const filter = [
-    ...clips.flatMap((_, i) => [
-      `[${i * 2}]${fit(i)}setsar=1,setpts=PTS-STARTPTS[v${i}]`,
+    ...clips.flatMap(({ lead = 0 }, i) => [
+      `[${i * 2}]setpts=PTS-STARTPTS,zoompan=z='1${jump(0)}${lead ? jump(Math.round(lead * BAR * FPS)) : ""}':x='(iw-iw/zoom)/2':y='(ih-ih/zoom)/2':d=1:s=${width}x${height}:fps=${FPS},setsar=1[v${i}]`,
       `[${i * 2 + 1}]afade=d=0.03,afade=out:st=${spans[i] - 0.05}:d=0.05,asetpts=PTS-STARTPTS[a${i}x]`,
     ]),
     `${clips.map((_, i) => `[v${i}][a${i}x]`).join("")}concat=n=${clips.length}:a=1[film][raw]`,
@@ -66,8 +72,7 @@ export function cut({ takes, size: [width, height], clips, words, mark, song, en
     // the engines step back a little whenever the song is loud
     `[raw]volume=${engines}dB[engines];[engines][key]sidechaincompress=threshold=0.1:ratio=2:attack=10:release=150[under]`,
     `[song][under]amix=inputs=2:normalize=0,alimiter=limit=0.84:level=0${loop ? "" : `,afade=out:st=${end - 0.5}:d=0.5`}[sound]`,
-    mark ? `[${logo}]scale=${mark.width}:-2[mark];[film][mark]overlay=(W-w)/2:${mark.y}:enable='between(t,${mark.from * BAR},${mark.to * BAR})'[w0]` : "[film]null[w0]",
-    ...words.map(({ at: when, y }, i) => `[${firstWord + i}]format=gbrap,unpremultiply=inplace=1,setpts=PTS-STARTPTS+${when * BAR}/TB[c${i}];[w${i}][c${i}]overlay=0:${y}:eof_action=pass[w${i + 1}]`),
+    ...words.map(({ at: when, y }, i) => `[${firstWord + i}]format=gbrap,unpremultiply=inplace=1,setpts=PTS-STARTPTS+${when * BAR}/TB[c${i}];[${i ? `w${i}` : "film"}][c${i}]overlay=0:${y}:eof_action=pass[w${i + 1}]`),
     `[w${words.length}]trim=duration=${end},format=yuv420p[picture]`,
   ].join(";");
   ffmpeg(...inputs, "-filter_complex", filter, "-map", "[picture]", "-map", "[sound]", "-r", `${FPS}`, "-t", `${end}`,

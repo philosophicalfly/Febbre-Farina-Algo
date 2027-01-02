@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { copyFile, mkdir } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
-import { bar, cut, drawWords, ffmpeg } from "./video.mjs";
+import { bar, cut, drawWords, ffmpeg, heightOf } from "./video.mjs";
 
 const [takes, only] = process.argv.slice(2);
 if (!takes) throw new Error("Usage: node scripts/build-media.mjs TAKES [film]");
@@ -28,35 +28,38 @@ const MOMENTS = {
 };
 /** Two of the driving tips on How to play: the car, cut out of a take. */
 const TIPS = { boost: ["algo_9024_race_lataura_devil_film", 8.9], wheel: ["wt_it_3_race_cavallari_f535_film", 8.1] };
-/** The film, cut on the bars of its song: [take, second it starts at, bars]. "cine" takes are the menu's film
- * cameras, "film" takes what the player sees. */
+/** The film, cut on the bars of its song: [take, second, bars, lead] as `cut` in video.mjs has them. "cine" takes are the
+ * menu's film cameras, "film" takes what the player sees. */
 const FILM = [
-  // the intro
-  ["wt_br_1_race_cavallari_f535_cine", 3.1, 1], ["wt_no_1_race_lataura_devil_cine", 3.1, 1], ["wt_jp_1_race_mascherati_racer_cine", 3.1, 1],
-  ["wt_br_1_race_tomatti_tiger_film", 0.39, 2], // "GO!" falls on the bar where the tune comes in
-  ["wt_jp_1_race_elfa_gvt_film", 6.7, 1], ["wt_jp_1_race_elfa_gvt_film", 24.5, 1], // a drift, and the grass
-  ["wt_it_3_race_cavallari_f535_film", 6.7, 1], ["algo_9012_race_cavallari_f535_film", 19.6, 1],
-  // five cylinders, twelve, six and eight
-  ["algo_9046_race_fido_bravata_cine", 3.4, 0.5], ["algo_9039_race_cavallari_256_cine", 4.1, 0.5], ["wt_it_3_race_elfa_gvt_cine", 10, 0.5], ["wt_br_1_race_cavallari_f535_cine", 11.9, 0.5],
-  ["wt_it_3_split4_elfa_gvt_film", 5.6, 2],
-  ["wt_br_1_race_tomatti_tiger_film", 19.3, 1], ["wt_no_1_race_lataura_devil_cine", 18.2, 1],
-  ["algo_9024_race_lataura_devil_film", 8.8, 0.5], ["algo_9035_race_elfa_gvt_film", 12.6, 0.5], ["algo_9031_race_fido_cupola_film", 20.6, 0.5], ["algo_9037_race_mascherati_racer_film", 16, 0.5],
-  ["wt_no_1_race_mascherati_racer_film", 13, 1], ["wt_jp_1_race_elfa_gvt_film", 20.2, 1],
-  ["algo_9039_race_fido_cupola_film", 16, 1], ["algo_9046_race_tomatti_tiger_film", 20, 1],
+  ["wt_br_1_race_cavallari_256_cine", 3.4, 1],
+  ["wt_br_1_race_cavallari_256_film", 2.42, 2, 1], // the lights go green where the drums come in
+  ["algo_9022_race_cavallari_f535_cine", 13.42, 1, 0.25],
+  ["wt_jp_1_race_lataura_devil_film", 23.7, 1, 0.25], ["crash/wt_jp_1_race_lataura_devil_film", 23.4, 2, 0.5], // a drift, and the grass
+  ["wt_it_3_race_cavallari_f535_film", 12.2, 1], ["wt_it_3_race_cavallari_f535_film", 15.82, 1],
+  // five cylinders, six, eight and twelve
+  ["algo_9046_race_fido_bravata_cine", 9.5, 0.5], ["algo_9020_race_mascherati_racer_cine", 4.1, 0.5], ["algo_9022_race_cavallari_f535_cine", 15.6, 0.5], ["wt_no_1_race_lataura_devil_cine", 16, 0.5],
+  ["wt_br_1_race_cavallari_256_cine", 9.37, 1],
+  ["wt_jp_1_split4_cavallari_256_film", 14.2, 1], ["wt_it_3_split2_fido_cupola_film", 15.4, 1],
+  ["wt_no_1_race_fido_cupola_film", 13.38, 1, 0.5], ["wt_jp_1_race_tomatti_tiger_cine", 23.12, 1],
+  ...["9024_race_lataura_devil", "9031_race_fido_cupola", "9035_race_elfa_gvt", "9046_race_tomatti_tiger", "9020_race_mascherati_racer", "9064_race_fido_bravata"]
+    .map((take, i) => [`algo_${take}_film`, 7.9 + i * 0.43, 0.25]),
+  ["algo_9022_race_cavallari_256_film", 10.6, 0.5],
+  ["wt_br_1_race_cavallari_256_film", 22, 0.5], ["wt_it_3_race_cavallari_f535_film", 13.8, 0.5], ["wt_jp_1_race_lataura_devil_film", 16.4, 0.5], ["wt_no_1_race_lataura_devil_cine", 13.25, 0.5],
+  ["algo_9022_race_cavallari_256_film", 17.62, 1, 0.5], // into the lead
   // the last chord, under the logo
-  ["wt_no_1_race_lataura_devil_cine", 9.1, 1], ["algo_9046_race_fido_bravata_cine", 18.2, 1],
+  ["wt_no_1_race_lataura_devil_cine", 2.42, 2, 1],
 ];
-/** What it says: [bar, bars, lines, how far down]: over the cars of the film cameras, under the top line of the HUD. */
-const OVER = -20, UNDER = 150;
+/** What it says: [bar, bars, side, lines], in the sky: beside the cars of the film cameras, between the cards of the HUD. */
+const LEFT = -1, RIGHT = 1;
 const WORDS = [
-  [0, 2, ["90S SOUL", "MODERN DESIGN"], OVER], [2, 1.6, ["ARCADE RACING", "TURNED UP"], OVER], [5, 2, ["DRIFT OR", "MOW THE GRASS"], UNDER],
-  [7, 2, ["CHALLENGING", "CORNERS"], UNDER], [9, 2, ["FIVE CYLINDERS", "UP TO TWELVE"], OVER], [11, 2, ["UP TO 4 PLAYERS", "ONE SCREEN"], OVER],
-  [13, 2, ["ONLINE RACES", "FOR UP TO 16"], UNDER], [15, 2, ["ENDLESS TRACKS", "NO AI"], UNDER], [17, 2, ["21 COUNTRIES", "TO WIN"], UNDER],
-  [19, 2, ["NO STEERING HELP", "GOOD LUCK"], UNDER],
+  [0, 1, LEFT, ["Racing like the 90s,", "minus the coins"]], [2.25, 1.5, LEFT, ["You start last,", "by the way"]],
+  [4.25, 2.25, LEFT, ["Drift it. Or mow the", "grass, up to you"]], [7.25, 1.5, RIGHT, ["Nobody steers", "for you"]],
+  [9, 1.8, LEFT, ["Five cylinders, six,", "eight or a V12"]], [12, 1, LEFT, ["Four of you on one screen"]],
+  [14.25, 1.5, RIGHT, ["Or 16 of you", "online"]], [16.25, 1.5, LEFT, ["A new track every", "time, no AI"]], [18.25, 1.5, RIGHT, ["21 countries if", "you keep winning"]],
 ];
 /** Rising Speed: its intro and first tune, then straight to its ending. */
 const SONG = { name: "rising_speed", parts: [[0, 14], [66, 9]], volume: -5 };
-const POSTER = ["wt_br_1_race_cavallari_f535_cine", 12];
+const POSTER = ["wt_br_1_race_cavallari_256_cine", 9.6];
 const WIDE = [2560, 1440];
 
 /** One picture of a take, as sharp takes it. */
@@ -75,13 +78,14 @@ async function shot(source, id) {
 
 async function film() {
   const words = path.join(takes, "words"), master = path.join(takes, "film.mov"), BAR = bar(SONG.name);
-  const jobs = WORDS.map(([at, bars, lines, y], i) => ({
-    out: path.join(words, `film-${i}.mov`), width: WIDE[0], height: 560, seconds: bars * BAR - 0.1, fit: 1900, at, y, lines: lines.map((text) => ({ text, size: 176 })),
-  }));
-  jobs.push({ out: path.join(words, "film-end.mov"), width: WIDE[0], height: 1000, seconds: 2 * BAR, fit: 1900, logo: 1500, stay: true, at: 21, y: 220, lines: [{ text: "COMING EARLY 2027", size: 130 }] });
+  const jobs = WORDS.map(([at, bars, side, text], i) => {
+    const lines = text.map((line) => ({ text: line, size: 120 }));
+    return { out: path.join(words, `film-${i}.mov`), width: WIDE[0], height: heightOf(lines), seconds: bars * BAR, edge: 90, side, here: at === 0, at, y: side === LEFT ? 190 : 360, lines };
+  });
+  jobs.push({ out: path.join(words, "film-end.mov"), width: WIDE[0], height: 700, seconds: 2 * BAR, edge: 90, side: LEFT, logo: 1000, stay: true, at: 21, y: 150, lines: [{ text: "Coming early 2027", size: 92 }] });
   await drawWords(jobs);
   cut({
-    takes, size: WIDE, clips: FILM.map(([take, second, bars]) => ({ take, second, bars })),
+    takes, size: WIDE, clips: FILM.map(([take, second, bars, lead]) => ({ take, second, bars, lead })),
     words: jobs.map(({ out, at, y }) => ({ file: out, at, y })), song: SONG, engines: -9, out: master,
   });
   const media = (name) => path.join(PUBLIC, "media", name);
