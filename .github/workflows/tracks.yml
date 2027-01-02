@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["game/tools/febbre/**", "game/tests/tools/track_hashes.py", ".github/workflows/tracks.yml"]
+    paths: ["game/tools/febbre/**", "game/tests/tools/track_hashes.py", "game/tests/tools/tour_roads.py", "game/assets/world/tracks/**", ".github/workflows/tracks.yml"]
 permissions:
   contents: read
 jobs:
@@ -21,6 +21,7 @@ jobs:
       - run: pip install numpy==2.5.5 pillow==13.0.0
       - run: python game/tests/tools/track_hashes.py 1000 1300 > ${{ matrix.os }}.txt
         shell: bash
+      - run: python game/tests/tools/tour_roads.py
       - uses: actions/upload-artifact@v4
         with: {name: "${{ matrix.os }}", path: "${{ matrix.os }}.txt"}
   compare:

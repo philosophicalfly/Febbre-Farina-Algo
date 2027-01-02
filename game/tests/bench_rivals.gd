@@ -15,6 +15,15 @@ const RUNS := {"easy": ["gas", "good"], "normal": ["gas", "good", "pro"], "hard"
 const CLUMP := 40.0 ## metres of road: the most rivals ever found on so much of it at once
 
 
+## A driver that boosts when it is told.
+class Player extends Brain:
+	var go := false
+
+	func think(dt: float, t: Road, cars: Array) -> void:
+		super(dt, t, cars)
+		nitro = go and not st.held
+
+
 func _initialize() -> void:
 	var asked := {"--shard": "0/1", "--races": "3", "--cars": "mascherati_racer", "--levels": "easy,normal,hard"}
 	var tracks: Array = []
@@ -50,20 +59,22 @@ func _race(id: String, level: String, player: String, car_id: String, k: int) ->
 	var sim: RefCounted = TestSim.bot_race(id, 16, hash(id) + k, int(card.get("laps", 2)))
 	var car: int = Specs.CARS.find(Specs.CARS.filter(func(c: Array) -> bool: return c[0] == car_id)[0])
 	var how: Array = PLAYERS[player]
+	var names := Bots.names(sim.brains[0].dice)
 	for i in 15:
-		_seat(sim, i, level, 14 - i, car)
-	var me: Brain = sim.brains[15]
+		_seat(sim, i, names[14 - i], level, 14 - i, car)
+	var me := Player.new()
+	sim.brains[15] = me
 	var st: RefCounted = sim.cars[15]
 	me.top = Specs.top(car)
 	me.pull = Specs.accel(car)
 	me.skill = how[0]
-	me.burst = 0
 	me.lane = 0.0
 	me.laps = sim.rules.laps
+	me.style.late = 1.0
+	me.style.inside = how[0]
+	me.style.slide = 0.33
 	me.setup(st)
 	me._wait = 0.0 if player != "gas" else 0.3
-	me._saver = false # none of a rival's own habits
-	me._care = 0.0
 	st.nitro = 0 if player == "gas" else 3
 	st.rev = how[1]
 	for i in 16:
@@ -77,10 +88,16 @@ func _race(id: String, level: String, player: String, car_id: String, k: int) ->
 	var mine: RefCounted = sim.rules.entries[15]
 	var lap := 0
 	var seen: Array = [] # the rivals' distances, once a second
+	var boosts: Array = [] # [tick, metres past the line] of every boost of a rival
+	var crashes := 0
 	for tick in 90 * 600:
-		me._cool = 0.0 if not spots.is_empty() and mine.dist >= spots[0] and _open_road(sim.data.track, st.s) else 1.0
+		me.go = not spots.is_empty() and mine.dist >= spots[0] and st.nitro_left <= 0.0 and _open_road(sim.data.track, st.s)
 		var was: float = st.nitro_left
 		sim.step(none)
+		for e: Array in sim.events:
+			crashes += int(e[0] == "crash" and e[1] < 15)
+			if e[0] == "nitro" and e[1] < 15 and not sim.rules.entries[e[1]].finished:
+				boosts.append([tick, sim.rules.entries[e[1]].dist])
 		if st.nitro_left > was:
 			spots.pop_front()
 		if mine.laps_done > lap:
@@ -90,31 +107,44 @@ func _race(id: String, level: String, player: String, car_id: String, k: int) ->
 			seen.append(range(15).map(func(i: int) -> float: return sim.rules.entries[i].dist))
 		if sim.rules.finishers == 16:
 			break
-	return "place %d %s" % [sim.rules.order().find(15) + 1, _field(sim, seen)]
+	return "place %d %s" % [sim.rules.order().find(15) + 1, _field(sim, seen, boosts, crashes)]
 
 
-func _seat(sim: RefCounted, i: int, level: String, rank: int, players_car: int) -> void:
-	sim.brains[i] = Bots.brain(Brain, level, rank, sim.cars[i], sim.race_seed + i, Bots.lane(i), sim.rules.laps, Specs.rival_pace([players_car]))
+func _seat(sim: RefCounted, i: int, full_name: String, level: String, rank: int, players_car: int) -> void:
+	sim.brains[i] = Bots.brain(Brain, full_name, level, rank, sim.cars[i], sim.race_seed + i, Bots.lane(i), sim.rules.laps, Specs.rival_pace([players_car]))
 
 
 ## order: how well the finish follows the rivals' strength, 1 when it does exactly. passes: a rival. clump: the most of
-## them on CLUMP metres of road, on average after the first third. spread: seconds from the first to the last.
-func _field(sim: RefCounted, seen: Array) -> String:
+## them on CLUMP metres of road, on average after the first third; early: in it, past the first tenth. spread: seconds from
+## the first to the last. boosts: a rival. together: the share of them with three more within a second. line: the share
+## within 300 m after the line, the start left out. crashes: a rival.
+func _field(sim: RefCounted, seen: Array, boosts: Array, crashes: int) -> String:
 	var ranks := sim.rules.order().filter(func(i: int) -> bool: return i < 15).map(func(i: int) -> int: return 14 - i) as Array
 	var off := 0.0
 	for place in 15:
 		off += pow(place - ranks[place], 2)
 	var passes := 0
 	var clump := 0.0
+	var early := 0.0
 	var from := seen.size() / 3
+	var start := seen.size() / 10
 	for t in range(1, seen.size()):
 		for a in 15:
 			for b in a:
 				passes += int((seen[t][a] > seen[t][b]) != (seen[t - 1][a] > seen[t - 1][b]))
-		if t >= from:
-			clump += seen[t].map(func(d: float) -> int: return seen[t].filter(func(o: float) -> bool: return o >= d and o < d + CLUMP).size()).max()
+		if t >= start:
+			var most: int = seen[t].map(func(d: float) -> int: return seen[t].filter(func(o: float) -> bool: return o >= d and o < d + CLUMP).size()).max()
+			if t >= from:
+				clump += most
+			else:
+				early += most
 	var times: Array = range(15).map(func(i: int) -> float: return sim.rules.entries[i].finish_time / 90.0)
-	return "order %.2f passes %.1f clump %.1f spread %.1f" % [1.0 - 6.0 * off / (15 * (15 * 15 - 1)), passes / 15.0, clump / (seen.size() - from), times.max() - times.min()]
+	var length: float = sim.rules.length
+	var later := boosts.filter(func(b: Array) -> bool: return b[1] > 400.0)
+	var together := later.filter(func(b: Array) -> bool: return later.filter(func(o: Array) -> bool: return absi(o[0] - b[0]) <= 90).size() > 3).size()
+	var lined := later.filter(func(b: Array) -> bool: return sim.rules.closed and fposmod(b[1], length) < 300.0).size()
+	return "order %.2f passes %.1f clump %.1f spread %.1f early %.1f boosts %.1f together %.2f line %.2f crashes %.2f" % [1.0 - 6.0 * off / (15 * (15 * 15 - 1)), passes / 15.0, clump / (seen.size() - from), times.max() - times.min(),
+			early / (from - start), boosts.size() / 15.0, together / maxf(later.size(), 1.0), lined / maxf(later.size(), 1.0), crashes / 15.0]
 
 
 ## No hard corner for the length of a boost.

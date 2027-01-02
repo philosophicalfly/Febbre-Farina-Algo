@@ -104,7 +104,7 @@ func setup(data: RefCounted, humans: Array, bots: String, lap_count: int, race_s
 	var pace := Specs.rival_pace(humans.map(func(h: Dictionary) -> int: return h["car"]))
 	for i in drivers.size():
 		if drivers[i].bot != Bots.NONE:
-			sim.brains[i] = Bots.brain(Brain, level, drivers[i].bot, sim.cars[i], race_seed + i, Bots.lane(i), laps, pace)
+			sim.brains[i] = Bots.brain(Brain, drivers[i].name, level, drivers[i].bot, sim.cars[i], race_seed + i, Bots.lane(i), laps, pace)
 	sim.every = Bots.THINK_EVERY
 	sim.judge(laps)
 
@@ -187,7 +187,7 @@ func _take_over(i: int) -> void:
 	b.setup(st)
 	st.nitro = keep[2]
 	if sim.tick > sim.go_tick:
-		b.under_way()
+		b.under_way((sim.tick - sim.go_tick) / float(P.TICK_RATE), sim.data.track)
 	sim.brains[i] = b
 
 

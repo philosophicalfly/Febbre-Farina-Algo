@@ -13,7 +13,7 @@ cp -r $game/server $game/version.txt .ctx/app/
 cp -r $game/scripts/net $game/scripts/sim .ctx/app/scripts/
 # the two game files the rules and the bots stand on
 cp $game/scripts/world/track.gd .ctx/app/scripts/world/
-cp $game/scripts/ai/rival_brain.gd .ctx/app/scripts/ai/
+cp $game/scripts/ai/{rival_brain,driver_style}.gd .ctx/app/scripts/ai/
 cp $game/assets/names_it.json .ctx/app/assets/
 cp -r $game/tests .ctx/tests
 cp prod/project.godot .ctx/app/

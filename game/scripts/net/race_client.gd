@@ -72,7 +72,7 @@ func begin(grid: Dictionary, data: RefCounted, player_id: int) -> void:
 		offsets.append(Vector3.ZERO)
 		_brains.append(null)
 		if rows[i]["bot"] < Bots.COUNT:
-			_brains[i] = Bots.brain(Brain, Bots.LEVELS[grid["bots"]], rows[i]["bot"], sim.cars[i], grid["seed"] + i, Bots.lane(i), laps, pace)
+			_brains[i] = Bots.brain(Brain, rows[i]["name"], Bots.LEVELS[grid["bots"]], rows[i]["bot"], sim.cars[i], grid["seed"] + i, Bots.lane(i), laps, pace)
 	_history.clear()
 	applied = -1
 
@@ -136,8 +136,8 @@ func run_free() -> void:
 	free = true
 	for i in rows.size():
 		if _brains[i] == null:
-			_brains[i] = Bots.brain(Brain, "normal", 0, sim.cars[i], i, Bots.lane(i), laps)
-			_brains[i].under_way()
+			_brains[i] = Bots.brain(Brain, rows[i]["name"], "normal", 0, sim.cars[i], i, Bots.lane(i), laps)
+			_brains[i].under_way((sim.tick - sim.go_tick) / float(P.TICK_RATE), sim.data.track)
 
 
 func _row() -> PackedFloat32Array:
@@ -249,7 +249,7 @@ func _jump(msg: Dictionary) -> void:
 	if sim.tick > sim.go_tick:
 		for brain: RefCounted in _brains:
 			if brain != null:
-				brain.under_way()
+				brain.under_way((sim.tick - sim.go_tick) / float(P.TICK_RATE), sim.data.track)
 
 
 ## The `active` cars again from the snapshot to `now`; the others stay where they are.

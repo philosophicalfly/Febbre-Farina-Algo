@@ -726,7 +726,7 @@ func _spawn_race(route: String) -> void:
 		driver.top_mult = float(spec["top"])
 		driver.accel_mult = float(spec["accel"])
 		driver.exhausts = spec["exhaust"]
-		driver.brain = Game.Bots.driver(RivalBrain, float(r["top"]), g, Game.Bots.lane(g), Game.laps_of(map.route_id), pace)
+		driver.brain = Game.Bots.driver(RivalBrain, r["name"], Game.get_setting("difficulty"), float(r["top"]), Game.Bots.lane(g), Game.laps_of(map.route_id), pace)
 		driver.road_ending.connect(_on_road_ending.bind(driver))
 		rivals[g].add_child(driver)
 	bubbles = Bubbles.new()

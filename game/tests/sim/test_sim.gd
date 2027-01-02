@@ -9,6 +9,7 @@ const CarSim := preload("res://scripts/sim/car_sim.gd")
 const CarState := preload("res://scripts/sim/car_state.gd")
 const Brain := preload("res://scripts/ai/rival_brain.gd")
 const Bots := preload("res://scripts/sim/bots.gd")
+const Style := preload("res://scripts/ai/driver_style.gd")
 
 
 static func track(id: String) -> RefCounted:
@@ -24,7 +25,6 @@ static func bot_race(id: String, n: int, seed_value: int, laps := 1) -> RaceSim:
 	for i in n:
 		var brain := Brain.new()
 		brain.skill = 0.3 + 0.7 * float(i) / maxf(n - 1, 1)
-		brain.burst = 3 if i % 3 == 0 else 1
 		brain.top = 0.92
 		brain.pull = 1.12
 		brain.lane = (i % 3 - 1) * 4.5
@@ -88,8 +88,9 @@ func test_stronger_bots_have_faster_cars(t) -> void:
 func test_rivals_sort_themselves_out(t) -> void:
 	for level: String in ["normal", "hard"]:
 		var sim := bot_race("wt_it_1", 15, 3, 3)
+		var names := Bots.names(RandomNumberGenerator.new())
 		for i in 15:
-			sim.brains[i] = Bots.brain(Brain, level, 14 - i, sim.cars[i], 3 + i, Bots.lane(i), 3)
+			sim.brains[i] = Bots.brain(Brain, names[14 - i], level, 14 - i, sim.cars[i], 3 + i, Bots.lane(i), 3)
 		var none := PackedInt32Array()
 		while sim.rules.finishers < 15 and sim.tick < 90 * 300:
 			sim.step(none)
@@ -216,13 +217,114 @@ func test_first_sector_from_the_line(t) -> void:
 	t.ok(e.best_sectors[0] == 400, "%s ticks" % e.best_sectors.get(0))
 
 
-## A rival boosts as it moves off, so a player with a boosted start does not run into it.
-func test_rivals_boost_off_the_line(t) -> void:
-	var sim := bot_race("wt_br_1", 4, 1)
+## A race of the fifteen, and what each did: {"names", "boosts": [[tick, slot, metres from the line]], "metres": once a second}.
+static func watched(id: String, level: String, seed_value: int, laps: int) -> Dictionary:
+	var sim := bot_race(id, 15, seed_value, laps)
+	var dice := RandomNumberGenerator.new()
+	dice.seed = seed_value
+	var names := Bots.names(dice)
+	names.reverse() # the weakest on pole
+	for i in 15:
+		sim.brains[i] = Bots.brain(Brain, names[i], level, 14 - i, sim.cars[i], seed_value + i, Bots.lane(i), laps)
+	var boosts: Array = []
+	var metres: Array = []
 	var none := PackedInt32Array()
-	while sim.rules.entries[3].dist < -1.0 and sim.cars[3].nitro_left <= 0.0:
+	while sim.rules.finishers < 15 and sim.tick < 90 * 300:
 		sim.step(none)
-	t.ok(sim.cars[3].nitro_left > 0.0 and sim.cars[3].v < 8.0, "boosting at %.1f m/s" % sim.cars[3].v)
+		for e: Array in sim.events:
+			if e[0] == "nitro":
+				boosts.append([sim.tick, e[1], sim.rules.entries[e[1]].dist])
+		if sim.tick % 90 == 0 and sim.rules.finishers == 0:
+			metres.append(sim.rules.entries.map(func(e: Object) -> float: return e.dist))
+	return {"names": names, "boosts": boosts, "metres": metres, "length": sim.data.track.length, "laps": laps}
+
+
+## The most cars on 40 metres of road, on average over this part of the race.
+static func crowd(race: Dictionary, from: float, to: float) -> float:
+	var seen: Array = race["metres"].slice(int(from * race["metres"].size()), int(to * race["metres"].size()))
+	return seen.map(func(d: Array) -> int: return d.map(func(x: float) -> int:
+		return d.filter(func(o: float) -> bool: return o >= x and o < x + 40.0).size()).max()).reduce(func(a: int, b: int) -> int: return a + b) / float(seen.size())
+
+
+## They leave together, and the crowd comes apart bit by bit; nobody boosts because of the line, nor all at once.
+func test_the_field_comes_apart(t) -> void:
+	for level: String in ["normal", "hard"]:
+		var race := watched("wt_us_2", level, 5, 3)
+		var third := crowd(race, 0.1, 0.33)
+		t.ok(third < 7.5, "%s: %.1f on 40 m in the first third" % [level, third])
+		t.ok(crowd(race, 0.67, 1.0) < third - 0.5, "%s: and fewer at the end" % level)
+		var later: Array = race["boosts"].filter(func(b: Array) -> bool: return b[2] > 400.0)
+		var lined := later.filter(func(b: Array) -> bool: return fposmod(b[2], race["length"]) < 300.0).size()
+		t.ok(lined <= later.size() * 0.15, "%s: %d of %d boosts on the line" % [level, lined, later.size()])
+		var together: int = later.map(func(b: Array) -> int: return later.filter(func(o: Array) -> bool: return absi(o[0] - b[0]) < 45).size()).max()
+		t.ok(together <= 6, "%s: %d boosts within a second" % [level, together])
+
+
+## All start at one pace. The weakest fades first and the strongest rises early, each slowly; over the race it is their own.
+func test_pace_of_a_race(t) -> void:
+	var paces: Array = []
+	for rank: int in Bots.COUNT:
+		var brain: Brain = Bots.driver(Brain, "Nobody", "hard", Bots.share("hard", rank), 0.0, 3, 1.0)
+		brain.setup(CarState.new())
+		paces.append(range(101).map(func(k: int) -> float: return brain._pace(k / 100.0)))
+	for rank: int in Bots.COUNT:
+		t.ok(absf(paces[rank][0] - paces[7][0]) < 0.001, "%d starts with the others" % rank)
+		t.ok(range(100).all(func(k: int) -> bool: return absf(paces[rank][k + 1] - paces[rank][k]) < 0.006), "%d changes slowly" % rank)
+		var mean: float = paces[rank].reduce(func(a: float, b: float) -> float: return a + b) / 101.0
+		t.ok(absf(mean - Bots.share("hard", rank)) < 0.02, "%d: %.3f on average for %.3f" % [rank, mean, Bots.share("hard", rank)])
+	t.ok(paces[14][35] < paces[11][35] - 0.01 and paces[11][50] < paces[8][50] - 0.01, "the weakest fade first")
+	t.ok(paces[0][50] > paces[0][10] + 0.02 and paces[0][90] > paces[0][30] + 0.02, "the strongest get better")
+
+
+## A name is a way of driving: the same in every race, and not like the others'.
+func test_everyone_has_a_style(t) -> void:
+	var seen := {}
+	var dice := RandomNumberGenerator.new()
+	for k in 20:
+		dice.seed = k
+		for full_name: String in Bots.names(dice):
+			var s: Style = Style.of(full_name)
+			var all := [s.late, s.inside, s.turn_in, s.lane, s.bold, s.guard, s.nerves, s.slide, s.reaction, s.hot, s.habits]
+			t.ok(seen.get(full_name, all) == all and s.habits[0] != s.habits[1], "%s stays the same" % full_name)
+			seen[full_name] = all
+	t.ok(Bots.STARS.all(func(star: String) -> bool: return Style.KNOWN.has(star)), "the regulars are known")
+	for habit: Style.Boost in Style.Boost.values():
+		t.ok(seen.values().filter(func(all: Array) -> bool: return habit in all[10]).size() > seen.size() / 5, "habit %d is about" % habit)
+
+
+## ... which is seen on the road: where two of them drive, and when they boost.
+func test_styles_show(t) -> void:
+	var at := {}
+	for full_name: String in ["Tony Zanella", "Judith Rosetta", "Valente Bardini"]:
+		var sim := bot_race("wt_us_2", 1, 1)
+		sim.brains[0] = Bots.brain(Brain, full_name, "hard", 0, sim.cars[0], 5, 0.0, 1)
+		var none := PackedInt32Array()
+		var brakes := 0
+		var wide := 0.0
+		var launched := false
+		for i in 90 * 40:
+			sim.step(none)
+			brakes += int(sim.brains[0].brake > 0.0)
+			wide += sim.cars[0].lat / (90.0 * 40.0)
+			launched = launched or i < 90 * 6 and sim.cars[0].nitro_left > 0.0
+		at[full_name] = [brakes, wide, launched]
+	t.ok(at["Judith Rosetta"][0] > at["Tony Zanella"][0], "one brakes more than the other: %s" % [at])
+	t.ok(at["Judith Rosetta"][1] < at["Tony Zanella"][1] - 1.0, "one keeps left: %s" % [at])
+	t.ok(at["Valente Bardini"][2] and not at["Judith Rosetta"][2], "one boosts off the line: %s" % [at])
+
+
+## Somebody who joins late works out how far everybody has come.
+func test_a_late_brain_knows_the_lap(t) -> void:
+	var sim := bot_race("wt_us_2", 15, 3, 3)
+	var none := PackedInt32Array()
+	while sim.rules.entries[7].laps_done < 2:
+		sim.step(none)
+	for i in 15:
+		var brain: Brain = Brain.new()
+		brain.top = 0.92
+		brain.setup(sim.cars[i])
+		brain.under_way((sim.tick - sim.go_tick) / 90.0, sim.data.track)
+		t.ok(absf(brain._gone - sim.rules.entries[i].dist) < 5.0, "%.0f m for %.0f" % [brain._gone, sim.rules.entries[i].dist])
 
 
 ## Drift held with the wheel straight skids a player's car and leaves a rival's alone.
@@ -290,7 +392,6 @@ func test_boosted_rivals_get_round_the_first_corner(t) -> void:
 		var sim := bot_race(id, 16, 4)
 		for brain: Brain in sim.brains:
 			brain.skill = 0.95
-			brain.burst = 3
 		var none := PackedInt32Array()
 		var crashed := {}
 		for i in 90 * 30:

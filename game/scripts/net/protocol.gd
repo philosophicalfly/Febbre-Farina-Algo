@@ -4,7 +4,7 @@ extends RefCounted
 const VERSION := 9
 ## Fingerprint of everything both ends must compute alike (tests/net/test_rules.gd works it out and
 ## says what to write here). A number and not a hash taken at run time: an exported game has no sources.
-const RULES := 0xE03C5046
+const RULES := 0x45C51B53
 const TICK_RATE := 90
 const SNAPSHOT_EVERY := 3 ## ticks between two snapshots while another player is near...
 const SNAPSHOT_ALONE := 9 ## ...and else

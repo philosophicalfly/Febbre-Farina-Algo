@@ -180,9 +180,6 @@ func _crossings(e: Entrant, before: float, delta: float) -> void:
 			e.laps_done += 1
 			e.lap_times.append(t - e.lap_start)
 			e.lap_start = t
-			var driver := e.car.get_node_or_null(^"ArcadeDriver") as ArcadeDriver
-			if driver != null and driver.brain != null:
-				driver.brain.lap()
 			if e.laps_done >= laps:
 				_finish(e, t)
 				return

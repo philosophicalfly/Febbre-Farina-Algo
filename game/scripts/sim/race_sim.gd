@@ -144,11 +144,7 @@ func step(frames: PackedInt32Array, active := PackedByteArray()) -> void:
 			for k in CarSim.pick_up(st, did["from_s"], bottles, data.track, DT):
 				events.append(["pickup", i])
 	if rules != null and not held:
-		var from := events.size()
 		rules.advance(cars, tick - go_tick, events)
-		for k in range(from, events.size()):
-			if events[k][0] == "lap" and brains[events[k][1]] != null:
-				brains[events[k][1]].lap()
 
 
 func _roadside(i: int, st: CarState) -> void:

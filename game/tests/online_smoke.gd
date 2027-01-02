@@ -52,9 +52,9 @@ func _has(option: String) -> bool:
 
 func _drive(online: Node) -> void:
 	var race: RefCounted = online.race
-	var brain := Bots.brain(Brain, "normal", 0, race.sim.cars[race.slot], 7, 0.0, race.laps)
+	var brain := Bots.brain(Brain, "Tony Zanella", "normal", 0, race.sim.cars[race.slot], 7, 0.0, race.laps)
 	if race.sim.tick > race.sim.go_tick:
-		brain.under_way()
+		brain.under_way((race.sim.tick - race.sim.go_tick) / float(P.TICK_RATE), race.sim.data.track)
 	race.input_source = func(sim: RefCounted, slot: int) -> int: return sim.think(slot, brain, sim.tick + 1)
 
 

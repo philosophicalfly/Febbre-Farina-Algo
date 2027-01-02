@@ -4,11 +4,9 @@ extends RefCounted
 ## How good they are, by the difficulty: the best and the last of them, as shares of a car's top speed; the
 ## rest fall in a straight line between, and drive as well as their share (RivalBrain.skill_for). The slowest
 ## start in front and the fastest at the back: they have to pass each other to finish in their order.
-const DIFFICULTY := {"easy": [0.938, 0.775], "normal": [1.01, 0.845], "hard": [1.035, 0.935]}
+const DIFFICULTY := {"easy": [0.938, 0.775], "normal": [0.995, 0.83], "hard": [1.01, 0.885]}
 const LEVELS: Array[String] = ["", "easy", "normal", "hard"] ## of an online room; "": no bots
 const COUNT := 15
-## How many, the strongest first, have a second boost off the line.
-const FIGHTERS := 3
 const PULL := 1.04 ## as RivalBrain.PULL
 const NONE := 255 ## instead of a rank: a player
 ## Online a rival thinks this often and holds its controls in between; its first seconds it thinks every tick.
@@ -70,23 +68,24 @@ static func lane(slot: int) -> float:
 	return (slot % 3 - 1) * 4.5
 
 
-## A brain for the car `state`, with dice from `seed_value`. `brain_script` is rival_brain.gd (not
+## The brain of the driver `full_name` for the car `state`, with dice from `seed_value`. `brain_script` is rival_brain.gd (not
 ## preloaded here: it is not part of the rules both ends must share).
 ## `pace`: CarSpecs.rival_pace of the players' cars.
-static func brain(brain_script: GDScript, level: String, rank: int, state: RefCounted, seed_value: int, lane: float, laps: int, pace := 1.0) -> RefCounted:
-	var b := driver(brain_script, share(level, rank), rank, lane, laps, pace)
+static func brain(brain_script: GDScript, full_name: String, level: String, rank: int, state: RefCounted, seed_value: int, lane: float, laps: int, pace := 1.0) -> RefCounted:
+	var b := driver(brain_script, full_name, level, share(level, rank), lane, laps, pace)
 	b.dice.seed = seed_value
 	b.setup(state)
 	return b
 
 
-## The same not yet at the wheel, going `top` of the cap.
-static func driver(brain_script: GDScript, top: float, rank: int, lane: float, laps: int, pace: float) -> RefCounted:
+## The same not yet at the wheel, going `top` of the cap. The further from the middle of the field, the sooner it leaves it.
+static func driver(brain_script: GDScript, full_name: String, level: String, top: float, lane: float, laps: int, pace: float) -> RefCounted:
 	var b: RefCounted = brain_script.new()
+	b.style = brain_script.Style.of(full_name)
 	b.top = top
-	b.skill = brain_script.skill_for(top)
+	b.even = (DIFFICULTY[level][0] + DIFFICULTY[level][1]) / 2.0
+	b.turn = lerpf(0.42, 0.06, clampf(absf(top - b.even) / (DIFFICULTY[level][0] - b.even), 0.0, 1.0))
 	b.field_pace = pace
-	b.burst = 2 if rank < FIGHTERS else 1
 	b.laps = laps
 	b.lane = lane
 	return b

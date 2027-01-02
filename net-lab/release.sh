@@ -39,6 +39,7 @@ with open(os.path.join(sys.argv[2], "update.json"), "w") as f:
 PY
 openssl dgst -sha256 -sign update.key -out $out/update.json.sig $out/update.json
 openssl dgst -sha256 -verify $game/update.pub -signature $out/update.json.sig $out/update.json
+PYTHON=${PYTHON:-python3} ./check-upgrade.sh "$(git log -1 --format=%h -- $game/version.txt)" # over what players have now
 [ -z "${1:-}" ] || { echo "version $version is in $out"; exit; }
 
 git commit -qm "Version $version" -- $game/version.txt
