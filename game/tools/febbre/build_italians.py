@@ -139,6 +139,7 @@ class Shape:
             (z0, y0), (z1, y1) = self.nose_p[-2:]
             self.snout = Curve(self.nose_p + [(z1 + 0.3, y1 + 0.3 * (y1 - y0) / (z1 - z0))])
             self.moulded = {}
+            self.crest = Curve(self.spec.get("crest", [(0.0, 0.0), (3.0, 0.0)]))
         # the top edge of each end, centre to shoulder, and the height of its lip
         self.edges = {1: (self.section(self.nose)[:4], lip_z), -1: (self.section(self.tail)[:4], deck)}
 
@@ -245,6 +246,8 @@ class Shape:
             return limit + (out + math.sqrt(out * out + 0.0016)) / 2
 
         front = (y - face(z)) / math.hypot(1.0, (face(z + 0.005) - face(z - 0.005)) / 0.01, power * back / max(x, 0.1))
+        if "crest" in self.spec:
+            drop -= self.crest(y) * kit.smoothstep(0.35, 0.80, x / self.width)
         top = (z + drop - self.bonnet(y)) / math.hypot(1.0, (self.bonnet(y + 0.005) - self.bonnet(y - 0.005)) / 0.01)
 
         def join(a, b, r):
