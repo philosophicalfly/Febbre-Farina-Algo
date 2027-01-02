@@ -51,7 +51,7 @@ y forward of mid-wheelbase (axles at +1.27 / -1.28), z above ground.
   visor         the pillars of the windscreen are black, so all the glass reads as one band
   bubbles       height of the two domes of the roof over the seats, and depth of the dip between them
 """
-from italian_shapes import (M, P, badge, bars, between, box, lamp, mesh, oval, plate, projector, rings, round_lamp,
+from italian_shapes import (M, P, bars, between, box, lamp, mesh, oval, plate, projector, rings, round_lamp,
                             shrink, soft, sym, tail_round)
 
 CARS = {}
@@ -116,10 +116,7 @@ CARS["fido_cupola"] = dict(
     # one clear cover each side, two round lamps under it
     top_parts=P("Rubber", 0.004, _coupe_lamp, True) + P("Rim", 0.009, shrink(_coupe_lamp, 0.010), True)
     + rings(0.600, 1.850, ((0.062, "Chrome"), (0.052, "HeadLight"), (0.020, "Chrome")), 0.014, True)
-    + rings(0.500, 1.925, ((0.052, "Chrome"), (0.043, "HeadLight"), (0.017, "Chrome")), 0.014, True)
-    + P("Chrome", 0.006, [(-0.055, 2.015), (0.040, 2.015), (0.055, 2.080), (-0.040, 2.080)])
-    + [p for k in range(5) for p in P("Glass", 0.010, [(0.016 * k - 0.046, 2.022), (0.016 * k - 0.036, 2.022),
-                                                       (0.016 * k - 0.022, 2.073), (0.016 * k - 0.032, 2.073)])],
+    + rings(0.500, 1.925, ((0.052, "Chrome"), (0.043, "HeadLight"), (0.017, "Chrome")), 0.014, True),
     cut_front=[(_coupe_slot, 0.045, False), (_coupe_vents[0], 0.05, False)] + [(v, 0.05, True) for v in _coupe_vents[1:]],
     front=(
         # one slim slot: the grille between two clear lamps with the indicators at their outer ends
@@ -131,7 +128,7 @@ CARS["fido_cupola"] = dict(
     ),
     rear=(
         tail_round(0.640, 0.865, 0.074, edge="Trim") + tail_round(0.690, 0.715, 0.074, "Accent", edge="Trim")
-        + plate(0.470) + badge(0.925, 0.030)
+        + plate(0.470)
         + P("TailLight", 0.010, box(0.50, 0.385, 0.70, 0.415, 0.010), True)
         + P("Trim", 0.010, box(-0.10, 0.655, 0.10, 0.672, 0.006))
     ),
@@ -176,14 +173,13 @@ CARS["elfa_gvt"] = dict(
         + M("Paint", 0.014, [(0.0, 0.718), (0.10, 0.713), (0.153, 0.690), (0.159, 0.647), (0.131, 0.600), (0.058, 0.517), (0.0, 0.502)])
         + M("Chrome", 0.024, _gvt_shield) + P("Rubber", 0.028, shrink(sym(_gvt_shield), 0.010))
         + bars("Trim", 0.032, shrink(sym(_gvt_shield), 0.014), 7, 0.006)
-        + badge(0.652, 0.032, core="Accent", d=0.034)
         + mesh(_gvt_slot, 5, 2, "Trim", 0.028, both=True, thick=0.008)
         + mesh(_gvt_duct, 7, 2, "Trim", 0.030, thick=0.007) + mesh(_gvt_lip, 5, 1, "Trim", 0.024, thick=0.007)
         + plate(0.392, h=0.105)
     ),
     front_wrap=lamp(_gvt_fog, 0.010, edge="Trim") + P("Chrome", 0.018, box(0.660, 0.370, 0.667, 0.414), True)
     + rings(0.590, 0.392, ((0.024, "Chrome"), (0.018, "HeadLight")), 0.018, True) + rings(0.705, 0.392, ((0.020, "Chrome"), (0.014, "Accent")), 0.018, True),
-    rear=badge(0.950, 0.036, core="Accent") + plate(0.500),
+    rear=plate(0.500),
     # one lamp right across the boot lid, clear for reversing a third of the way out
     rear_wrap=(
         P("Trim", 0.006, [(0.0, 0.860), (0.655, 0.852), (0.672, 0.838), (0.660, 0.738), (0.640, 0.728), (0.0, 0.720)], True)
@@ -226,10 +222,7 @@ CARS["fido_bravata"] = dict(
     + [("front", 0.188, 0.212, "Trim", 0.014)],
     cut_front=[(_bravata_mouth, 0.05, False), (_bravata_vent, 0.045, True), (_bravata_slot, 0.035, True)],
     front=(
-        # two slots with the five slanted bars between them
-        [p for k in range(5) for p in P("Chrome", 0.008, [(0.022 * k - 0.058, 0.612), (0.022 * k - 0.044, 0.612),
-                                                          (0.022 * k - 0.030, 0.660), (0.022 * k - 0.044, 0.660)])]
-        + mesh(_bravata_vent, 3, 3, "Paint", 0.040, both=True, thick=0.014)
+        mesh(_bravata_vent, 3, 3, "Paint", 0.040, both=True, thick=0.014)
         + mesh(_bravata_mouth, 7, 0, "Paint", 0.044, thick=0.016)
         + plate(0.430, w=0.48)
     ),
@@ -292,7 +285,7 @@ CARS["lanza_cappa"] = dict(
         M("Chrome", 0.020, [(0.0, 0.752), (0.20, 0.742), (0.300, 0.722), (0.315, 0.700), (0.265, 0.590), (0.235, 0.572), (0.0, 0.560)])
         + P("Rubber", 0.024, [(0.022, 0.724), (0.19, 0.718), (0.285, 0.702), (0.245, 0.602), (0.022, 0.588)], True)
         + bars("Chrome", 0.028, [(0.022, 0.724), (0.19, 0.718), (0.285, 0.702), (0.245, 0.602), (0.022, 0.588)], 10, 0.006, True, True)
-        + P("Chrome", 0.032, box(-0.012, 0.572, 0.012, 0.735)) + badge(0.722, 0.032, d=0.034)
+        + P("Chrome", 0.032, box(-0.012, 0.572, 0.012, 0.735))
         + plate(0.440, depth=0.026)
         + mesh(_cappa_mouth, 0, 3, "Trim", 0.030)
     ),
@@ -305,7 +298,7 @@ CARS["lanza_cappa"] = dict(
         + lamp(box(0.53, 0.300, 0.72, 0.375, 0.016), 0.010, edge="Trim") + P("Chrome", 0.018, box(0.62, 0.308, 0.627, 0.367), True)
     ),
     rear=(
-        P("Chrome", 0.010, box(-0.575, 0.912, 0.575, 0.928, 0.004)) + plate(0.800, w=0.52) + badge(0.968, 0.032)
+        P("Chrome", 0.010, box(-0.575, 0.912, 0.575, 0.928, 0.004)) + plate(0.800, w=0.52)
         + P("Trim", 0.010, oval(0.315, 0.800, 0.018))
     ),
     # inner and outer lamp with a chrome slash between them and a smoked middle
@@ -354,12 +347,11 @@ CARS["fido_maretta"] = dict(
     + [("front", 0.188, 0.212, "Trim", 0.014), ("rear", 0.275, 0.350, "Trim", 0.014)],
     cut_front=[(_maretta_mouth, 0.055, False)],
     front=(
-        # painted surround, two slots, the round badge
+        # painted surround, two slots
         P("Trim", 0.006, soft(sym([(0.0, 0.676), (0.29, 0.670), (0.322, 0.634), (0.29, 0.588), (0.0, 0.580)])))
         + P("Paint", 0.014, soft(shrink(sym([(0.0, 0.676), (0.29, 0.670), (0.322, 0.634), (0.29, 0.588), (0.0, 0.580)]), 0.005)))
         + P("Rubber", 0.018, soft([(0.060, 0.654), (0.265, 0.650), (0.290, 0.630), (0.260, 0.606), (0.060, 0.602)], 1), True)
         + bars("Trim", 0.022, [(0.070, 0.650), (0.27, 0.650), (0.290, 0.634), (0.265, 0.608), (0.070, 0.602)], 2, 0.007, both=True)
-        + badge(0.627, 0.050, d=0.020)
         + mesh(_maretta_mouth, 5, 3, "Trim", 0.032, thick=0.007)
         + plate(0.430)
     ),
@@ -379,7 +371,7 @@ CARS["fido_maretta"] = dict(
         P("Trim", 0.032, [(-0.635, 0.840), (0.635, 0.840), (0.620, 0.975), (-0.620, 0.975)])
         + M("Paint", 0.042, [(0.0, 0.900), (0.18, 0.896), (0.29, 0.875), (0.345, 0.835), (0.0, 0.828)])
         + M("Trim", 0.004, [(0.0, 0.834), (0.335, 0.834), (0.310, 0.680), (0.275, 0.662), (0.0, 0.662)])
-        + badge(0.865, 0.026, d=0.046) + plate(0.745)
+        + plate(0.745)
         + P("TailLight", 0.018, box(-0.26, 1.338, 0.26, 1.362, 0.006))
         + P("TailLight", 0.010, box(0.62, 0.430, 0.76, 0.468, 0.014), True)
     ),
@@ -425,7 +417,6 @@ CARS["elfa_561"] = dict(
         M("Chrome", 0.030, _156_shield)
         + M("Rubber", 0.034, [(0.0, 0.696), (0.076, 0.692), (0.131, 0.678), (0.137, 0.658), (0.099, 0.527), (0.040, 0.410), (0.0, 0.386)])
         + bars("Chrome", 0.039, sym([(0.0, 0.638), (0.130, 0.638), (0.099, 0.527), (0.040, 0.410), (0.0, 0.390)]), 6, 0.009)
-        + badge(0.668, 0.030, core="Accent", d=0.040)
         + mesh(_156_brow, 0, 3, "Trim", 0.018, both=True, thick=0.007)
         + mesh(_156_mouth, 5, 5, "Trim", 0.026, both=True, thick=0.006)
         + round_lamp(0.590, 0.358, 0.042, d=0.022)
@@ -435,7 +426,7 @@ CARS["elfa_561"] = dict(
         lamp(_156_lamp, 0.010, edge="Trim") + projector(0.570, 0.638, 0.038) + projector(0.690, 0.642, 0.044)
         + rings(0.810, 0.642, ((0.036, "Chrome"), (0.029, "HeadLight"), (0.012, "Accent")), 0.018, True)
     ),
-    rear=badge(0.945, 0.044, core="Accent") + plate(0.500, w=0.52)
+    rear=plate(0.500, w=0.52)
     + P("Trim", 0.006, sym([(0.0, 0.590), (0.30, 0.590), (0.34, 0.435), (0.0, 0.435)])),
     # slim lamps drawn to a point on the boot lid
     rear_wrap=(
@@ -477,7 +468,6 @@ CARS["rino_ginevra"] = dict(
     + [p for k in range(6) for p in P("Chrome", 0.016, [(-0.668 + 0.033 * k, 0.918), (-0.758 + 0.034 * k, 1.118),
                                                        (-0.742 + 0.034 * k, 1.118), (-0.652 + 0.033 * k, 0.918)])]
     + fuel_flap(-1.52, 0.80, 0.066),
-    top_parts=rings(0.0, 1.93, ((0.030, "Chrome"), (0.020, "Accent")), 0.006, False),
     popup=(0.335, 0.605, 1.64, 1.985, 1.905, 0.762),
     bands=[(e, 0.420, 0.492, "Chrome", 0.045) for e in ("front", "rear")]
     + [(e, 0.436, 0.472, "Trim", 0.056) for e in ("front", "rear")],
@@ -526,15 +516,12 @@ CARS["mascherati_merat"] = dict(
         P("Rubber", 0.004, box(-0.335, 1.42, 0.335, 1.56, 0.03)) + bars("Trim", 0.009, box(-0.33, 1.43, 0.33, 1.55), 6, 0.010)
         + P("Rubber", 0.006, box(-0.36, 1.17, 0.36, 1.22, 0.02))
         + [p for k in range(6) for p in P("Trim", 0.008, box(0.20, -1.24 - 0.10 * k, 0.48, -1.19 - 0.10 * k, 0.012), True)]
-        + rings(0.0, 1.87, ((0.024, "Chrome"), (0.017, "Glass")), 0.005, False)
     ),
     bands=[("rear", 0.535, 0.600, "Chrome", 0.036), ("front", 0.225, 0.250, "Trim", 0.014)],
     cut_front=[(_merat_mouth, 0.055, False)], cut_rear=[(_merat_tail_mouth, 0.05, False)],
     front=(
-        # split chrome blades either side of the trident
+        # split chrome blades
         P("Chrome", 0.075, [(0.085, 0.452), (0.40, 0.450), (0.715, 0.446), (0.715, 0.414), (0.40, 0.414), (0.105, 0.414)], True)
-        + M("Chrome", 0.028, [(0.0, 0.492), (0.009, 0.470), (0.009, 0.440), (0.028, 0.444), (0.050, 0.484), (0.042, 0.428),
-                              (0.011, 0.412), (0.011, 0.384), (0.0, 0.380)])
         + lamp(box(0.52, 0.388, 0.70, 0.409, 0.004), 0.004, "Accent", "Trim", d=0.040)
         + plate(0.318, h=0.090, w=0.46)
     ),
@@ -588,7 +575,6 @@ CARS["elfa_gvt6"] = dict(
         + round_lamp(0.670, 0.640, 0.073, d=0.030) + round_lamp(0.497, 0.640, 0.073, d=0.030)
         + M("Chrome", 0.034, _gvt6_shield)
         + M("Rubber", 0.038, [(0.0, 0.695), (0.070, 0.693), (0.095, 0.685), (0.096, 0.678), (0.028, 0.592), (0.0, 0.577)])
-        + badge(0.655, 0.028, core="Accent", d=0.042)
         + mesh(sym([(0.0, 0.382), (0.45, 0.382), (0.43, 0.292), (0.0, 0.290)]), 14, 3, "Trim", 0.024, thick=0.007)
         + plate(0.462, depth=0.082, h=0.105)
     ),
@@ -608,8 +594,6 @@ CARS["elfa_gvt6"] = dict(
 )
 
 # ------------------------------------------------------------------ Mascherati Racer
-_trident = [(0.0, 0.712), (0.010, 0.690), (0.010, 0.664), (0.034, 0.668), (0.056, 0.704), (0.048, 0.650), (0.014, 0.635),
-            (0.014, 0.606), (0.0, 0.602)]
 _racing_grille = [(0.0, 0.742), (0.262, 0.738), (0.285, 0.720), (0.255, 0.612), (0.232, 0.596), (0.0, 0.592)]
 _racing_mouth = sym([(0.0, 0.430), (0.40, 0.430), (0.40, 0.335), (0.0, 0.330)])
 _racing_pipes = box(0.440, 0.315, 0.700, 0.415, 0.014)
@@ -635,9 +619,8 @@ CARS["mascherati_racer"] = dict(
     cut_front=[(sym(_racing_grille), 0.040, False), (_racing_mouth, 0.045, False)],
     cut_rear=[(sym([(0.0, 0.405), (0.37, 0.405), (0.37, 0.325), (0.0, 0.325)]), 0.04, False), (_racing_pipes, 0.05, True)],
     front=(
-        # the chrome framed grille with the trident
+        # the chrome framed grille
         bars("Trim", 0.026, sym(_racing_grille), 9, 0.007)
-        + M("Chrome", 0.052, _trident)
         + mesh(_racing_mouth, 0, 5, "Trim", 0.030, thick=0.007)
         + plate(0.462, depth=0.040, h=0.100)
         + lamp(box(0.430, 0.330, 0.640, 0.425, 0.012), 0.010, edge="Trim") + P("Chrome", 0.018, box(0.530, 0.338, 0.537, 0.417), True)
@@ -658,7 +641,7 @@ CARS["mascherati_racer"] = dict(
         + P("Chrome", 0.012, box(0.404, 0.714, 0.482, 0.871, 0.006), True)
         + bars("Trim", 0.020, box(0.490, 0.714, 0.792, 0.871), 5, 0.004, both=True) + bars("Trim", 0.016, box(0.404, 0.714, 0.482, 0.871), 5, 0.003, both=True)
         + P("Trim", 0.004, box(-0.365, 0.700, 0.365, 0.865, 0.01)) + P("Paint", 0.007, box(-0.357, 0.708, 0.357, 0.857, 0.008))
-        + plate(0.780) + badge(0.915, 0.024, core="Accent")
+        + plate(0.780)
         + mesh(box(-0.37, 0.325, 0.37, 0.405), 0, 4, "Trim", 0.028, thick=0.008)
     ),
     wing_rear=dict(path=[(0.0, -1.80, 1.065), (0.60, -1.79, 1.065), (0.74, -1.77, 1.050), (0.80, -1.74, 1.000)],
@@ -686,7 +669,6 @@ CARS["elfa_zs"] = dict(
           [(-1.18, 1.060), (-0.90, 1.165), (-0.60, 1.225), (-0.60, 1.005)]],
     lines=[ink((1.72, 0.625), (1.2, 0.731), (0.2, 0.756), (-1.0, 0.776), (-1.90, 0.771)),
            ink((-0.82, 0.335), (0.82, 0.335)), ("Paint", 0.120, 0.016, [(-0.84, 0.265), (0.84, 0.265)])],
-    top_parts=rings(0.0, 1.88, ((0.040, "Chrome"), (0.029, "Glass"), (0.012, "Chrome")), 0.006, False),
     side_parts=repeater(1.00, 0.665),
     bands=shut(0.352, ("front",)) + shut(0.625, ("rear",)),
     cut_front=[(_zs_strip, 0.035, True), (box(-0.30, 0.258, 0.30, 0.325, 0.012), 0.05, False), (box(0.375, 0.268, 0.450, 0.325, 0.010), 0.05, True)],
@@ -709,7 +691,7 @@ CARS["elfa_zs"] = dict(
         + P("Accent", 0.017, [(0.757, 0.697), (0.815, 0.692), (0.815, 0.634), (0.757, 0.634)], True)
     ),
     rear=(
-        badge(0.965, 0.040, core="Accent") + plate(0.500)
+        plate(0.500)
         + P("Trim", 0.006, box(0.34, 0.435, 0.52, 0.565, 0.012), True) + P("TailLight", 0.012, box(0.352, 0.447, 0.508, 0.553, 0.008), True)
         + bars("Trim", 0.016, box(0.352, 0.447, 0.508, 0.553), 3, 0.004, both=True)
     ),
@@ -761,7 +743,6 @@ CARS["cavallari_f04"] = dict(
         + P("Accent", 0.010, [(0.632, 1.935), (0.705, 1.885), (0.735, 1.818), (0.632, 1.838)], True)
         # the two ducts in the bonnet
         + P("Rubber", 0.004, [(0.270, 1.660), (0.225, 1.515), (0.315, 1.515)], True)
-        + P("Accent", 0.005, box(-0.018, 2.000, 0.018, 2.040))
         # the clear engine cover with its rows of slats
         + [p for k in range(8) for p in P("Chrome", 0.010, box(0.13, -0.80 - 0.085 * k, 0.43, -0.775 - 0.085 * k, 0.008), True)]
         # the big ducts in the rear deck
@@ -817,7 +798,7 @@ CARS["mascherati_nordi"] = dict(
     # louvred vents, and the black sill of the windscreen behind the spoiler
     + P("Trim", 0.004, [(0.420, 1.235), (0.600, 1.255), (0.600, 1.440), (0.470, 1.440)], True)
     + [p for k in range(4) for p in P("Rim", 0.008, box(0.445 + 0.008 * k, 1.262 + 0.045 * k, 0.590, 1.282 + 0.045 * k), True)]
-    + P("Trim", 0.005, box(-0.60, 0.860, 0.60, 0.905, 0.01)) + P("Chrome", 0.006, oval(0.0, 1.965, 0.024)),
+    + P("Trim", 0.005, box(-0.60, 0.860, 0.60, 0.905, 0.01)),
     wing_cowl=dict(path=[(0.0, 1.030, 0.925), (0.60, 1.015, 0.918), (0.745, 0.965, 0.900)], chord=0.15, thick=0.022, mat="Paint",
                    legs=[(0.62, 0.945, 0.912), (0.02, 0.965, 0.918)]),
     cut_front=[(sym(_nordi_grille), 0.040, False), (_nordi_mouth, 0.045, False)], cut_rear=[(_nordi_tail, 0.050, False)],
@@ -825,7 +806,6 @@ CARS["mascherati_nordi"] = dict(
         # the chrome framed grille with its notch, a round and a square lamp a side
         M("Chrome", 0.044, _nordi_grille) + M("Rubber", 0.047, [(0.0, 0.630), (0.034, 0.657), (0.360, 0.657), (0.365, 0.650), (0.342, 0.552), (0.320, 0.535), (0.0, 0.533)])
         + bars("Trim", 0.052, sym([(0.0, 0.636), (0.355, 0.650), (0.335, 0.540), (0.0, 0.536)]), 7, 0.007)
-        + M("Chrome", 0.060, [(0.0, 0.642), (0.008, 0.622), (0.008, 0.590), (0.026, 0.594), (0.046, 0.630), (0.038, 0.574), (0.030, 0.545), (0.0, 0.543)])
         + lamp(box(0.424, 0.550, 0.582, 0.648, 0.022), 0.010) + P("Chrome", 0.016, box(0.476, 0.562, 0.530, 0.636, 0.008), True)
         + P("HeadLight", 0.019, box(0.484, 0.570, 0.522, 0.628, 0.006), True)
         + round_lamp(0.645, 0.598, 0.046)
@@ -840,7 +820,6 @@ CARS["mascherati_nordi"] = dict(
         bars("Chrome", 0.030, [(0.27, 0.418), (0.47, 0.418), (0.47, 0.318), (0.27, 0.318)], 6, 0.006, both=True)
         + [p for x in (0.545, 0.645) for p in P("Chrome", 0.045, oval(x, 0.370, 0.044, 0.030), True) + P("Rubber", 0.048, oval(x, 0.370, 0.036, 0.023), True)]
         + plate(0.368, depth=0.052)
-        + M("Chrome", 0.010, [(0.0, 0.905), (0.009, 0.880), (0.009, 0.850), (0.024, 0.854), (0.040, 0.890), (0.034, 0.836), (0.0, 0.828)])
     ),
     # the smoked band right across, its two red blocks and the grey grille in the middle
     rear_wrap=(
@@ -891,8 +870,6 @@ CARS["mascherati_catorode"] = dict(
     front=(
         M("Chrome", 0.046, _cat_grille) + M("Rubber", 0.049, [(0.0, 0.680), (0.026, 0.709), (0.364, 0.709), (0.371, 0.700), (0.352, 0.582), (0.330, 0.564), (0.0, 0.558)])
         + bars("Trim", 0.054, sym([(0.0, 0.684), (0.364, 0.704), (0.340, 0.566), (0.0, 0.562)]), 8, 0.007)
-        + [(oval(0.0, 0.625, 0.034, 0.048), "Chrome", 0.060, False), (oval(0.0, 0.625, 0.027, 0.040), "Glass", 0.064, False),
-           (oval(0.0, 0.625, 0.008, 0.028), "Chrome", 0.068, False)]
         + mesh(_cat_slot, 0, 5, "Trim", 0.028, thick=0.006) + plate(0.308, depth=0.026, h=0.100)
     ),
     front_wrap=(
@@ -906,7 +883,6 @@ CARS["mascherati_catorode"] = dict(
         + mesh(box(-0.415, 0.352, 0.415, 0.452), 0, 5, "Trim", 0.030, thick=0.007)
         + [p for x in (0.518, 0.618) for p in P("Chrome", 0.045, oval(x, 0.405, 0.046, 0.036), True) + P("Rubber", 0.048, oval(x, 0.405, 0.037, 0.028), True)]
         + P("Trim", 0.005, box(-0.305, 0.595, 0.305, 0.735, 0.020)) + plate(0.665)
-        + M("Chrome", 0.010, [(0.0, 0.985), (0.009, 0.955), (0.009, 0.915), (0.028, 0.920), (0.046, 0.965), (0.040, 0.900), (0.0, 0.890)])
     ),
     # four upright panels: red, clear, red, amber round the corner
     rear_wrap=(
@@ -950,11 +926,10 @@ CARS["lanza_256"] = dict(
     bands=[("front", 0.216, 0.268, "Trim", 0.008), ("front", 0.402, 0.518, "Trim", 0.020), ("rear", 0.412, 0.520, "Trim", 0.020)] + shut(0.556),
     cut_front=[(_256_lower, 0.040, False)],
     front=(
-        # the chrome framed grille, split in two under the shield
+        # the chrome framed grille, split in two
         M("Chrome", 0.016, _256_grille) + P("Rubber", 0.020, _256_half, True)
         + bars("Chrome", 0.025, _256_half, 6, 0.006, both=True)
         + bars("Trim", 0.025, _256_half, 7, 0.006, True, True)
-        + M("Chrome", 0.030, [(0.0, 0.745), (0.032, 0.738), (0.030, 0.700), (0.0, 0.675)]) + M("Glass", 0.034, [(0.0, 0.738), (0.024, 0.732), (0.023, 0.703), (0.0, 0.685)])
         + P("Accent", 0.031, box(-0.330, 0.590, -0.270, 0.620, 0.004))
         + mesh(_256_lower, 9, 5, "Trim", 0.030, thick=0.006) + plate(0.450, depth=0.034)
         + lamp(box(0.330, 0.292, 0.510, 0.368, 0.008), 0.009, edge="Trim")
@@ -970,7 +945,7 @@ CARS["lanza_256"] = dict(
     ),
     rear=(
         P("Trim", 0.005, box(-0.305, 0.668, 0.305, 0.852, 0.012)) + plate(0.765)
-        + badge(0.915, 0.030) + P("Trim", 0.012, oval(0.0, 0.612, 0.014))
+        + P("Trim", 0.012, oval(0.0, 0.612, 0.014))
     ),
     rear_wrap=(
         P("Trim", 0.005, [(0.520, 0.588), (0.545, 0.872), (0.965, 0.872), (0.975, 0.588)], True)
@@ -1018,7 +993,6 @@ CARS["cavallari_f535"] = dict(
     top_parts=(
         # the vent across the rear of the bonnet lid
         P("Rubber", 0.004, [(-0.400, 1.180), (0.400, 1.180), (0.415, 1.235), (-0.415, 1.235)]) + P("Paint", 0.008, box(-0.020, 1.180, 0.020, 1.240))
-        + P("Accent", 0.005, box(-0.018, 2.010, 0.018, 2.050))
         # the slatted engine lid with its hump
         + [p for k in range(10) for p in P("Rubber", 0.004, box(0.235, -1.045 - 0.068 * k, 0.475 + 0.006 * k, -1.013 - 0.068 * k, 0.010), True)]
         + P("Rubber", 0.004, box(-0.480, -1.738, 0.480, -1.710, 0.008))
@@ -1028,7 +1002,7 @@ CARS["cavallari_f535"] = dict(
     bands=shut(0.498, ("front",)) + shut(0.598, ("rear",)),
     cut_front=[(_f535_mouth, 0.060, False)],
     cut_rear=[(_f535_slot, 0.040, False), (box(0.420, 0.225, 0.610, 0.325, 0.030), 0.05, True)],
-    front=(mesh(_f535_mouth, 0, 5, "Trim", 0.032, thick=0.007) + P("Chrome", 0.052, oval(0.0, 0.385, 0.017, 0.036))
+    front=(mesh(_f535_mouth, 0, 5, "Trim", 0.032, thick=0.007)
            + rings(0.535, 0.290, ((0.053, "Trim"), (0.048, "Chrome"), (0.041, "HeadLight"), (0.014, "Chrome")), 0.006, True)
            + plate(0.215, depth=0.024, h=0.090, w=0.44)),
     front_wrap=(
@@ -1039,7 +1013,7 @@ CARS["cavallari_f535"] = dict(
         rings(0.745, 0.690, _f535_tail, 0.006, True)
         + rings(0.580, 0.690, _f535_tail, 0.006, True)
         + P("Rubber", 0.004, sym([(0.0, 0.835), (0.640, 0.825), (0.740, 0.800), (0.640, 0.788), (0.0, 0.792)]))
-        + P("Chrome", 0.008, oval(0.0, 0.690, 0.016, 0.036)) + plate(0.500)
+        + plate(0.500)
     ),
     wing_rear=dict(path=[(0.0, -1.835, 0.880), (0.45, -1.830, 0.877), (0.66, -1.815, 0.866), (0.76, -1.790, 0.845)], chord=0.135, thick=0.030, mat="Paint"),
     seams=[seam("top", [(0.435, 1.24), (0.455, 2.105), (0.0, 2.125)]), seam("top", [(0.475, 2.085), (0.475, 1.820), (0.760, 1.810)]),
@@ -1083,7 +1057,6 @@ CARS["tomatti_tiger"] = dict(
     ),
     top_parts=(
         P("Rubber", 0.004, [(0.070, 1.830), (0.085, 1.800), (0.235, 1.650), (0.235, 1.800)], True)
-        + P("Chrome", 0.006, box(-0.018, 1.975, 0.018, 2.015)) + P("Glass", 0.008, box(-0.007, 1.978, 0.007, 2.012))
         + P("Rubber", 0.004, box(0.060, 0.930, 0.440, 0.985, 0.010), True)
         + P("Paint", 0.016, box(-0.030, -2.000, 0.030, -0.900, 0.010))
     ),
@@ -1160,7 +1133,7 @@ CARS["bizarro_2000"] = dict(
     ),
     cut_front=[(_biz_mouth, 0.060, False), (_biz_slot, 0.030, True), (sym([(0.0, 0.205), (0.34, 0.205), (0.42, 0.146), (0.0, 0.146)]), 0.10, False)],
     cut_rear=[(_biz_grille, 0.045, False)],
-    front=(bars("Chrome", 0.045, _biz_mouth, 4, 0.006) + P("Chrome", 0.006, oval(0.0, 0.530, 0.022, 0.014))),
+    front=bars("Chrome", 0.045, _biz_mouth, 4, 0.006),
     front_wrap=(
         P("Rubber", 0.004, _biz_fog, True) + P("Rim", 0.007, box(0.495, 0.318, 0.825, 0.407, 0.045), True)
         + P("Chrome", 0.011, box(0.540, 0.325, 0.680, 0.400, 0.010), True) + P("HeadLight", 0.015, box(0.548, 0.333, 0.672, 0.392, 0.008), True)
@@ -1168,7 +1141,6 @@ CARS["bizarro_2000"] = dict(
     ),
     rear=(
         P("Rubber", 0.005, sym([(0.0, 0.622), (0.190, 0.622), (0.230, 0.506), (0.0, 0.506)])) + bars("Trim", 0.011, box(-0.20, 0.510, 0.20, 0.618), 8, 0.006)
-        + badge(0.565, 0.030, core="TailLight")
         + mesh(_biz_grille, 0, 9, "Trim", 0.030, thick=0.008) + plate(0.320, depth=0.050, h=0.110, w=0.42)
     ),
     rear_wrap=(P("Glass", 0.005, _biz_tail, True) + P("TailLight", 0.010, shrink(_biz_tail, 0.030), True)

@@ -148,11 +148,6 @@ def mesh(pts, nx, nz, mat="Trim", depth=0.030, both=False, thick=0.008):
     return out + (bars(mat, depth + 0.004, pts, nx, thick, True, both) if nx else [])
 
 
-def badge(z, r=0.040, x=0.0, core="Glass", d=0.012):
-    return [(oval(x, z, r), "Chrome", d, False), (oval(x, z, r * 0.74), core, d + 0.004, False),
-            (oval(x, z, r * 0.24, r * 0.50), "Chrome", d + 0.008, False)]
-
-
 def plate(z, x=0.0, depth=0.022, w=0.50, h=0.115):
     """A blank plate in a thin black surround; the game letters it (scripts/fx/car_plates.gd)."""
     return [(box(x - w / 2, z - h / 2, x + w / 2, z + h / 2, 0.012), "Trim", depth - 0.006, False),
