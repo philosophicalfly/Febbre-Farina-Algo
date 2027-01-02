@@ -1,92 +1,211 @@
 extends SceneTree
-## Drives tracks of the real game with the autopilot and saves pictures, and frames for the film.
+## Drives tracks of the real game with the autopilot and films them, sound included. One take a run:
 ##
-##   HOME=/tmp/febbre godot --path game --disable-vsync --fixed-fps 60 \
-##       -s "$PWD/site/scripts/capture.gd" -- OUT wt_it_3:fido_maretta:race:1:film wt_br_1:fido_cupola:split2:2
+##   HOME=/tmp/febbre godot --path game --fixed-fps 60 --write-movie /tmp/febbre/sound.avi \
+##       -s "$PWD/site/scripts/capture.gd" -- OUT 2560x1440 wt_it_3 fido_bravata race 1 film
 ##
-## After --: the output folder, then track:car:mode[:paint[:film or cine]]. Mode: race, time_trial, split2 to split4.
-## "film" saves what the player sees; "cine" the same drive through the menu's film cameras, without the HUD.
-## Then run build-media.mjs on the folder. A separate HOME keeps the player's save out of it; it needs
+## After --: the output folder, the size, track, car, mode (race, time_trial, split2 to split4), paint and camera. Cameras:
+## "film" shows what the player sees, "cine" the same drive through the menu's film cameras; "tall" and "tallcine" are
+## those two for an upright window (1080x1920), which has no room for the HUD. A last number lets go of the wheel that
+## many seconds after the start, for a look at the grass.
+##
+## Every car on the road is one the website shows (content/cars.ts); the others stay a secret.
+## OUT gets TRACK_MODE_CAR_CAMERA.mp4, near lossless, and the same name as .wav. The movie Godot writes is
+## thrown away: it is there because Godot then mixes the sound in step with the pictures. Then run
+## build-media.mjs or build-social.mjs on the folder. A separate HOME keeps the player's save out of it; it needs
 ## copies of the player's user folders: world, and algo under the name algo_test.
 const Pointer := preload("res://scripts/ui/widgets/pointer.gd")
 const RivalBrain := preload("res://scripts/ai/rival_brain.gd")
 const ShotRig := preload("res://scripts/camera/shot_rig.gd")
-const SIZE := Vector2i(1920, 1080)
-const STILLS_FROM := 60 * 8 ## frames, 60 a second
-const FILM_FROM := 60 * 7 ## the lights go green
-const FILM_TO := 60 * 31
-const SHOT := 60 * 3 ## one after the other, every camera of the rig gets its turn
+const FPS := 60
+const FROM := FPS * 4 ## frames after the track is there; the lights go green at 7 s
+const TO := FPS * 34
+const SHOT := FPS * 3 ## one after the other, every camera of the rig gets its turn
+const TALL_CHASE := 13.0 ## degrees an upright view looks down, to keep the car above the buttons Instagram lays over it
+const TALL_CINE := 5.0
+const TALL_WIDER := 14.0 ## degrees more lens for the film cameras there
+const AHEAD := 1.07 ## how much faster than its rivals the player is: it starts last and has half a minute
+const SHARP := 1.5 ## the 3D picture is drawn this much larger
+
 var game: Node
 var stage: Node
 var rig: ShotRig
 var heading := Vector3.ZERO
+var shown: Array = [] ## the ids of the website's cars
+var track := ""
+var car_id := ""
+var mode := ""
+var paint := 0
+var camera := ""
 var out := ""
-var runs: Array = []
-var at := -1
-var old_car: Car ## of the take before, still there until the screen is covered
+var let_go := INF
 var frames := 0
 var waited := 0
+var asked := false
+var size := Vector2i.ZERO
+var encoder: Dictionary = {}
+var ear := AudioEffectCapture.new()
+var sound := PackedByteArray()
+
 
 func _initialize() -> void:
 	var a := OS.get_cmdline_user_args()
-	out = a[0]
-	for r in a.slice(1):
-		runs.append(r.split(":"))
-	root.always_on_top = true # macOS does not draw a window that others cover
+	size = Vector2i(int(a[1].get_slice("x", 0)), int(a[1].get_slice("x", 1)))
+	track = a[2]
+	car_id = a[3]
+	mode = a[4]
+	paint = int(a[5])
+	camera = a[6]
+	if a.size() > 7:
+		let_go = float(a[7])
+	out = "%s/%s_%s_%s_%s" % [a[0], track, mode, car_id, camera]
+	var ids := RegEx.create_from_string('slug: "(\\w+)"')
+	var site: String = (get_script() as Script).resource_path.get_base_dir().path_join("../content/cars.ts")
+	for found in ids.search_all(FileAccess.get_file_as_string(site)):
+		shown.append(found.get_string(1))
+	assert(car_id in shown)
+	seed(hash(a))
+	RenderingServer.render_loop_enabled = false # _process draws: macOS would skip a window that others cover
+	root.borderless = true
+	_cast.call_deferred()
+
+
+## Puts the website's cars on the grid instead of the game's own choice, then starts the game.
+func _cast() -> void:
+	game = root.get_node(^"Game")
+	var casting := GDScript.new()
+	casting.source_code = """extends "res://scripts/autoload/game.gd"
+var shown: Array
+func rival_field() -> Array:
+	var field := super()
+	for i in field.size():
+		var entry := get_car(shown[i % shown.size()])
+		var paint := i / shown.size() + 1
+		if entry["id"] == current_car()["id"] and paint == int(get_setting("car_color")):
+			paint = 0
+		field[i]["car"] = entry["id"]
+		field[i]["colors"] = paint_of(entry, paint).values()
+	return field
+"""
+	casting.reload()
+	var forge: Node = game.forge
+	game.set_script(casting)
+	game.forge = forge
+	game.shown = shown
 	stage = (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	root.add_child(stage)
-	stage.ready.connect(func() -> void:
-		for child in stage.get_children():
-			if child.get_script() == Pointer:
-				child.queue_free()) # the game draws its own mouse pointer
+
 
 func _process(delta: float) -> bool:
-	game = root.get_node(^"Game")
-	if at < 0 and game.state != game.State.MENU:
+	RenderingServer.force_draw()
+	if stage == null or game.state == null:
 		return false
-	if at < 0 or frames >= FILM_TO or waited > 60 * 90:
-		at += 1
-		if at >= runs.size():
-			quit()
-			return true
-		frames = 0
-		waited = 0
-		_leave_rig()
-		old_car = stage.car
-		game.set_setting("quality", "high")
-		game.set_setting("fullscreen", false)
-		game.set_setting("car_id", runs[at][1])
-		game.set_setting("car_color", int(runs[at][3]) if runs[at].size() > 3 else 0)
-		if runs[at][2].begins_with("split"):
-			game.set_setting("split_layout", "optimized") # the diagonal
-			game.request_split(runs[at][0], int(runs[at][2].right(1)))
-		else:
-			game.request_start(runs[at][0], runs[at][2])
-		print("start ", runs[at])
+	if not asked:
+		if game.state == game.State.MENU:
+			_ask()
 		return false
 	waited += 1
-	if root.size != SIZE:
-		root.size = SIZE
+	if root.size != size: # the game has its own idea of a window
+		root.size = size
+		root.position = Vector2i.ZERO
+	if waited > FPS * 90:
+		push_error("the race did not start")
+		quit(1)
+		return true
 	var drivers := get_nodes_in_group(&"arcade_drivers")
-	if drivers.is_empty() or (is_instance_valid(old_car) and stage.car == old_car):
+	if drivers.is_empty():
 		return false
 	frames += 1
 	if frames == 30:
-		for d in drivers:
-			if d.brain == null:
-				var b := RivalBrain.new()
-				b.skill = 1.0
-				b.setup(d.state)
-				d.brain = b
-	var name := "%s_%s" % [runs[at][0], runs[at][2]]
-	var take: String = runs[at][4] if runs[at].size() > 4 else ""
-	if take != "cine" and frames > STILLS_FROM and frames % 100 == 0:
-		root.get_texture().get_image().save_jpg("%s/%s_%04d.jpg" % [out, name, frames], 0.93)
-	if take != "" and frames >= FILM_FROM and frames % 2 == 0:
-		root.get_texture().get_image().save_jpg("%s/%s_%s_%04d.jpg" % [out, take, name, (frames - FILM_FROM) / 2], 0.93)
-	if take == "cine" and frames >= FILM_FROM - 1: # drawn after this, so it is in the next frame's picture
+		_get_ready(drivers)
+	if camera.ends_with("cine") and frames >= FROM - 1: # drawn after this, so it is in the next frame's picture
 		_ride_rig(delta)
-	return false
+	if frames >= FROM:
+		_film()
+	if frames < TO:
+		return false
+	_finish()
+	return true
+
+
+func _ask() -> void:
+	asked = true
+	for child in stage.get_children():
+		if child.get_script() == Pointer:
+			child.queue_free() # the game draws its own mouse pointer
+	game.set_setting("quality", "high")
+	game.set_setting("car_id", car_id)
+	game.set_setting("car_color", paint)
+	root.scaling_3d_scale = SHARP
+	AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Music"), true) # the song is laid under the finished film
+	ear.buffer_length = 1.0
+	AudioServer.add_bus_effect(0, ear)
+	if mode.begins_with("split"):
+		for k in range(1, 4):
+			game.set_setting(game.car_key(k), shown[(shown.find(car_id) + k) % shown.size()])
+		game.set_setting("split_layout", "optimized") # the diagonal
+		game.request_split(track, int(mode.right(1)))
+	else:
+		game.request_start(track, mode)
+
+
+func _get_ready(drivers: Array) -> void:
+	for d in drivers:
+		if d.brain == null:
+			var b := Chauffeur.new()
+			b.skill = 1.0
+			b.top = AHEAD
+			b.let_go = let_go
+			b.setup(d.state)
+			d.brain = b
+	var scenes := root.find_children("*", "Car", true, false).map(func(c: Node) -> String: return c.scene_file_path)
+	var strange := scenes.filter(func(path: String) -> bool: return not path.get_file().trim_prefix("car_").get_basename() in shown)
+	if not strange.is_empty():
+		push_error("a secret car is on the road: %s" % [strange])
+		quit(1)
+	print("take %s, %d cars, %s" % [out, scenes.size(), size])
+	root.scaling_3d_scale = SHARP
+	if camera == "tall":
+		_hide_hud()
+		stage.add_child(Tilt.new())
+
+
+func _hide_hud() -> void:
+	stage.ui.set_ui_visible(false)
+	stage.bubbles.get_child(0).visible = false # what the rivals shout
+	for tag in root.find_children("NameTag", "Label3D", true, false):
+		tag.visible = false
+
+
+## The frame goes straight to the encoder: a take of them would fill the disk.
+func _film() -> void:
+	var picture := root.get_texture().get_image()
+	picture.convert(Image.FORMAT_RGB8)
+	if encoder.is_empty():
+		encoder = OS.execute_with_pipe("ffmpeg", ["-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s",
+				"%dx%d" % [picture.get_width(), picture.get_height()], "-r", str(FPS), "-i", "-", "-c:v", "libx264", "-preset", "veryfast",
+				"-crf", "17", "-pix_fmt", "yuv420p", "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+				"-vf", "scale=out_color_matrix=bt709:out_range=tv", out + ".mp4"])
+		ear.clear_buffer()
+	(encoder["stdio"] as FileAccess).store_buffer(picture.get_data())
+	for frame in ear.get_buffer(ear.get_frames_available()):
+		var at := sound.size()
+		sound.resize(at + 4)
+		sound.encode_s16(at, int(clampf(frame.x, -1.0, 1.0) * 32767.0))
+		sound.encode_s16(at + 2, int(clampf(frame.y, -1.0, 1.0) * 32767.0))
+
+
+func _finish() -> void:
+	(encoder["stdio"] as FileAccess).close()
+	while OS.is_process_running(encoder["pid"]):
+		OS.delay_msec(50)
+	var wav := AudioStreamWAV.new()
+	wav.format = AudioStreamWAV.FORMAT_16_BITS
+	wav.mix_rate = int(AudioServer.get_mix_rate())
+	wav.stereo = true
+	wav.data = sound
+	wav.save_to_wav(out + ".wav")
+
 
 ## The menu's film cameras around the player's car.
 func _ride_rig(delta: float) -> void:
@@ -95,23 +214,42 @@ func _ride_rig(delta: float) -> void:
 		rig = ShotRig.new()
 		rig.centred = true
 		heading = -car.global_basis.z
-		stage.ui.set_ui_visible(false)
+		_hide_hud()
 		stage.post.grade_layer.visible = false # the speed lines are drawn for the chase camera
-		stage.bubbles.get_child(0).visible = false # what the rivals shout
 		stage.cine.make_current()
-		for tag in root.find_children("NameTag", "Label3D", true, false):
-			tag.visible = false
-	elif (frames - FILM_FROM) % SHOT == 0:
+	elif (frames - FROM) % SHOT == 0:
 		rig.next()
 	var way := car.linear_velocity if car.linear_velocity.length() > 3.0 else -car.global_basis.z
 	heading = heading.slerp((way * Vector3(1, 0, 1)).normalized(), 1.0 - exp(-delta * 1.6)).normalized()
-	var track: Track = stage.map.track
+	var road: Track = stage.map.track
 	var here := car.get_global_transform_interpolated().origin
-	var s := track.abs_s(track.nearest(here), here)
+	var s := road.abs_s(road.nearest(here), here)
 	rig.advance(delta)
-	rig.place(stage.cine, here, heading, func(on: float) -> float: return track.position_at_abs(s + on).y)
+	rig.place(stage.cine, here, heading, func(on: float) -> float: return road.position_at_abs(s + on).y)
+	if camera == "tallcine":
+		stage.cine.fov += TALL_WIDER
+		stage.cine.rotate_object_local(Vector3.RIGHT, -deg_to_rad(TALL_CINE))
 
-func _leave_rig() -> void:
-	rig = null
-	stage.ui.set_ui_visible(true)
-	stage.post.grade_layer.visible = true
+
+class Chauffeur extends RivalBrain:
+	var let_go := INF
+	var _driven := 0.0
+
+	func think(dt: float, t: Track, cars: Array) -> void:
+		super(dt, t, cars)
+		_driven += dt
+		if _driven > let_go:
+			steer = 0.0
+			drift = false
+			throttle = 1.0
+			brake = 0.0
+
+
+## Looks further down after the chase camera has found its place for the frame.
+class Tilt extends Node:
+	func _ready() -> void:
+		process_priority = 1000
+
+	func _process(_delta: float) -> void:
+		var chase: Camera3D = get_parent().chase
+		chase.rotate_object_local(Vector3.RIGHT, -deg_to_rad(TALL_CHASE))

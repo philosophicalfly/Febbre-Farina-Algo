@@ -5,20 +5,50 @@ test("the garage changes car and paint, and revs", async ({ page }) => {
   await expect(page.locator(".garage-view .stage-ready")).toBeVisible();
   await page.getByRole("button", { name: "Next car" }).click();
   await expect(page.getByRole("heading", { name: "Fido Bravata HT", exact: true })).toBeVisible();
+  const sound = page.waitForResponse(/v6\.mp3/);
   await page.getByRole("button", { name: "Mascherati Racer" }).click();
   await page.locator(".paints label").nth(3).click();
   await expect(page.getByText("Paint: Grey")).toBeVisible();
-  const sound = page.waitForResponse(/v6-rev\.mp3/);
   await page.getByRole("button", { name: "Hold to rev it" }).focus();
   await page.keyboard.down("Space");
   await sound;
   await page.keyboard.up("Space");
-  const v8 = page.waitForResponse(/v8-rev\.mp3/);
+  const v8 = page.waitForResponse(/v8\.mp3/);
   await page.getByRole("button", { name: "Cavallari F535" }).click();
   await expect(page.getByRole("heading", { name: "Cavallari F535", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Hold to rev it" }).focus();
   await page.keyboard.down("Space");
   await v8;
+  await page.keyboard.up("Space");
+});
+
+test("a car chosen while the last one's engine loads is the one that is heard", async ({ page }) => {
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    const started = ((window as unknown as { started: number[] }).started = []) as number[];
+    AudioBufferSourceNode.prototype.start = function (this: AudioBufferSourceNode, ...at) {
+      if (this.loop) started.push(this.playbackRate.value);
+      return start.apply(this, at);
+    };
+  });
+  const heard = () => page.evaluate(() => (window as unknown as { started: number[] }).started.length);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/audio/i5.mp3", async (route) => { await held; await route.continue(); });
+  await page.goto("/garage/");
+  const rev = page.getByRole("button", { name: "Hold to rev it" });
+  await rev.focus();
+  await page.keyboard.down("Space");
+  await page.keyboard.up("Space");
+  await page.getByRole("button", { name: "Tomatti Tiger" }).click();
+  const arrived = page.waitForResponse(/i5\.mp3/);
+  release();
+  await arrived;
+  await page.waitForTimeout(600);
+  const stale = await heard(); // it may be built, but is stopped again
+  await rev.focus();
+  await page.keyboard.down("Space");
+  await expect.poll(heard).toBe(stale + 16); // eight under throttle, eight off it, and no turbo
   await page.keyboard.up("Space");
 });
 
@@ -52,6 +82,18 @@ test("a locked country keeps its name to itself", async ({ page }) => {
   await expect(page.locator(".picker-title h3")).toHaveText("Locked");
   await page.getByRole("button", { name: "Next country" }).click();
   await expect(page.locator(".picker-title h3")).toHaveText("Brazil");
+});
+
+test("every screen gets a film of its own size", async ({ browser, request }) => {
+  for (const [width, deviceScaleFactor, name] of [[390, 3, "film-small"], [1280, 1, "film"], [1440, 2, "film-av1"]] as const) {
+    const page = await browser.newPage({ viewport: { width, height: 800 }, deviceScaleFactor });
+    await page.goto("/");
+    await page.locator(".film").scrollIntoViewIfNeeded();
+    await expect.poll(() => page.locator(".film video").evaluate((el: HTMLVideoElement) => el.currentSrc)).toContain(`/media/${name}.mp4`);
+    const size = Number((await request.head(`/media/${name}.mp4`)).headers()["content-length"]);
+    expect(size).toBeLessThan((name === "film-small" ? 7 : 16) * 1e6);
+    await page.close();
+  }
 });
 
 test("the film's button sits in the middle and answers to mouse, finger and keyboard", async ({ browser }) => {

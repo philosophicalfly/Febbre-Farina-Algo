@@ -26,9 +26,9 @@ export function StartTrainer() {
   const [lamps, setLamps] = useState(0);
   const [result, setResult] = useState<Verdict>();
   const [sound, setSound] = useState(false);
-  const { rpm, hold } = useRevs((now) => {
+  const { rpm, hold } = useRevs((now, pull) => {
     dial.current?.show(now);
-    engine.current?.set(now);
+    engine.current?.set(now, pull);
   });
 
   useEffect(() => () => {
@@ -61,7 +61,7 @@ export function StartTrainer() {
     }
     setSound(true);
     engine.current = await startEngine("i5");
-    engine.current.set(rpm.current);
+    engine.current.set(rpm.current, false);
   }
 
   return (

@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { CARS, ENGINE_NAME, LOCKED, type Engine } from "@/content/cars";
-import { startEngine, type EngineSound } from "@/lib/engine-sound";
+import { loadEngine, startEngine, type EngineSound } from "@/lib/engine-sound";
 import { IDLE, useRevs } from "@/lib/use-revs";
 import { HoldButton } from "./hold-button";
 import { Padlock } from "./padlock";
@@ -22,8 +22,9 @@ export function Garage() {
   const [paints, setPaints] = useState<number[]>(() => CARS.map(() => 0));
   const engine = useRef<EngineSound>(undefined);
   const revving = useRef(false);
-  const { rpm, hold } = useRevs((now) => {
-    engine.current?.set(now);
+  const press = useRef(0); // counts presses and changes of car: a sound that loads for too long belongs to an old one
+  const { rpm, hold } = useRevs((now, pull) => {
+    engine.current?.set(now, pull);
     if (now > IDLE || revving.current) return;
     engine.current?.stop();
     engine.current = undefined;
@@ -36,21 +37,24 @@ export function Garage() {
   async function rev(on: boolean) {
     revving.current = on;
     hold(on);
+    const mine = ++press.current;
     if (!on || engine.current) return;
     const sound = await startEngine(car.engine);
-    // the press may be over before the sound has arrived
-    if (revving.current && !engine.current) engine.current = sound;
+    if (press.current === mine) engine.current = sound;
     else sound.stop();
   }
 
   function choose(i: number) {
     engine.current?.stop();
     engine.current = undefined;
-    setIndex((i + CARS.length) % CARS.length);
+    press.current++;
+    const next = (i + CARS.length) % CARS.length;
+    setIndex(next);
+    loadEngine(CARS[next].engine);
   }
 
   return (
-    <div className="garage">
+    <div className="garage" onPointerEnter={() => loadEngine(car.engine)}>
       <div className="garage-view">
         <img className="still car-still" src={`/models/${car.slug}.webp`} alt="" width={480} height={224} loading="lazy" />
         <CarStage slug={car.slug} paint={paint.hex} name={car.name} rpm={rpm} />

@@ -10,8 +10,8 @@ const REV_UP = 5000; // rpm a second
 const REV_DOWN = 6000;
 
 /** Engine revs that follow a held throttle, up to the limiter, as on the game's start grid.
- * `onFrame` runs every frame while the needle moves. */
-export function useRevs(onFrame: (rpm: number) => void) {
+ * `onFrame` runs every frame while the needle moves; `pull`: the throttle is held and the limiter leaves it open. */
+export function useRevs(onFrame: (rpm: number, pull: boolean) => void) {
   const rpm = useRef(IDLE);
   const held = useRef(false);
   const frame = useRef(0);
@@ -29,7 +29,7 @@ export function useRevs(onFrame: (rpm: number) => void) {
       if (rpm.current < LIMITER_CUT) cut = false;
       const pull = held.current && !cut;
       rpm.current = Math.min(LIMITER, Math.max(IDLE, rpm.current + (pull ? REV_UP : -REV_DOWN) * step));
-      tell.current(rpm.current);
+      tell.current(rpm.current, pull);
       frame.current = held.current || rpm.current > IDLE ? requestAnimationFrame(tick) : 0;
     };
     frame.current = requestAnimationFrame(tick);

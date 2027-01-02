@@ -142,11 +142,33 @@ function sounds() {
   for (const song of ["rising_speed", "turbo_sunrise", "midnight_highway"]) {
     sound(`music/${song}.mp3`, `${song.replace("_", "-")}.mp3`, "-vn", "-b:a", "112k");
   }
+}
+
+/** The engines' loops for lib/engine-sound.ts, every engine in one file. A loop fills its slot and goes on into the
+ * next round, so it can be played from `margin` on without the gap an mp3 has at its ends. */
+async function engines() {
+  const RATE = 44100;
+  const layout = { slot: 2.5, margin: 0.1, whistle: 0, engines: {} };
+  const samples = async (file) => {
+    const wav = await readFile(path.join(GAME, "audio/engine", file));
+    const data = wav.indexOf("data") + 8; // 16 bit, one channel
+    return wav.subarray(data, data + wav.readUInt32LE(data - 4));
+  };
+  const slot = (loop) => Buffer.concat([loop, loop]).subarray(0, layout.slot * RATE * 2);
+  const pack = (name, parts) =>
+    execFileSync("ffmpeg", ["-v", "error", "-y", "-f", "s16le", "-ar", `${RATE}`, "-ac", "1", "-i", "-", "-b:a", "96k", path.join(PUBLIC, "audio", `${name}.mp3`)], { input: Buffer.concat(parts) });
   for (const engine of ["i5", "v6", "v8"]) {
-    for (const [source, target] of [["engine_idle", "idle"], ["engine_on_4500", "rev"]]) {
-      sound(`engine/${engine}/${source}.wav`, `${engine}-${target}.mp3`, "-ac", "1", "-b:a", "96k");
-    }
+    const { idle, on, off } = JSON.parse(await readFile(path.join(GAME, "audio/engine", engine, "engine_loops.json"), "utf8"));
+    const sets = { on: Object.values(on), off: [idle, ...Object.values(off)] };
+    const loops = [...sets.on, ...sets.off];
+    pack(engine, (await Promise.all(loops.map(({ file }) => samples(`${engine}/${file}`)))).map(slot));
+    const facts = ({ rpm, samples: length }) => ({ rpm: Math.round(rpm), length: length / RATE });
+    layout.engines[engine] = { on: sets.on.map(facts), off: sets.off.map(facts) };
   }
+  const whistle = await samples("turbo_whistle.wav");
+  layout.whistle = whistle.length / 2 / RATE;
+  pack("turbo", [slot(whistle), await samples("bov_1.wav")]);
+  await writeFile(path.join(SITE, "content/engines.json"), JSON.stringify(layout, null, 1) + "\n");
 }
 
 async function pictures() {
@@ -166,4 +188,5 @@ await scenery();
 await globe();
 await worldTour();
 sounds();
+await engines();
 await pictures();
