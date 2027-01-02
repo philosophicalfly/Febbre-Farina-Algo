@@ -38,7 +38,7 @@ def game_id(tid):
 
 def places():
     """Name, coordinates, why, trackside and track line of every place, from docs/WORLD_TOUR.md."""
-    with open(os.path.join(DOCS, "WORLD_TOUR.md")) as f:
+    with open(os.path.join(DOCS, "WORLD_TOUR.md"), encoding="utf-8") as f:
         text = f.read()
     out = {}
     for m in re.finditer(r"^\*\*([0-9B]+\.\d) (.+?)\*\*.*?`(-?[\d.]+), (-?[\d.]+)`(.*?)(?=^\*\*[0-9B]+\.\d |^## |\Z)", text, re.M | re.S):
@@ -72,7 +72,7 @@ def _sector(tid, number, written, recipe_sector, owner, seen):
 
 def load():
     """{track id: recipe with title, place and named sectors and items}, in the dataset's order."""
-    with open(os.path.join(DATASET, "tracks.json")) as f:
+    with open(os.path.join(DATASET, "tracks.json"), encoding="utf-8") as f:
         data = json.load(f)
     found, seen, out = places(), {}, {}
     for row in data:

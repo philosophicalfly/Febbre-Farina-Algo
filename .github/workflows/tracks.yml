@@ -19,9 +19,16 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: "3.13"}
       - run: pip install numpy==2.5.5 pillow==13.0.0
+      - run: python game/tests/tools/tour_roads.py
+      - name: both builders, started as the game starts them
+        run: |
+          echo 2 > duty
+          python game/tools/febbre/world/build_world.py --only wt_jp_2 --out made --progress share --duty duty
+          python game/tools/febbre/algo_tracks.py --out made --seed 77 --count 2 --kind any --progress shares --duty duty --jobs 2
+          ls made/wt_jp_2-*.scene.json made/algo_770.json made/algo_771.json
+        shell: bash
       - run: python game/tests/tools/track_hashes.py 1000 1300 > ${{ matrix.os }}.txt
         shell: bash
-      - run: python game/tests/tools/tour_roads.py
       - uses: actions/upload-artifact@v4
         with: {name: "${{ matrix.os }}", path: "${{ matrix.os }}.txt"}
   compare:
