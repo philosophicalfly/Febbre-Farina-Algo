@@ -40,7 +40,7 @@ func test_scenery_of_another_road_is_never_shown(t) -> void:
 	t.ok(not AlgoLib.built("wt_br_2"), "built for another road")
 	FileAccess.open(AlgoLib.path("wt_br_2", ".scene.json"), FileAccess.WRITE).store_string("{}")
 	t.ok(AlgoLib.built("wt_br_2"), "built for this one")
-	AlgoLib._empty(AlgoLib.built_dir)
+	AlgoLib.empty_folder(AlgoLib.built_dir)
 	AlgoLib.built_dir = own
 
 
@@ -62,5 +62,5 @@ func test_a_new_game_brings_its_own_generator(t) -> void:
 	DirAccess.remove_absolute(home + "/build.py")
 	AlgoLib._unpack("user://test.zip", home)
 	t.ok(not FileAccess.file_exists(home + "/build.py"), "the same game does not unpack it again")
-	AlgoLib._empty(home)
+	AlgoLib.empty_folder(home)
 	DirAccess.remove_absolute("user://test.zip")

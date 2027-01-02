@@ -7,7 +7,6 @@ extends RefCounted
 const DIFFICULTY := {"easy": [0.938, 0.775], "normal": [0.995, 0.83], "hard": [1.01, 0.885]}
 const LEVELS: Array[String] = ["", "easy", "normal", "hard"] ## of an online room; "": no bots
 const COUNT := 15
-const PULL := 1.04 ## as RivalBrain.PULL
 const NONE := 255 ## instead of a rank: a player
 ## Online a rival thinks this often and holds its controls in between; its first seconds it thinks every tick.
 const THINK_EVERY := 6 ## ticks
@@ -63,7 +62,7 @@ static func share(level: String, rank: int) -> float:
 	return lerpf(DIFFICULTY[level][0], DIFFICULTY[level][1], rank / float(COUNT - 1))
 
 
-## Where on the road the car on grid slot `slot` likes to be.
+## Where across the road grid slot `slot` is (m right of the middle).
 static func lane(slot: int) -> float:
 	return (slot % 3 - 1) * 4.5
 
@@ -83,8 +82,8 @@ static func driver(brain_script: GDScript, full_name: String, level: String, top
 	var b: RefCounted = brain_script.new()
 	b.style = brain_script.Style.of(full_name)
 	b.top = top
-	b.even = (DIFFICULTY[level][0] + DIFFICULTY[level][1]) / 2.0
-	b.turn = lerpf(0.42, 0.06, clampf(absf(top - b.even) / (DIFFICULTY[level][0] - b.even), 0.0, 1.0))
+	b.even = share(level, COUNT / 2)
+	b.turn = lerpf(0.42, 0.06, clampf(absf(top - b.even) / (share(level, 0) - b.even), 0.0, 1.0))
 	b.field_pace = pace
 	b.laps = laps
 	b.lane = lane

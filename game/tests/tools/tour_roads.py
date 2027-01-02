@@ -5,7 +5,6 @@ import gzip
 import os
 import sys
 import tempfile
-import zlib
 from multiprocessing import Pool
 
 FEBBRE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "febbre")
@@ -18,7 +17,7 @@ def fits(track):
     with tempfile.TemporaryDirectory() as out:
         gid, done, failures = build_world.build(track, out)
         with gzip.open(os.path.join(build_world.OUT, gid + ".road.gz")) as f:
-            scene = "%s-%08x.scene.json" % (gid, zlib.crc32(f.read()))
+            scene = build_world.on_road(gid, f.read()) + ".scene.json"
         return gid, done and os.path.exists(os.path.join(out, scene)), failures[-1:]
 
 

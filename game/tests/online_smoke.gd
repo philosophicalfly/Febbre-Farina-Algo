@@ -8,7 +8,6 @@ extends SceneTree
 ## the netbots' race and can only look on.
 ## With --shots DIR (on a real display) a picture of each screen is saved.
 
-const P := preload("res://scripts/net/protocol.gd")
 const Brain := preload("res://scripts/ai/rival_brain.gd")
 const Bots := preload("res://scripts/sim/bots.gd")
 
@@ -55,7 +54,7 @@ func _drive(online: Node) -> void:
 	var race: RefCounted = online.race
 	var brain := Bots.brain(Brain, "Tony Zanella", "normal", 0, race.sim.cars[race.slot], 7, 0.0, race.laps)
 	if race.sim.tick > race.sim.go_tick:
-		brain.under_way((race.sim.tick - race.sim.go_tick) / float(P.TICK_RATE), race.sim.data.track)
+		brain.under_way(race.sim.since_go(), race.sim.data.track)
 	race.input_source = func(sim: RefCounted, slot: int) -> int: return sim.think(slot, brain, sim.tick + 1)
 
 

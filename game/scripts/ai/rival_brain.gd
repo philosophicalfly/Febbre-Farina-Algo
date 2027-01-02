@@ -2,8 +2,8 @@ class_name RivalBrain
 extends RefCounted
 ## Works a rival's controls over the car's CarState, so it runs offline (under an ArcadeDriver) and
 ## on the online server (under RaceSim) alike. The car is the same as the player's: same
-## launch, pull, gears, drifting, nitro and crashes. `skill` (0..1) sets how late it brakes, how
-## hard it takes bends and how soon it reacts; nothing depends on where the player is.
+## launch, pull, gears, drifting, nitro and crashes. `skill` (0..1) sets how hard it takes bends and whether it
+## drifts them, `style` the rest; nothing depends on where the player is.
 
 var throttle := 0.0
 var brake := 0.0
@@ -12,7 +12,29 @@ var drift := false
 var nitro := false
 ## Past the flag: roll to a stop.
 var stopping := false
-## How well it drives.
+const Style := preload("res://scripts/ai/driver_style.gd")
+const CarSim := preload("res://scripts/sim/car_sim.gd")
+const CarState := preload("res://scripts/sim/car_state.gd")
+const Road := preload("res://scripts/world/track.gd")
+
+const PULL := 1.04 ## everyone's
+const LAUNCH_TIME := 3.0 ## s of the extra pull off the line (CarSim.LAUNCH)
+const OFF_THE_LINE := 5.0 ## s in which a boost is one at the start
+const DRIFTER := 0.6 ## the least skill to drift the hard corners instead of braking for them
+const USUAL := 76.0 ## m/s on average over a race, for a `top` of 1
+## Turbo charges at the start, and one more every so many metres.
+const CHARGES := 2
+const REFILL := 4200.0
+## What the early brakers lose of their speed in a hard corner, and gain on the straights.
+const EARLY := 0.06
+const SLIM := 0.014
+## How long the strong and the weak take to come to their own pace, as shares of the race.
+const RISE := 0.5
+const FADE := 0.35
+const WARM := 0.025 ## how much faster or slower than the field a hot or a cold starter is at first
+const SPELL := 0.007 ## how much better or worse a good or a bad spell is
+
+## How well it drives; it follows the pace of a rival that has an `even` one.
 var skill := 0.95
 ## Its cap, as a share of a car's top speed (Game.rival_field), on average over the race. It starts on `even`, the same
 ## for the whole field, and comes to its own from the share `turn` of the race on (Bots.driver); -1: always `top`.
@@ -23,36 +45,19 @@ var pull := PULL
 ## How much faster the whole field runs (CarSpecs.rival_pace); `skill` does not follow it.
 var field_pace := 1.0
 var laps := 3
+## Where it is on the grid (m right of the middle); under way it moves to the lane of its style.
+var lane := 0.0
 ## How it drives, apart from how fast.
 var style := Style.new()
-## Seconds since the flag, and metres.
-var _raced := 0.0
-var _gone := 0.0
-var _last_s := 0.0
-
-## Everyone's pull, the extra off the line and for how long (CarSim.LAUNCH).
-const PULL := 1.04
-## The least skill at which a rival drifts the hard corners instead of braking for them.
-const DRIFTER := 0.6
-const LAUNCH_TIME := 3.0
-const USUAL := 76.0 ## m/s on average over a race, for a `top` of 1
-## Turbo charges at the start, and one more every so many metres.
-const CHARGES := 2
-const REFILL := 4200.0
-## Where it sits on the grid (m right of the middle); under way it moves to the lane of its style.
-var lane := 0.0
-
-const Style := preload("res://scripts/ai/driver_style.gd")
-const CarSim := preload("res://scripts/sim/car_sim.gd")
-const CarState := preload("res://scripts/sim/car_state.gd")
-const Road := preload("res://scripts/world/track.gd")
-
 ## The car it drives.
 var st: CarState
 ## Its dice: seeded by the server, so a race can be run again. Thrown once, for `_salt`: what it decides under way
 ## depends on the place on the road (_luck), so that a player's machine and the server decide the same.
 var dice := RandomNumberGenerator.new()
 var _salt := 0
+var _raced := 0.0 ## seconds since it left the line
+var _gone := 0.0 ## ... and metres
+var _last_s := 0.0
 var _wait := 0.0
 var _refills := 0
 var _cool := 0.0
@@ -65,14 +70,6 @@ var _lifts := false
 ## The car it is passing, and on which side: both stay until it is by.
 var _prey: CarState
 var _side := 1.0
-## What the early brakers lose of their speed in a hard corner, and gain on the straights.
-const EARLY := 0.06
-const SLIM := 0.014
-## How long the strong and the weak take to come to their own pace, as shares of the race.
-const RISE := 0.5
-const FADE := 0.35
-const WARM := 0.025 ## how much faster or slower than the field a hot or a cold starter is at first
-const SPELL := 0.007 ## how much better or worse a good or a bad spell is
 
 
 ## How well a rival drives that has this share of a car's top speed.
@@ -109,7 +106,7 @@ func _luck(key: int) -> float:
 
 
 ## Its cap after this share of the race. The field leaves the line together; then the weak fall back one by one, the weakest
-## first, while the strong get slowly better.
+## first, while the strong get slowly better. Sets `skill` too.
 func _pace(share: float) -> float:
 	var now := top
 	if even >= 0.0:
@@ -164,6 +161,7 @@ func think(dt: float, t: Road, cars: Array) -> void:
 			if road > sqrt(safe * safe + 2.0 * CarSim.BRAKE * lerpf(0.5, 0.72, style.late) * ahead):
 				throttle = 0.0
 				brake = 1.0
+				break
 	var here := CarSim.bend_at(t, s)
 	var coming := t.forward_at_abs(s + style.turn_in).signed_angle_to(t.forward_at_abs(s + style.turn_in + 60.0), Vector3.UP) / 60.0
 	var half := t.half_width(t.index_at_abs(s))
@@ -234,10 +232,15 @@ func think(dt: float, t: Road, cars: Array) -> void:
 		if drift:
 			steer = -bend_side * maxf(absf(steer), 0.3)
 	_cornered = 0.0 if hard else _cornered + dt
+	_boost(dt, share, absf(here) < 0.003 and absf(coming) < 0.0045)
+
+
+## Fires a boost on a `straight` once it has had a reason for as long as it takes to react.
+func _boost(dt: float, share: float, straight: bool) -> void:
 	_cool -= dt
-	var open := (v > 24.0 or _raced < 5.0) and absf(here) < 0.003 and absf(coming) < 0.0045
-	_urge = _urge + dt if open and _cool <= 0.0 and st.nitro > 0 and st.nitro_left <= 0.0 and _wants_boost(share) else 0.0
-	if _urge > style.reaction + _luck(100 + st.nitro + _refills * 10) * 1.2:
+	var can := straight and st.v > 24.0 and _cool <= 0.0 and st.nitro > 0 and st.nitro_left <= 0.0
+	_urge = _urge + dt if can and _wants_boost(share) else 0.0
+	if _urge > style.reaction and _urge > style.reaction + _luck(100 + st.nitro + _refills * 10) * 1.2:
 		nitro = true
 		_urge = 0.0
 		_cool = CarSim.NITRO_TIME + 3.0 + 9.0 * _luck(200 + _refills)
@@ -245,22 +248,13 @@ func think(dt: float, t: Road, cars: Array) -> void:
 
 ## Whether there is a reason to boost that this driver goes by.
 func _wants_boost(share: float) -> bool:
-	if _raced < 5.0:
+	if _raced < OFF_THE_LINE:
 		return Style.Boost.LAUNCH in style.habits
 	if share > 0.72 + 0.2 * _luck(4):
-		return true # the flag is near: a boost left over is worth nothing
-	for habit: Style.Boost in style.habits:
-		match habit:
-			Style.Boost.EXIT:
-				if _cornered < 2.5:
-					return true
-			Style.Boost.PASS:
-				if _prey != null:
-					return true
-			Style.Boost.ANSWER:
-				if _beaten < 3.0:
-					return true
-	return false
+		return true # the flag is near: a boost left over is worth nothing (SAVE waits for this)
+	return Style.Boost.EXIT in style.habits and _cornered < 2.5 \
+			or Style.Boost.PASS in style.habits and _prey != null \
+			or Style.Boost.ANSWER in style.habits and _beaten < 3.0
 
 
 ## Now and then a nervous driver gets a hard corner wrong: runs wide in it or lifts too long.
@@ -278,8 +272,10 @@ func _err(dt: float, t: Road, hard: bool, cars: Array) -> void:
 ## How far it moves over to be in the way of a faster car coming up behind; not once that car is close.
 func _cover(t: Road, s: float, cars: Array) -> float:
 	for o: CarState in cars:
+		if o.v <= st.v:
+			continue
 		var ds := t.delta_s(s, o.s)
-		if ds < -7.0 and ds > -20.0 and o.v > st.v:
+		if ds < -7.0 and ds > -20.0:
 			return clampf(o.lat - st.lat, -2.5, 2.5)
 	return 0.0
 
@@ -296,14 +292,18 @@ func _hunt(t: Road, s: float, v: float, half: float, cars: Array, dt: float) -> 
 		if o == st or v <= o.v - 1.0 or absf(o.lat - st.lat) >= 3.5:
 			continue
 		var ds := t.delta_s(s, o.s)
+		if ds <= 0.0 or ds >= nearest:
+			continue
 		var reach := 8.0 + v * lerpf(0.34, 0.15, _keen(o)) # the patient keep their distance
-		if ds > 0.0 and ds < minf(reach + maxf(v - o.v, 0.0) * 2.0, nearest):
+		if ds < reach + maxf(v - o.v, 0.0) * 2.0:
 			nearest = ds
 			_prey = o
-	_behind = _behind + dt if _prey != null else 0.0
-	if _prey != null and _behind < style.reaction + (1.0 - _keen(_prey)) * 1.5: # it looks for a while first
-		_prey = null
 	if _prey == null:
+		_behind = 0.0
+		return
+	_behind += dt
+	if _behind < style.reaction + (1.0 - _keen(_prey)) * 1.5: # it looks for a while first
+		_prey = null
 		return
 	_behind = 0.0
 	var room := [half + _prey.lat, half - _prey.lat] # left and right of it, less what its neighbours take

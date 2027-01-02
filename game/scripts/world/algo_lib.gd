@@ -44,7 +44,7 @@ static func built(id: String) -> bool:
 
 static func path(id: String, suffix: String) -> String:
 	var home := (built_dir if suffix in BUILT else WORLD_DIR) if is_world(id) else dir
-	if suffix == ".scene.json": # the scenery of another road has another name: it is never shown
+	if is_world(id) and suffix in BUILT: # what was built for another road has another name: it is never shown
 		suffix = "-%s%s" % [_road_sum(id), suffix]
 	var own := "%s/%s%s" % [home, id, suffix]
 	# a track fetched for an online race lives apart: it is never saved, listed or pruned
@@ -322,23 +322,25 @@ static func tool_path(script: String) -> String:
 ## A build carries the generator in the game's pack, where no Python can read: it is unpacked whenever it is not the one
 ## unpacked last, and nothing of that one stays.
 static func _unpack(packed := PACKED, home := "user://generator") -> void:
-	var mark := home + "/version"
-	var version := FileAccess.get_md5(packed)
-	if not FileAccess.file_exists(packed) or FileAccess.file_exists(mark) and FileAccess.get_file_as_string(mark) == version:
+	if not FileAccess.file_exists(packed):
+		return
+	var mark := home + "/version" # the checksum of the one unpacked last
+	var checksum := FileAccess.get_md5(packed)
+	if FileAccess.file_exists(mark) and FileAccess.get_file_as_string(mark) == checksum:
 		return
 	DirAccess.make_dir_recursive_absolute(home)
-	_empty(home)
+	empty_folder(home)
 	var zip := ZIPReader.new()
 	zip.open(packed)
 	for file in zip.get_files():
 		DirAccess.make_dir_recursive_absolute(home.path_join(file.get_base_dir()))
 		FileAccess.open(home.path_join(file), FileAccess.WRITE).store_buffer(zip.read_file(file))
-	FileAccess.open(mark, FileAccess.WRITE).store_string(version)
+	FileAccess.open(mark, FileAccess.WRITE).store_string(checksum)
 
 
-static func _empty(folder: String) -> void:
+static func empty_folder(folder: String) -> void:
 	for inner in DirAccess.get_directories_at(folder):
-		_empty(folder.path_join(inner))
+		empty_folder(folder.path_join(inner))
 		DirAccess.remove_absolute(folder.path_join(inner))
 	for file in DirAccess.get_files_at(folder):
 		DirAccess.remove_absolute(folder.path_join(file))

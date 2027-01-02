@@ -8,8 +8,8 @@ each road.
 
     python3 tools/febbre/world/build_world.py --only wt_br_1 --out DIR [--progress FILE] [--duty FILE]
 
-builds the scenery of those draws on the player's machine: <id>.view, <id>.bin.gz, <id>_shade.gz and, last,
-<id>-ROAD.scene.json, where ROAD is the checksum of the road it stands beside."""
+builds the scenery of those draws on the player's machine: ROAD.view, ROAD.bin.gz, ROAD_shade.gz and, last,
+ROAD.scene.json, where ROAD is <id>-<checksum of the road that the scenery stands beside>."""
 import argparse
 import gzip
 import json
@@ -278,14 +278,18 @@ def ship(meta, blob, data, th, way, world):
     put(path + ".json", json.dumps(slim, separators=(",", ":")).encode())
 
 
+def on_road(gid, road):
+    return "%s-%08x" % (gid, zlib.crc32(road))
+
+
 def keep(out, meta, blob, shade):
-    """The files built on the player's machine; scene.json last, for it says the others are whole. It is named after its
-    road: the game shows no scenery that was made for another one (algo_lib.gd `path`)."""
-    path = os.path.join(out, meta["card"]["id"])
+    """The files built on the player's machine; scene.json last, for it says the others are whole. They are named after
+    their road: the game shows nothing that was made for another one (algo_lib.gd `path`)."""
+    path = os.path.join(out, on_road(meta["card"]["id"], road_of(meta, blob)))
     preview.write(path, meta, blob)
     put(path + ".bin.gz", fast.pack(bytes(blob)))
     put(path + "_shade.gz", fast.pack(shade))
-    put("%s-%08x.scene.json" % (path, zlib.crc32(road_of(meta, blob))), json.dumps(meta, separators=(",", ":")).encode())
+    put(path + ".scene.json", json.dumps(meta, separators=(",", ":")).encode())
 
 
 def build(tid, out="", tell=lambda *_: None):

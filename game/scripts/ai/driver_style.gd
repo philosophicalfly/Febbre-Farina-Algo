@@ -16,7 +16,8 @@ var reaction := 0.2 ## seconds
 var hot := 0.5 ## a quick starter (1), or one who takes a while to warm up
 var habits: Array = [Boost.EXIT, Boost.PASS]
 
-## The regulars (Bots.STARS): [late, inside, turn_in, lane, bold, guard, nerves, slide, reaction, hot, habits]
+const TRAITS: Array[StringName] = [&"late", &"inside", &"turn_in", &"lane", &"bold", &"guard", &"nerves", &"slide", &"reaction", &"hot", &"habits"]
+## The regulars (Bots.STARS), in the order of TRAITS.
 const KNOWN := {
 	"Tony Zanella": [0.95, 0.6, 20.0, 0.2, 1.0, 0.6, 0.5, 0.7, 0.05, 0.9, [Boost.PASS, Boost.ANSWER]], # a hothead
 	"Bella Tartari": [0.35, 0.95, 42.0, -0.5, 0.5, 0.1, 0.0, 0.4, 0.12, 0.5, [Boost.EXIT, Boost.SAVE]], # clean lines
@@ -28,18 +29,8 @@ const KNOWN := {
 
 
 func _init(known: Array = []) -> void:
-	if not known.is_empty():
-		late = known[0]
-		inside = known[1]
-		turn_in = known[2]
-		lane = known[3]
-		bold = known[4]
-		guard = known[5]
-		nerves = known[6]
-		slide = known[7]
-		reaction = known[8]
-		hot = known[9]
-		habits = known[10]
+	for i in known.size():
+		set(TRAITS[i], known[i])
 
 
 static func of(full_name: String) -> RefCounted:

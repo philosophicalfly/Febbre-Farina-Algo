@@ -4,6 +4,7 @@ extends SceneTree
 
 const TRACK := "wt_it_1"
 const PATIENCE := 420.0 ## seconds
+const REST := 12.0 ## ... without work are a rest
 
 
 func _initialize() -> void:
@@ -24,7 +25,7 @@ func _run() -> void:
 	var batches := {}
 	var rest := 0.0
 	var waited := 0.0
-	while rest < 12.0 and waited < PATIENCE and batches.size() < 4:
+	while rest < REST and waited < PATIENCE and batches.size() < 4:
 		await create_timer(0.5).timeout
 		waited += 0.5
 		if forge.running():
@@ -33,7 +34,7 @@ func _run() -> void:
 	var after: Array = game_tracks(lib)
 	var faults := {
 		"no scenery for %s: %s" % [TRACK, forge.world.failed]: not lib.built(TRACK),
-		"the builder does not come to rest after %d batches: %s" % [batches.size(), forge.failed]: rest < 12.0 or forge.failed != "",
+		"the builder does not come to rest after %d batches: %s" % [batches.size(), forge.failed]: rest < REST or forge.failed != "",
 		"older tracks are still there": after.any(func(id: String) -> bool: return not lib.up_to_date(id)),
 		"the shelf is not full": not lib.missing_styles().is_empty(),
 	}

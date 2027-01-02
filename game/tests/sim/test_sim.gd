@@ -87,13 +87,7 @@ func test_stronger_bots_have_faster_cars(t) -> void:
 ## and they come home one after another, not in a heap.
 func test_rivals_sort_themselves_out(t) -> void:
 	for level: String in ["normal", "hard"]:
-		var sim := bot_race("wt_it_1", 15, 3, 3)
-		var names := Bots.names(RandomNumberGenerator.new())
-		for i in 15:
-			sim.brains[i] = Bots.brain(Brain, names[14 - i], level, 14 - i, sim.cars[i], 3 + i, Bots.lane(i), 3)
-		var none := PackedInt32Array()
-		while sim.rules.finishers < 15 and sim.tick < 90 * 300:
-			sim.step(none)
+		var sim: RaceSim = watched("wt_it_1", level, 3, 3)["sim"]
 		var came: Array = sim.rules.order().map(func(i: int) -> int: return 14 - i) # ranks, in the order of the finish
 		var first: Array = came.slice(0, 5)
 		t.ok(first.filter(func(rank: int) -> bool: return rank < 6).size() >= 4, "%s: the strongest come first: %s" % [level, came])
@@ -217,7 +211,7 @@ func test_first_sector_from_the_line(t) -> void:
 	t.ok(e.best_sectors[0] == 400, "%s ticks" % e.best_sectors.get(0))
 
 
-## A race of the fifteen, and what each did: {"names", "boosts": [[tick, slot, metres from the line]], "metres": once a second}.
+## A race of the fifteen, and what each did: {"sim", "boosts": [[tick, slot, metres from the line]], "metres": once a second}.
 static func watched(id: String, level: String, seed_value: int, laps: int) -> Dictionary:
 	var sim := bot_race(id, 15, seed_value, laps)
 	var dice := RandomNumberGenerator.new()
@@ -236,14 +230,21 @@ static func watched(id: String, level: String, seed_value: int, laps: int) -> Di
 				boosts.append([sim.tick, e[1], sim.rules.entries[e[1]].dist])
 		if sim.tick % 90 == 0 and sim.rules.finishers == 0:
 			metres.append(sim.rules.entries.map(func(e: Object) -> float: return e.dist))
-	return {"names": names, "boosts": boosts, "metres": metres, "length": sim.data.track.length, "laps": laps}
+	return {"sim": sim, "boosts": boosts, "metres": metres, "length": sim.data.track.length, "laps": laps}
 
 
-## The most cars on 40 metres of road, on average over this part of the race.
+const CLUMP := 40.0 ## metres of road
+
+
+## The most cars found on CLUMP of road at once. `metres`: how far each has come.
+static func most_together(metres: Array) -> int:
+	return metres.map(func(d: float) -> int: return metres.filter(func(o: float) -> bool: return o >= d and o < d + CLUMP).size()).max()
+
+
+## ... on average over this part of the race.
 static func crowd(race: Dictionary, from: float, to: float) -> float:
 	var seen: Array = race["metres"].slice(int(from * race["metres"].size()), int(to * race["metres"].size()))
-	return seen.map(func(d: Array) -> int: return d.map(func(x: float) -> int:
-		return d.filter(func(o: float) -> bool: return o >= x and o < x + 40.0).size()).max()).reduce(func(a: int, b: int) -> int: return a + b) / float(seen.size())
+	return seen.map(most_together).reduce(func(a: int, b: int) -> int: return a + b) / float(seen.size())
 
 
 ## They leave together, and the crowd comes apart bit by bit; nobody boosts because of the line, nor all at once.
@@ -284,12 +285,12 @@ func test_everyone_has_a_style(t) -> void:
 		dice.seed = k
 		for full_name: String in Bots.names(dice):
 			var s: Style = Style.of(full_name)
-			var all := [s.late, s.inside, s.turn_in, s.lane, s.bold, s.guard, s.nerves, s.slide, s.reaction, s.hot, s.habits]
+			var all := Style.TRAITS.map(func(name: StringName) -> Variant: return s.get(name))
 			t.ok(seen.get(full_name, all) == all and s.habits[0] != s.habits[1], "%s stays the same" % full_name)
 			seen[full_name] = all
 	t.ok(Bots.STARS.all(func(star: String) -> bool: return Style.KNOWN.has(star)), "the regulars are known")
 	for habit: Style.Boost in Style.Boost.values():
-		t.ok(seen.values().filter(func(all: Array) -> bool: return habit in all[10]).size() > seen.size() / 5, "habit %d is about" % habit)
+		t.ok(seen.values().filter(func(all: Array) -> bool: return habit in all[-1]).size() > seen.size() / 5, "habit %d is about" % habit)
 
 
 ## ... which is seen on the road: where two of them drive, and when they boost.
@@ -323,7 +324,7 @@ func test_a_late_brain_knows_the_lap(t) -> void:
 		var brain: Brain = Brain.new()
 		brain.top = 0.92
 		brain.setup(sim.cars[i])
-		brain.under_way((sim.tick - sim.go_tick) / 90.0, sim.data.track)
+		brain.under_way(sim.since_go(), sim.data.track)
 		t.ok(absf(brain._gone - sim.rules.entries[i].dist) < 5.0, "%.0f m for %.0f" % [brain._gone, sim.rules.entries[i].dist])
 
 

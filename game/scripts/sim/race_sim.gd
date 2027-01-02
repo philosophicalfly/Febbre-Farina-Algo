@@ -88,6 +88,11 @@ func limit_reset(slot: int, frame: int, at_tick: int) -> int:
 	return frame
 
 
+## Seconds since GO.
+func since_go() -> float:
+	return (tick - go_tick) * DT
+
+
 ## The controls of the car in `slot`, driven by `brain`, for `at_tick`.
 func think(slot: int, brain: RefCounted, at_tick: int) -> int:
 	if every > 1 and at_tick > go_tick + Bots.WIDE_AWAKE:

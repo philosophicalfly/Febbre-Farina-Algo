@@ -143,8 +143,7 @@ static func drop_old() -> void:
 	for name: String in DirAccess.get_directories_at(home):
 		var old := home.path_join(name)
 		if old != AlgoLib.built_dir:
-			for file in DirAccess.get_files_at(old):
-				DirAccess.remove_absolute(old.path_join(file))
+			AlgoLib.empty_folder(old)
 			DirAccess.remove_absolute(old)
 
 

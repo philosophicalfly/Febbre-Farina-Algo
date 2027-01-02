@@ -187,7 +187,7 @@ func _take_over(i: int) -> void:
 	b.setup(st)
 	st.nitro = keep[2]
 	if sim.tick > sim.go_tick:
-		b.under_way((sim.tick - sim.go_tick) / float(P.TICK_RATE), sim.data.track)
+		b.under_way(sim.since_go(), sim.data.track)
 	sim.brains[i] = b
 
 

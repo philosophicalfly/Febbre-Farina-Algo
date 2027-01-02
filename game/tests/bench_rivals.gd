@@ -12,7 +12,6 @@ const Bots := preload("res://scripts/sim/bots.gd")
 ## [skill, revs at GO, bottles a lap]
 const PLAYERS := {"gas": [0.7, 9000.0, 0], "good": [0.85, 6500.0, 0], "pro": [0.92, 6500.0, 1]}
 const RUNS := {"easy": ["gas", "good"], "normal": ["gas", "good", "pro"], "hard": ["good", "pro"]}
-const CLUMP := 40.0 ## metres of road: the most rivals ever found on so much of it at once
 
 
 ## A driver that boosts when it is told.
@@ -115,7 +114,7 @@ func _seat(sim: RefCounted, i: int, full_name: String, level: String, rank: int,
 
 
 ## order: how well the finish follows the rivals' strength, 1 when it does exactly. passes: a rival. clump: the most of
-## them on CLUMP metres of road, on average after the first third; early: in it, past the first tenth. spread: seconds from
+## them on 40 m of road, on average after the first third; early: in it, past the first tenth. spread: seconds from
 ## the first to the last. boosts: a rival. together: the share of them with three more within a second. line: the share
 ## within 300 m after the line, the start left out. crashes: a rival.
 func _field(sim: RefCounted, seen: Array, boosts: Array, crashes: int) -> String:
@@ -133,7 +132,7 @@ func _field(sim: RefCounted, seen: Array, boosts: Array, crashes: int) -> String
 			for b in a:
 				passes += int((seen[t][a] > seen[t][b]) != (seen[t - 1][a] > seen[t - 1][b]))
 		if t >= start:
-			var most: int = seen[t].map(func(d: float) -> int: return seen[t].filter(func(o: float) -> bool: return o >= d and o < d + CLUMP).size()).max()
+			var most := TestSim.most_together(seen[t])
 			if t >= from:
 				clump += most
 			else:
