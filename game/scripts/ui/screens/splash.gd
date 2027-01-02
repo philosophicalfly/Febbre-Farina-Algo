@@ -14,9 +14,6 @@ const LAND_AT := 2.3 ## s, when the logo hits
 const FADE := 0.25 ## s at the end, into the loading picture
 const FINEST := 1200.0 ## px, the most the race is drawn high: a Retina screen has four times the pixels
 const WARM_UP := 2 ## frames each shot is drawn behind the curtain, so that nothing stutters later
-## [file in assets/audio, starts (s), volume (dB)]
-const SOUNDS := [["fx/nitro", 0.0, -2.0], ["engine/shift_up_1", 0.55, 0.0], ["engine/shift_up_2", 1.15, 0.0],
-		["car/tyre_slide_tarmac", 1.75, -4.0], ["car/impact_heavy_1", LAND_AT, 0.0]]
 
 var curtain: Node ## hides it until leave() returns
 
@@ -24,7 +21,6 @@ var _chase := Chase.new()
 var _view := TextureRect.new()
 var _logo := TextureRect.new()
 var _flash := ColorRect.new()
-var _players: Array[AudioStreamPlayer] = []
 var _frames := 0
 var _time := 0.0
 
@@ -42,13 +38,6 @@ func _ready() -> void:
 		add_child(layer)
 		if layer != _logo:
 			layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for sound: Array in SOUNDS:
-		var player := AudioStreamPlayer.new()
-		player.stream = load("res://assets/audio/%s.wav" % sound[0])
-		player.volume_db = sound[2]
-		player.bus = &"SFX"
-		add_child(player)
-		_players.append(player)
 	get_viewport().disable_3d = true # the menu's world is behind it
 	resized.connect(_fit)
 	_fit()
@@ -58,11 +47,10 @@ func _ready() -> void:
 
 ## What takes long to load of it, for a thread.
 static func files() -> Array[String]:
-	var out: Array[String] = [Chase.DIR + "coast.res", Chase.DIR + "backdrop.png", "res://assets/ui/splash.png"]
+	var out: Array[String] = [Chase.DIR + "coast.res", Chase.DIR + "backdrop.png", "res://assets/ui/splash.png",
+			"res://assets/audio/music/%s.mp3" % Sound.MENU_SONG]
 	for entry: Array in Chase.CARS:
 		out.append(str(Game.get_car(entry[0])["scene"]))
-	for sound: Array in SOUNDS:
-		out.append("res://assets/audio/%s.wav" % sound[0])
 	return out
 
 
@@ -86,11 +74,8 @@ func _process(delta: float) -> void:
 		set_process(true)
 		set_process_input(true)
 		return
-	var before := _time if _time > 0.0 else -1.0
+	Sound.play_music(&"menu", 0.3)
 	_time += minf(delta, 0.05) # a slow frame must not swallow a shot
-	for k in SOUNDS.size():
-		if before < SOUNDS[k][1] and _time >= SOUNDS[k][1]:
-			_players[k].play()
 	_show(_time)
 	if _time >= LENGTH:
 		_finish()
@@ -113,8 +98,6 @@ func _show(time: float) -> void:
 	_chase.show_at(time)
 	(_view.material as ShaderMaterial).set_shader_parameter("blur", Chase.blur(time))
 	modulate.a = clampf((LENGTH - time) / FADE, 0.0, 1.0)
-	for player in _players:
-		player.volume_linear = minf(player.volume_linear, modulate.a)
 	var hit := time - LAND_AT
 	_flash.color = Color(1.0, 0.95, 0.82, 0.55 * (1.0 - hit / 0.2) if hit >= 0.0 and hit < 0.2 else 0.0)
 	_logo.visible = hit > -0.14

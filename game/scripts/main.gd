@@ -282,7 +282,6 @@ func _enter_menu(map_id: String, run: int) -> void:
 	if run != _run:
 		return
 	Sound.play_music(&"menu")
-	Sound.set_backdrop_mix(true, 0.01)
 	Game.set_state(Game.State.MENU)
 	_busy = false
 	ui.transition_in()
@@ -316,7 +315,6 @@ func _start_race(route: String, mode: String, run: int) -> void:
 	if run != _run:
 		return
 	Game.notify_session_started(route, mode)
-	Sound.set_backdrop_mix(false, 0.01)
 	Sound.play_music(&"drive", 2.5)
 	Game.set_state(Game.State.INTRO)
 	post.letterbox_target = 1.0
@@ -357,7 +355,6 @@ func _start_split(route: String, mode: String, run: int, covered_at: int) -> voi
 	if run != _run:
 		return
 	Game.notify_session_started(route, mode)
-	Sound.set_backdrop_mix(false, 0.01)
 	Sound.play_music(&"drive", 2.5)
 	_busy = false
 	await ui.transition_in()
@@ -424,7 +421,6 @@ func _on_online_race(grid: Dictionary) -> void:
 		_enter_menu(_street(), run)
 		return
 	Game.notify_session_started(route, Game.MODE_RACE)
-	Sound.set_backdrop_mix(false, 0.01)
 	Sound.play_music(&"drive", 2.5)
 	Game.set_state(Game.State.COUNTDOWN)
 	_busy = false

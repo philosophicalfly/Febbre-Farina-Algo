@@ -67,9 +67,6 @@ const SONGS: Array = [["turbo_sunrise", "Boost Sunrise", 140], ["redline_run", "
 ## The slowest one belongs to the menus; the other six take turns on the tracks.
 const MENU_SONG := "midnight_highway"
 
-## Title-screen mix: the flyover car's engine and world sounds sit this far under the music.
-const BACKDROP_DB := -11.0
-
 ## Current slow-motion factor (1.0 = real time). Car audio multiplies its pitches by this.
 var slowmo: float = 1.0
 
@@ -94,8 +91,7 @@ var _cache: Dictionary = {}
 var _warned: Dictionary = {}
 var _music_lowpass: AudioEffectLowPassFilter
 var _sfx_lowpass: AudioEffectLowPassFilter
-var _backdrop_db: float = 0.0
-var _backdrop_tween: Tween
+var _cars_db: float = SILENT_DB
 
 
 func _enter_tree() -> void:
@@ -123,6 +119,7 @@ func _ready() -> void:
 	if game != null:
 		game.settings_changed.connect(_apply_volumes)
 		game.paused_changed.connect(_on_paused_changed)
+		game.state_changed.connect(func(_new: int, _old: int) -> void: _mix_cars(0.0)) # a slow loading frame may follow
 	_apply_volumes()
 	_warm_cache()
 
@@ -213,40 +210,28 @@ func _apply_volumes() -> void:
 	_set_bus_db("Music", _linear_db(music_v) + BUS_TRIM_DB["Music"] - _duck_db)
 	_set_bus_db("UI", _linear_db(sfx_v) + BUS_TRIM_DB["UI"])
 	_set_bus_db("SFX", _linear_db(sfx_v) + BUS_TRIM_DB["SFX"])
-	_set_bus_db("Engine", BUS_TRIM_DB["Engine"] + _backdrop_db + _finish_db)
-	_set_bus_db("World", BUS_TRIM_DB["World"] + _backdrop_db + _finish_db)
+	_apply_cars()
 
 
-## Past the flag the cars drive on behind the results in silence: their engine, road, wind and
-## turbo noise together made a low rumble under the music.
-var _finish_db := 0.0
+func _apply_cars() -> void:
+	for bus_name: String in ["Engine", "World"]:
+		_set_bus_db(bus_name, BUS_TRIM_DB[bus_name] + _cars_db)
 
 
-func _fade_after_finish(delta: float) -> void:
-	var target := -60.0 if Game.state == Game.State.FINISHED else 0.0
-	if _finish_db == target:
+## The cars are heard in the race only, from the countdown to the flag: not in menus, loading, the camera's
+## round before the start or behind the results.
+func _mix_cars(delta: float) -> void:
+	var racing: bool = Game.state in [Game.State.COUNTDOWN, Game.State.RACING, Game.State.LIAISON]
+	var target := 0.0 if racing else SILENT_DB
+	if _cars_db == target:
 		return
-	# out over a second and a half, straight back for the next race
-	_finish_db = target if target == 0.0 else move_toward(_finish_db, target, delta * 40.0)
-	_set_bus_db("Engine", BUS_TRIM_DB["Engine"] + _backdrop_db + _finish_db)
-	_set_bus_db("World", BUS_TRIM_DB["World"] + _backdrop_db + _finish_db)
+	# past the flag they fade over two seconds
+	_cars_db = move_toward(_cars_db, target, delta * 40.0) if Game.state == Game.State.FINISHED else target
+	_apply_cars()
 
 
 func _process(delta: float) -> void:
-	_fade_after_finish(delta)
-
-
-## On while the title screen shows the flyover car; off for driving.
-func set_backdrop_mix(on: bool, fade: float = 1.2) -> void:
-	if _backdrop_tween != null and _backdrop_tween.is_valid():
-		_backdrop_tween.kill()
-	_backdrop_tween = create_tween()
-	_backdrop_tween.tween_method(_set_backdrop, _backdrop_db, BACKDROP_DB if on else 0.0, maxf(fade, 0.01))
-
-
-func _set_backdrop(value_db: float) -> void:
-	_backdrop_db = value_db
-	_apply_volumes()
+	_mix_cars(delta)
 
 
 func _setting_volume(key: String, fallback: float) -> float:
