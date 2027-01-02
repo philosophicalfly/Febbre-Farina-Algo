@@ -59,6 +59,7 @@ Python build tools need numpy, scipy, soundfile, pyloudnorm and Pillow:
 | File | Role |
 |---|---|
 | `scripts/vehicle/arcade_driver.gd` | **The** driving model, for player and rivals: speed, steering, gears, revs, boost, flames, crashes, pickup |
+| `scripts/ai/driver_style.gd` | How each rival drives, by name |
 | `scripts/ai/rival_brain.gd` | Works a rival's controls (throttle, brake, steer, drift, nitro) |
 | `scripts/ai/pace_bot.gd` | Only the menu/title car now, plus `flatten()` (rival mesh merge) and `blob_shadow()` |
 | `scripts/world/theme_world.gd` | Loads a baked track, culls blocks and junk, knocks junk, builds the boost bottle |
@@ -180,16 +181,28 @@ player's own behind a fade, any other just leaves the picture. It is then a ghos
 (offline only; online has no drive-on ending).
 
 ## 4. Rivals (`rival_brain.gd`, `game.gd`: `RIVAL_TEAMS`, `rival_field()`)
-- **They start in the wrong order** (owner's wish): slowest on pole, fastest at the back, each at its own speed from the
-  start, so they have to pass each other to finish in the order of their strength. No rubber band.
+- **They start in the wrong order** (owner's wish): slowest on pole, fastest at the back, so they have to pass each other to
+  finish in the order of their strength. No rubber band.
+- **The field comes apart bit by bit** (`RivalBrain._pace`, owner's wish): all leave at the same pace (`even`), a little more
+  or less for a quick or a slow starter (`WARM`). Then the weak fade one by one, the weakest first, over `FADE` of the race,
+  while the strong get better over `RISE` of it. Good and bad spells (`SPELL`) make neighbours change places. All of it
+  goes by the share of the race driven, so it is the same for every length, offline and online.
 - **They follow the player's car** (`CarSpecs.rival_pace`): `FOLLOW` 88 % of what it is faster or slower than the norm. So
   every car has a race at every level, and a better car is still a little better.
 - **The strongest drive the fastest cars** that the amethysts allow (`CarSpecs.bot_grid`), give or take a few places.
 - **The start is winnable:** rivals launch a little harder than a player (`rival_brain.PULL` 1.04 for
-  `LAUNCH_TIME` 3 s) and boost as they move off; the strongest `RIVAL_FIGHTERS` 3 have a second
-  boost. A start in the green and the player's boosts keep up.
-- **No two drive alike:** each draws its boost habit, its lane, and how careful it is: a careful one brakes earlier and is
-  quicker on the straights. To pass, a rival picks the side with more room and stays there until it is by, never in a hard corner.
+  `LAUNCH_TIME` 3 s), and some boost as they move off. A start in the green and the player's boosts keep up.
+- **Everyone has a way of driving** (`driver_style.gd`), which comes from the name and is the same in every race; it is not
+  how fast they are. It says how late they brake (who brakes early is faster on the straights), how far inside and how soon
+  they turn in, where they drive on a straight, how boldly they pass and how closely they follow, whether they cover their
+  side, how often they get a hard corner wrong (more so when followed), how readily they drift, and how fast they
+  react. The six regulars are written by hand (`KNOWN`), the others are drawn from their name.
+- **A boost needs a reason:** each driver has two habits of `Boost` (off the line, out of a hard corner, to pass, in answer to
+  being passed, saved for the end). Two charges at the start and one every `REFILL` metres, at a place of each one's own:
+  never on the finish line, where they once all boosted together.
+- What a brain decides by chance depends on its seed and the place on the road (`_luck`), not on dice thrown as it goes:
+  so the server and every player's machine decide alike. One that takes over late works out the lap (`under_way`).
+- To pass, a rival picks the side with more room and stays there until it is by, never in a hard corner.
 - Fifteen rivals (16 cars), same `ArcadeDriver`. Laps come from the track (`Game.laps_of(id)`).
 - **Grid** (`Game.starting_order`, owner's wish): the first race has the players last and the rivals slowest
   first with a little luck. After that, in a championship and in the World Tour, the last race's finish is turned
@@ -199,7 +212,8 @@ player's own behind a fade, any other just leaves the picture. It is then a ghos
   whole percents with a little luck each race, so neighbours sometimes tie and fight for the place.
   Aims, measured with `tests/bench_rivals.gd` on all 63 World Tour roads: on Easy a casual driver without boosts wins most
   races; on Normal a good driver is mostly on the podium and wins about half; on Hard a good driver does not win and an expert
-  wins about one in four. Run it again after any change to cars, rivals or roads.
+  wins about one in four, in the slowest car one in eight. Run it again after any change to cars, rivals or roads. It also
+  counts the most rivals on 40 m of road, and how many boosts fall together or right after the line.
 - Names are Italian, drawn from `assets/names_it.json` (200 men, 200 women, 198 surnames): fifteen per
   championship and fifteen for the whole World Tour (saved with each as `roster`; name, team, car and strength stay
   together), and fifteen per single race.

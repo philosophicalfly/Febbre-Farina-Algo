@@ -8,6 +8,7 @@ extends SceneTree
 ## the netbots' race and can only look on.
 ## With --shots DIR (on a real display) a picture of each screen is saved.
 
+const P := preload("res://scripts/net/protocol.gd")
 const Brain := preload("res://scripts/ai/rival_brain.gd")
 const Bots := preload("res://scripts/sim/bots.gd")
 
