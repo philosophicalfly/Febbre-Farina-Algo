@@ -1,12 +1,13 @@
 extends SubViewportContainer
 ## The workshop a car is chosen in, after the old Lotus games: a plank wall, two mechanics in blue,
-## tyre stacks, a coiled hose, NO SMOKING, and the car side-on on a dynamometer in the middle, its
+## tyre stacks, a coiled hose, and the car on a dynamometer in the middle, seen from its front corner, its
 ## driven wheels turning. The right stick walks the camera round the shop.
 ## A room of its own (its own 3D world). `variant` 1 is player 2's: another paint on the walls,
 ## the props the other way round and the car facing right.
 
 const PaceBot := preload("res://scripts/ai/pace_bot.gd")
 const UITheme := preload("res://scripts/ui/ui_theme.gd")
+const Amethyst := preload("res://scripts/ui/widgets/amethyst.gd")
 const LampAir := preload("res://scripts/world/lamp_air.gd")
 const WorkshopMesh := preload("res://scripts/ui/widgets/workshop_mesh.gd")
 const SHADER := preload("res://shaders/workshop.gdshader")
@@ -16,6 +17,8 @@ const INK_SHADER := preload("res://shaders/post_ink.gdshader")
 ## What a thing is made of; AUTO tells it from the colour.
 enum Stuff { AUTO = -1, CLOTH, PAINT, STEEL, WOOD, BRICK, RUBBER, GLOW, EVENING }
 const DYNO_H := 0.24 ## the car stands this high, on the rollers
+const RAMP := 1.1 ## length of the ramp up to it
+const HOME := 0.75 ## radians from side-on towards the nose: where the camera stands first
 const ROLL := 14.0 ## wheel speed on the rollers, rad/s
 const FRONT := 12.0 ## the wall behind the camera
 const WALL := 11.5 ## the side walls, either way
@@ -57,6 +60,9 @@ var _skin := ShaderMaterial.new()
 var _floor_skin := ShaderMaterial.new()
 var _image: Node3D ## the room and the car upside down under the floor
 var _dark_glass := StandardMaterial3D.new() ## of the car's image: real glass would be drawn over the floor
+var _black := StandardMaterial3D.new() ## all there is to see of a locked car
+var _price := Control.new() ## over the picture: what the locked car showing costs
+var _missing := 0 ## amethysts, until the car showing opens
 var _twins: Array = [] ## [part of the car showing, its image]
 
 
@@ -70,12 +76,22 @@ func _ready() -> void:
 	view.own_world_3d = true
 	_dark_glass.albedo_color = CarLook.WINDOW
 	_dark_glass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_black.albedo_color = Color.BLACK
+	_black.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_black.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA # drawn after the ink, whose lines would tell too much, and before the floor
+	_black.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_ALWAYS
+	_black.render_priority = -20
 	var strong := detail >= 1.0 and not Quality.big_for_chip(get_window())
 	_rich = strong and not Quality.small_chip()
 	view.msaa_3d = Viewport.MSAA_2X if strong else Viewport.MSAA_DISABLED
 	view.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	add_child(view)
 	move_child(view, 0)
+	_price.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_price.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_price.draw.connect(_draw_price)
+	add_child(_price)
+	move_child(_price, 1)
 	Game.settings_changed.connect(_set_quality)
 	view.add_child(camera)
 	camera.keep_aspect = Camera3D.KEEP_WIDTH
@@ -123,6 +139,12 @@ func _aim() -> void:
 	camera.v_offset = car_at.y * width * size.y / maxf(size.x, 1.0)
 
 
+## A locked car's price, on the middle of its shape.
+func _draw_price() -> void:
+	if _missing > 0:
+		Amethyst.paint_price(_price, UITheme.FONT_TITLE, camera.unproject_position(Vector3(0.0, DYNO_H + 0.6, 0.0)), size.x * 0.022, _missing, UITheme.INK)
+
+
 ## Stands `entry` (an entry of Game.CARS) in the room, painted `paint` ([primary, secondary]). It
 ## is simply there: the `others` are built behind it, hidden, in their order, so that a change is instant.
 func show_car(entry: Dictionary, paint: Array, others: Array = []) -> void:
@@ -138,6 +160,8 @@ func show_car(entry: Dictionary, paint: Array, others: Array = []) -> void:
 	_stand(car, true)
 	_reflect(next)
 	_drive = str(entry.get("drive", "FWD"))
+	_missing = Game.gems_missing(entry)
+	_price.queue_redraw()
 	_waiting = others.filter(func(other: Dictionary) -> bool: return not _cars.has(str(other["id"])))
 
 
@@ -176,6 +200,9 @@ func _holder(entry: Dictionary, paint: Array) -> Node3D:
 		holder.add_child(PaceBot.blob_shadow())
 		view.add_child(holder)
 		_dress(next, paint)
+		if Game.is_locked(entry):
+			for part: GeometryInstance3D in next.find_children("*", "GeometryInstance3D", true, false):
+				part.material_override = _black
 		holder.rotation.y = _facing()
 		holder.position.y = DYNO_H
 		_stand(holder, false)
@@ -201,8 +228,18 @@ func _dress(car_node: Car, paint: Array) -> void:
 	car_node.launch_hold = true
 
 
+## Which way along x the car faces.
+func _nose() -> float:
+	return -1.0 if variant == 0 else 1.0
+
+
 func _facing() -> float:
-	return PI * 0.5 if variant == 0 else -PI * 0.5
+	return -PI * 0.5 * _nose()
+
+
+## The camera back to where it stands first.
+func face() -> void:
+	turn = HOME * _nose()
 
 
 func spin(by: float) -> void:
@@ -232,6 +269,8 @@ func _process(delta: float) -> void:
 		if _driven(r[1]):
 			(r[0] as Node3D).rotation.y = -_angle * 2.0
 	_fan.rotation.x = _angle
+	if _missing > 0: # it stays on the shape as the camera walks
+		_price.queue_redraw()
 
 
 ## The dynamometer: a low steel deck with two rollers under each axle, straps to the floor.
@@ -239,7 +278,7 @@ func _dyno(room: Node3D) -> void:
 	var steel := Color("34363d")
 	var dark := Color("1b1c21")
 	var yellow := Color("d8a514")
-	var nose := -1.0 if variant == 0 else 1.0 # which way along x the car faces
+	var nose := _nose()
 	var axles := [[Car.FRONT_AXLE_Z, true], [Car.REAR_AXLE_Z, false]]
 	var xs: Array = []
 	for a: Array in axles:
@@ -254,6 +293,16 @@ func _dyno(room: Node3D) -> void:
 	for side: float in [-1.14, 1.14]:
 		_box(Vector3(5.44, DYNO_H + 0.02, 0.12), yellow, # longer than the deck, or their ends flicker
 				Vector3(0.0, DYNO_H * 0.5, side), room)
+	# the ramp it drove up, behind the tail
+	var ramp := Node3D.new()
+	ramp.position = Vector3(-2.7 * nose, DYNO_H, 0.0)
+	ramp.rotation = Vector3(0.0, PI if nose > 0.0 else 0.0, -asin(DYNO_H / RAMP))
+	room.add_child(ramp)
+	_box(Vector3(RAMP, 0.04, 2.0), steel, Vector3(RAMP * 0.5, -0.02, 0.0), ramp)
+	for side: float in [-1.04, 1.04]:
+		_box(Vector3(RAMP, 0.1, 0.08), yellow, Vector3(RAMP * 0.5, -0.03, side), ramp)
+	for k in 6: # grip for the tyres
+		_box(Vector3(0.03, 0.02, 1.96), Color("8d9099"), Vector3(0.12 + k * 0.17, 0.005, 0.0), ramp)
 	for i in 2:
 		var x: float = xs[i]
 		_box(Vector3(0.9, 0.04, 2.2), dark, Vector3(x, 0.02, 0.0), room)
@@ -272,7 +321,7 @@ func _dyno(room: Node3D) -> void:
 	for x: float in [-2.45, 2.45]:
 		for side: float in [-0.7, 0.7]:
 			_rod(Vector3(x * 0.82, 0.55, side), Vector3(x * 1.2, 0.02, side * 1.7), 0.022, Color("c4141c"), room)
-	# the big fan ahead of the nose and the console with its screen
+	# the big fan ahead of the nose and the console
 	var fan := Vector3(4.0 * nose, 0.0, -0.3)
 	_box(Vector3(0.5, 0.1, 1.0), steel, fan + Vector3(0, 0.05, 0), room)
 	_ring(0.5, 0.62, steel, fan + Vector3(0, 0.72, 0), room, Vector3(0, 0, PI * 0.5))
@@ -287,7 +336,6 @@ func _dyno(room: Node3D) -> void:
 	_box(Vector3(0.5, 0.95, 0.4), Color("23326b"), desk + Vector3(0, 0.475, 0), room)
 	_box(Vector3(0.62, 0.4, 0.08), dark, desk + Vector3(0, 1.2, 0), room)
 	_box(Vector3(0.54, 0.32, 0.02), Color("123a1c"), desk + Vector3(0, 1.2, 0.05), room, Vector3.ZERO, true)
-	_text("7000 RPM", desk + Vector3(0, 1.2, 0.07), 34, Color("7dff8a"), room)
 
 
 ## A pegboard full of tools, `wide` metres, facing +z before `yaw` turns it.
@@ -423,18 +471,6 @@ func _ball(radius: float, color: Color, at: Vector3, parent: Node3D) -> void:
 func _ring(inner: float, outer: float, color: Color, at: Vector3, parent: Node3D, rot := Vector3.ZERO) -> void:
 	var ring := WorkshopMesh.shape(WorkshopMesh.Shape.RING, _seg(64), _seg(24) / 2 if detail < 1.0 else 24, inner / outer)
 	_add(ring, Vector3.ONE * outer, color, at, parent, rot)
-
-
-func _text(text: String, at: Vector3, size_px: int, color: Color, parent: Node3D) -> void:
-	var l := Label3D.new()
-	l.text = text
-	l.font = UITheme.FONT_TITLE
-	l.font_size = size_px
-	l.pixel_size = 0.004
-	l.modulate = color
-	l.outline_size = 0
-	l.position = at
-	parent.add_child(l)
 
 
 # ---------------------------------------------------------------- people
@@ -746,9 +782,9 @@ func _build_room() -> void:
 	# near the car: tyres, battery, jerrycan, tool chest, hose on its reel
 	_tyres(Vector3(5.3 * mirror, 0.0, -4.4), 5, room)
 	_tyres(Vector3(6.2 * mirror, 0.0, -3.7), 3, room)
-	_box(Vector3(0.6, 0.38, 0.36), Color("1d1f24"), Vector3(3.0 * mirror, 0.19, -0.9), room)
+	_box(Vector3(0.6, 0.38, 0.36), Color("1d1f24"), Vector3(3.0 * mirror, 0.19, -1.6), room)
 	for k: float in [-0.16, 0.16]:
-		_cyl(0.045, 0.045, 0.08, red if k < 0.0 else Color("23326b"), Vector3(3.0 * mirror + k, 0.42, -0.9), room)
+		_cyl(0.045, 0.045, 0.08, red if k < 0.0 else Color("23326b"), Vector3(3.0 * mirror + k, 0.42, -1.6), room)
 	_box(Vector3(0.34, 0.52, 0.2), Color("a9121a"), Vector3(-4.6 * mirror, 0.26, -0.6), room, Vector3(0, 0.4, 0))
 	var chest := Color("b01218") if variant == 0 else Color("1e4a8a")
 	var cx := -4.6 * mirror
@@ -761,16 +797,6 @@ func _build_room() -> void:
 	for k in 4:
 		_ring(0.46 - k * 0.012, 0.53 - k * 0.012, Color("0e0e10"), Vector3((-11.34 + k * 0.01) * mirror, 2.5 - k * 0.03, -2.3 + k * 0.03),
 				room, Vector3(0.0, 0.0, PI * 0.5))
-	# the sign, big on the roller door
-	var sign_x := door_x - 0.8 # clear of the car's figures, which cover the right
-	_box(Vector3(3.4, 0.85, 0.08), Color("e8b80c"), Vector3(sign_x, 3.3, BACK + 0.24), room, Vector3.ZERO, true)
-	_box(Vector3(3.22, 0.67, 0.04), Color("17170f"), Vector3(sign_x, 3.3, BACK + 0.3), room, Vector3.ZERO, true)
-	_text("NO SMOKING", Vector3(sign_x, 3.3, BACK + 0.36), 110, Color("ffd21a"), room)
-	var poster_x := -3.9 * mirror
-	_box(Vector3(1.2, 1.7, 0.05), Color("d8d4c8"), Vector3(poster_x, 2.5, BACK + 0.14), room, Vector3(0, 0, 0.03))
-	_text("FF" if variant == 0 else "BOX 2", Vector3(poster_x, 3.05, BACK + 0.2), 108 if variant == 0 else 78, Color("b01218"), room)
-	for k in 7:
-		_box(Vector3(0.9 - 0.15 * (k % 2), 0.05, 0.01), Color("55524c"), Vector3(poster_x, 2.6 - k * 0.14, BACK + 0.18), room)
 	# hanging lamps, one row behind another
 	for bulb in LAMPS:
 		_rod(bulb + Vector3(0, 2.2, 0), bulb + Vector3(0, 0.25, 0), 0.018, Color("101012"), room)

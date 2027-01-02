@@ -2,8 +2,8 @@ extends Control
 ## Garage page of the title hub: a card on the right with the chosen car's details
 ## (widgets/car_info: name, tagline, spec, stat bars), Back, and across the bottom of the screen the
 ## car strip (widgets/car_selector: a card per car in Game.CARS) with that car's colours over it
-## (widgets/paint_tabs). Behind it all the workshop (widgets/garage_view) with the car side-on; every
-## car is chosen here; a locked one can only be looked at. Choices save at once through Game.set_setting("car_id" / "car_color") and
+## (widgets/paint_tabs). Behind it all the workshop (widgets/garage_view) with the car seen from its front corner; every
+## car is chosen here; a locked one is only a black shape. Choices save at once through Game.set_setting("car_id" / "car_color") and
 ## show on the car straight away: the car is just there, nothing drives in. The strip keeps the
 ## focus: left / right change the car, up / down the engine row; L1 / R1 (Q / E) the colour. Back / Esc returns to the hub.
 
@@ -188,6 +188,7 @@ func _stage() -> void:
 	var entry: Dictionary = _cars[_at]
 	var tint := int(game.get_setting("car_color"))
 	paint_tabs.show_paints(entry["paints"], tint)
+	paint_tabs.visible = not _locked()
 	_race_button.disabled = _locked()
 	var key := "%s %d" % [entry["id"], tint]
 	if key == _shown:
@@ -213,7 +214,7 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var tint := UIApi.shoulder(event)
-	if tint != 0 and is_visible_in_tree():
+	if tint != 0 and paint_tabs.is_visible_in_tree():
 		paint_tabs.step(tint)
 		get_viewport().set_input_as_handled()
 
@@ -248,7 +249,7 @@ func enter(delay: float = 0.0) -> void:
 	_close_room()
 	visible = true
 	modulate.a = 1.0
-	_room.turn = 0.0
+	_room.face()
 	_room.visible = true
 	_room.running(true)
 	_at = _car_index()

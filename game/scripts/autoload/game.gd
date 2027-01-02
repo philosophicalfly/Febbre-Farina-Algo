@@ -1176,6 +1176,11 @@ func is_locked(car: Dictionary) -> bool:
 	return gems_missing(car) > 0
 
 
+## The name of `car` as the garages show it: a locked one stays a surprise.
+func shown_name(car: Dictionary) -> String:
+	return "???" if is_locked(car) else str(car["name"])
+
+
 ## What a locked `car` says, "" for an open one.
 func lock_text(car: Dictionary) -> String:
 	var missing := gems_missing(car)

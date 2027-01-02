@@ -83,7 +83,7 @@ func test_the_third_amethyst_names_the_car_it_opens(t) -> void:
 	game.redo_world_tour(false)
 
 
-## A locked car can be looked at, and neither kept nor raced.
+## A locked car is a black shape without a name; it is neither kept nor raced.
 func test_the_garage_shows_but_does_not_give_a_locked_car(t) -> void:
 	var game := _with_gems(0)
 	game.set_setting("car_id", "mascherati_catorode")
@@ -97,13 +97,32 @@ func test_the_garage_shows_but_does_not_give_a_locked_car(t) -> void:
 	t.ok(game.CARS[garage.car_selector.selected]["id"] == "mascherati_nordi", "it is in view")
 	t.ok(game.get_setting("car_id") == "mascherati_catorode", "and not chosen")
 	garage.paint_tabs.step(1)
-	t.ok(game.CARS[garage.car_selector.selected]["id"] == "mascherati_nordi", "its colours can be looked at")
+	t.ok(game.CARS[garage.car_selector.selected]["id"] == "mascherati_nordi", "its colours do not change it")
+	t.ok(not garage.paint_tabs.visible and garage.car_info._name.text == "???" and garage.car_info._spec.text == "", "nothing is told of it")
+	t.ok(Array(garage.car_info._targets).max() == 0.0, "nor how good it is")
+	t.ok(_all_black(garage._room) and garage._room._missing == 3, "only its shape and its price are seen")
 	garage._confirm()
 	t.ok(gone[0] == 0, "no race with it")
 	garage.car_selector.step(-1)
+	t.ok(not _all_black(garage._room) and garage._room._missing == 0 and garage.paint_tabs.visible, "an open car is seen")
 	garage._confirm()
 	t.ok(gone[0] == 1, "one with an open car")
 	garage.free()
 	t.root.disable_3d = false
 	game.set_setting("car_id", "fido_cupola")
 	game.set_setting("car_color", 0)
+	_with_gems(3)
+	game.set_setting("car_id", "mascherati_nordi")
+	garage = GaragePanel.new()
+	t.root.add_child(garage)
+	garage.enter()
+	t.ok(not _all_black(garage._room) and garage.car_info._name.text != "???", "its amethysts show it")
+	garage.free()
+	t.root.disable_3d = false
+	game.redo_world_tour(false)
+	game.set_setting("car_id", "fido_cupola")
+
+
+func _all_black(room: Control) -> bool:
+	return room.car.get_child(0).find_children("*", "GeometryInstance3D", true, false).all(func(part: GeometryInstance3D) -> bool:
+		return not part.visible or part.material_override == room._black)

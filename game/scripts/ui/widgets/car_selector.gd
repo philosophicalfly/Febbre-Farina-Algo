@@ -4,7 +4,8 @@ extends Control
 ## rows above and below fade away, and the arrows by its name say which way there are more. Focused:
 ## left / right turns the row, up / down changes row (past the first or last row the press moves the
 ## focus on). Where players share the screen it takes no focus and is turned by code (`step`,
-## `change_row`). A locked car can be turned to as well, under its padlock: whoever asks for the car decides.
+## `change_row`). A locked car can be turned to as well, as a black
+## shape with its price in amethysts: whoever asks for the car decides.
 
 signal changed(index: int)
 
@@ -19,6 +20,7 @@ const THUMB := Vector2(203, 98)
 const STEP := 246.0
 const ROW_NAMES := {"i5": "5 CYL", "v6": "6 CYL", "v8": "8 CYL", "v12": "12+ CYL"}
 const GAP := 8.0
+const LOCKED := Color("5d626b", 0.9) ## the card behind a black shape
 const TAB := Vector2(100, 38) ## a tab of the engine switch
 const PEEK := 50.0 ## what is left above and below the row, where the next ones fade away
 const TALL := CARD.y + PEEK * 2.0
@@ -254,19 +256,20 @@ func _draw_row(r: int, mid: float, s: float) -> void:
 			continue
 		var i := _rows[r][posmod(k, _rows[r].size())]
 		var box := Rect2(Vector2(x, mid) - CARD * sc * 0.5, CARD * sc)
-		_card.bg_color = Color(UITheme.PANEL, UITheme.PANEL.a * alpha)
+		var missing: int = UIApi.game().gems_missing(_cars[i])
+		var ground := UITheme.PANEL if missing == 0 else LOCKED
+		_card.bg_color = Color(ground, ground.a * alpha)
 		draw_style_box(_card, box)
 		var tex: Texture2D = _textures[i]
-		var missing: int = UIApi.game().gems_missing(_cars[i])
 		if tex != null:
 			var area: Vector2 = THUMB * sc
 			var fit := tex.get_size() * minf(area.x / tex.get_width(), area.y / tex.get_height())
 			draw_texture_rect(tex, Rect2(box.position + Vector2((box.size.x - fit.x) * 0.5, 12.0 * sc + (area.y - fit.y) * 0.5), fit),
-					false, Color(1, 1, 1, alpha * (1.0 if missing == 0 else 0.3)))
+					false, Color(Color.WHITE if missing == 0 else Color.BLACK, alpha))
 		if missing > 0:
-			_draw_lock(Vector2(x, box.position.y + 60.0 * sc), sc, alpha, missing)
+			Amethyst.paint_price(self, UITheme.FONT_TITLE, Vector2(x, box.position.y + 64.0 * sc), 14.0 * sc, missing, Color(UITheme.INK, alpha))
 		var font: Font = UITheme.FONT_TITLE
-		var name_text := str(_cars[i].get("name", ""))
+		var name_text: String = UIApi.game().shown_name(_cars[i])
 		var px := int(26 * sc)
 		while px > 8 and font.get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > box.size.x - 30.0 * sc:
 			px -= 1
@@ -276,14 +279,3 @@ func _draw_row(r: int, mid: float, s: float) -> void:
 		if r == _row and grow > 0.01:
 			_rim.border_color = Color(UITheme.RED, grow * (1.0 if passive or has_focus() else 0.5))
 			draw_style_box(_rim, box.grow(5.0))
-
-
-## A padlock round `at`, and the amethysts still missing beside it.
-func _draw_lock(at: Vector2, s: float, alpha: float, missing: int) -> void:
-	var ink := Color(UITheme.INK, alpha)
-	var lock := at - Vector2(38, 0) * s
-	draw_arc(lock - Vector2(0, 8) * s, 12.0 * s, PI, TAU, 12, ink, 6.0 * s)
-	draw_rect(Rect2(lock + Vector2(-19, -8) * s, Vector2(38, 30) * s), ink)
-	draw_circle(lock + Vector2(0, 7) * s, 5.0 * s, UITheme.PAPER)
-	Amethyst.paint(self, at + Vector2(14, 6) * s, 15.0 * s, Amethyst.Cut.ROUND, 0.0)
-	draw_string(UITheme.FONT_TITLE, at + Vector2(36, 17) * s, str(missing), HORIZONTAL_ALIGNMENT_LEFT, -1, int(30.0 * s), ink)

@@ -55,3 +55,31 @@ func test_parked_cars_are_empty(t) -> void:
 	shop.show_car(game.CARS[0], game.paint_of(game.CARS[0]).values())
 	t.ok(shop.view.find_children("*", "Pilot", true, false).is_empty(), "nobody at the wheel in the garage")
 	shop.free()
+
+
+## The camera first stands towards the nose, and the ramp leads from the floor up to the deck behind the tail.
+func test_the_car_is_seen_from_its_front_corner_and_has_a_ramp(t) -> void:
+	for variant in 2:
+		var shop: Control = GarageView.new(variant)
+		t.root.add_child(shop)
+		shop.furnish()
+		shop.face()
+		var nose: float = shop._nose()
+		t.ok(shop.camera.position.x * nose > 1.0 and shop.camera.position.z > 1.0, "shop %d: seen from the front corner" % variant)
+		t.ok(shop.view.find_children("*", "Label3D", true, false).is_empty(), "shop %d: no writing" % variant)
+		var heights: Array = [2.75, 3.25, 3.7].map(func(back: float) -> float: return _height(shop, -nose * back))
+		t.ok(absf(heights[0] - GarageView.DYNO_H) < 0.04, "shop %d: the ramp starts at the deck (%.2f)" % [variant, heights[0]])
+		t.ok(heights[1] > 0.08 and heights[1] < heights[0], "shop %d: it comes down (%.2f)" % [variant, heights[1]])
+		t.ok(heights[2] < 0.04, "shop %d: it ends on the floor (%.2f)" % [variant, heights[2]])
+		shop.free()
+
+
+## How high the room stands at `x` in the middle of the car's bay, up to the car's roof.
+func _height(shop: Control, x: float) -> float:
+	var top := 0.0
+	for part: MeshInstance3D in shop.view.find_children("*", "MeshInstance3D", true, false):
+		if part.material_override == shop._skin:
+			var hit: Variant = part.mesh.generate_triangle_mesh().intersect_segment(part.to_local(Vector3(x, 1.5, 0.3)), part.to_local(Vector3(x, 0.0, 0.3)))
+			if hit:
+				top = maxf(top, part.to_global(hit["position"]).y)
+	return top

@@ -111,6 +111,15 @@ static func paint(on: CanvasItem, at: Vector2, r: float, cut: int, t: float) -> 
 			_star(on, at + [Vector2(-0.42, -0.5), Vector2(0.46, 0.2)][k] * r, s)
 
 
+## What a locked car costs, centred on `at`: a stone of radius `r` and how many are still missing.
+static func paint_price(on: CanvasItem, font: Font, at: Vector2, r: float, missing: int, ink: Color) -> void:
+	var px := int(r * 2.2)
+	var wide := font.get_string_size(str(missing), HORIZONTAL_ALIGNMENT_LEFT, -1, px).x
+	var left := at.x - (r * 2.9 + wide) * 0.5
+	paint(on, Vector2(left + r * 1.24, at.y), r, Cut.ROUND, 0.0)
+	on.draw_string(font, Vector2(left + r * 2.9, at.y + px * 0.36), str(missing), HORIZONTAL_ALIGNMENT_LEFT, -1, px, ink)
+
+
 static func _star(on: CanvasItem, at: Vector2, s: float) -> void:
 	for way: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
 		var side := way.orthogonal() * s * 0.13

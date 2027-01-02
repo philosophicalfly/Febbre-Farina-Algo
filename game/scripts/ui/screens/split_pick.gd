@@ -97,7 +97,7 @@ func open() -> void:
 		_rooms[i].visible = i < players
 	for i in players:
 		_rooms[i].clear()
-		_rooms[i].turn = 0.0
+		_rooms[i].face()
 		# a quarter is short: the car stands higher, clear of the carousel
 		_rooms[i].car_at.y = -0.1 if players == 2 else -0.2
 		_rooms[i]._aim.call_deferred()
@@ -130,6 +130,7 @@ func _show(i: int) -> void:
 	_strips[i].set_selected(_index[i])
 	_rooms[i].show_car(entry, game.paint_of(entry, _colour[i]).values(), _strips[i].nearest())
 	_tabs[i].show_paints(entry["paints"], _colour[i])
+	_tabs[i].visible = not _locked(i)
 	_overlay[i].queue_redraw()
 
 
@@ -262,7 +263,7 @@ func _input(event: InputEvent) -> void:
 			_strips[who].change_row(row)
 		_index[who] = _strips[who].selected
 		_show(who)
-	if tint != 0 and not _ready_flags[who]:
+	if tint != 0 and not _ready_flags[who] and not _locked(who):
 		_tabs[who].step(tint)
 		_colour[who] = _tabs[who].selected
 		game.set_setting(COLOR_KEYS[who], _colour[who])
@@ -295,7 +296,8 @@ func _draw_half(over: Control, i: int) -> void:
 	over.draw_style_box(_plate, Rect2(40, 28, 250, 66))
 	_text(over, Vector2(165, 77), "PLAYER %d" % (i + 1), UITheme.TITLE, UITheme.RED, true)
 	over.draw_style_box(_panel, Rect2(28, h - 188, w - 56, 168))
-	var stats: Dictionary = car.get("stats", {})
+	var locked: String = game.lock_text(car)
+	var stats: Dictionary = car.get("stats", {}) if locked == "" else {}
 	for k in CarInfo.STATS.size():
 		var y := h - 176 + k * 26
 		_text(over, Vector2(60, y + 15), str(CarInfo.STATS[k][1]), UITheme.CAPTION)
@@ -303,7 +305,6 @@ func _draw_half(over: Control, i: int) -> void:
 	var pad := _pad_of(i)
 	var help := "D-pad: car    L1 / R1: colour    A: ready" if pad >= 0 \
 			else ("WASD: car    Q / E: colour    Space: ready" if pad == -1 else "Arrows: car    , / .: colour    Enter: ready")
-	var locked: String = game.lock_text(car)
 	_text(over, Vector2(w * 0.5, h - 44), "%s  ·  %s" % [car.get("drive", "") if locked == "" else locked, help], UITheme.CAPTION, Color(UITheme.INK, 0.75), true)
 	if _ready_flags[i]:
 		over.draw_style_box(_panel, Rect2(w * 0.5 - 20, 86, 220, 66))

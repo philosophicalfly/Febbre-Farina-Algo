@@ -14,7 +14,7 @@ const FRONT = 12;
 const LAMPS = [[-2.6, 3.8, -1.6], [2.6, 3.8, -1.6], [-2.6, 3.8, -6], [2.6, 3.8, -6], [-6, 3.8, -10], [6, 3.8, -10], [0, 3.8, 7]].map(
   ([x, y, z]) => new THREE.Vector3(x, y, z),
 );
-const WINDOWS = [-9.5, -6.4, 6.4, 9.5];
+const WINDOWS = [-5.7, 3.6, 6.1];
 const SUN_RAY = new THREE.Vector3(0.12, -0.42, 0.9); // the way the evening falls in
 const DUSK = "#ff7a2c";
 const ROLLERS = [-1.48, -1.06, 1.07, 1.49].flatMap((x) => [-0.74, 0.74].map((z) => [x, 0.1, z] as const));
@@ -25,7 +25,7 @@ const LIGHT = /* glsl */ `
   uniform sampler2D uGrain, uFloorDark, uWallDark;
   uniform vec3 uLamps[LAMPS];
   uniform vec3 uLampColour, uDusk, uSunRay;
-  uniform float uWindows[4];
+  uniform float uWindows[${WINDOWS.length}];
   const float WALL_Z = ${BACK.toFixed(1)};
   const vec2 WINDOW_HALF = vec2(1.05, 0.65);
   const float WINDOW_Y = 3.3;
@@ -33,7 +33,7 @@ const LIGHT = /* glsl */ `
   float sunbeam(vec3 at) {
     vec2 from = at.xy - uSunRay.xy * (at.z - WALL_Z) / uSunRay.z;
     float light = 0.0;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < ${WINDOWS.length}; i++) {
       vec2 off = vec2(from.x - uWindows[i], from.y - WINDOW_Y);
       vec2 pane = smoothstep(WINDOW_HALF + 0.07, WINDOW_HALF - 0.07, abs(off));
       float bars = smoothstep(0.02, 0.09, abs(off.y)) * smoothstep(0.02, 0.09, abs(abs(off.x) - 0.52)) * smoothstep(0.02, 0.09, abs(off.x));
@@ -239,23 +239,6 @@ function dustGeometry() {
   return new THREE.BufferGeometry().setAttribute("position", new THREE.Float32BufferAttribute(spots.flat(), 3));
 }
 
-/** Letters painted on a sign. */
-function lettering(text: string, colour: string) {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512;
-  canvas.height = 96;
-  const c = canvas.getContext("2d")!;
-  const family = getComputedStyle(document.documentElement).getPropertyValue("--font-title");
-  c.font = `80px ${family || "sans-serif"}`;
-  c.textAlign = "center";
-  c.textBaseline = "middle";
-  c.fillStyle = colour;
-  c.fillText(text, 256, 52);
-  const map = new THREE.CanvasTexture(canvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.MeshBasicMaterial({ map, transparent: true });
-}
-
 type Props = { /** radians a second the rollers turn */ spin: RefObject<number>; /** shows the room in the polished floor */ mirror: boolean };
 
 export function Workshop({ spin, mirror }: Props) {
@@ -292,7 +275,6 @@ export function Workshop({ spin, mirror }: Props) {
       motes: new THREE.PointsMaterial({ color: "#ffb86b", size: 0.022, transparent: true, opacity: 0.45, depthWrite: false }),
       shaftShape: shaftGeometry(),
       dustShape: dustGeometry(),
-      noSmoking: lettering("NO SMOKING", "#ffd21a"),
     };
   }, [grain, floorDark, wallDark]);
 
@@ -310,7 +292,6 @@ export function Workshop({ spin, mirror }: Props) {
   }, [made, mirror]);
   useEffect(() => () => {
     for (const thing of Object.values(made)) if ("dispose" in thing) thing.dispose();
-    made.noSmoking.map!.dispose();
   }, [made]);
 
   useFrame(({ clock }, delta) => {
@@ -332,7 +313,6 @@ export function Workshop({ spin, mirror }: Props) {
       <mesh geometry={made.shaftShape} material={made.shafts} frustumCulled={false} renderOrder={2} />
       <primitive object={made.halos} renderOrder={2} />
       <points ref={dust} geometry={made.dustShape} material={made.motes} renderOrder={2} />
-      <mesh material={made.noSmoking} position={[-1.4, 3.3, BACK + 0.36]}><planeGeometry args={[3.1, 0.58]} /></mesh>
     </>
   );
 }

@@ -1,7 +1,8 @@
 extends Control
 ## Garage car details (Game.CARS entry): name, tagline, spec line and four stat bars
 ## (speed, acceleration, grip, drift). Not a focus stop: the car strip picks, this shows. A new car
-## slides its name in from the side the pick came from and runs the bars to the new values.
+## slides its name in from the side the pick came from and runs the bars to the new values. A locked car says only
+## how many amethysts it still takes.
 
 const UITheme := preload("res://scripts/ui/ui_theme.gd")
 const UIMotion := preload("res://scripts/ui/ui_motion.gd")
@@ -68,7 +69,7 @@ func show_car(car: Dictionary, dir: float = 0.0) -> void:
 func _show(animate: bool) -> void:
 	if _name == null or _car.is_empty():
 		return
-	_name.text = str(_car.get("name", ""))
+	_name.text = UIApi.game().shown_name(_car)
 	# long names shrink to stay on the panel
 	var px := 50
 	while px > 24 and UITheme.FONT_TITLE.get_string_size(_name.text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x > WIDTH:
@@ -78,10 +79,10 @@ func _show(animate: bool) -> void:
 	_tagline.text = str(_car.get("tagline", "")) if locked == "" else locked + " from the World Tour"
 	_tagline.label_settings.font_color = UITheme.INK_SOFT if locked == "" else Amethyst.LIT
 	var drive := str({"FWD": "FRONT-WHEEL DRIVE", "RWD": "REAR-WHEEL DRIVE", "AWD": "ALL-WHEEL DRIVE"}.get(_car.get("drive", ""), ""))
-	_spec.text = "  ·  ".join([str(_car.get("spec", "")).to_upper(), drive].filter(func(t: String) -> bool: return t != ""))
+	_spec.text = "  ·  ".join([str(_car.get("spec", "")).to_upper(), drive].filter(func(t: String) -> bool: return t != "")) if locked == "" else ""
 	_spec.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_spec.custom_minimum_size = Vector2(WIDTH, 0)
-	var stats: Dictionary = _car.get("stats", {})
+	var stats: Dictionary = _car.get("stats", {}) if locked == "" else {}
 	for k in STATS.size():
 		_starts[k] = _values[k]
 		_targets[k] = float(stats.get(STATS[k][0], 0.0))

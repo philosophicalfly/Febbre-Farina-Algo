@@ -428,7 +428,8 @@ Each car has a `drive` (FWD/RWD/AWD) used by the garage dynamometer and car info
 
 ### Locked cars
 The last five V8s and then the last five of the 12+ CYL row are locked, in the order of `sim/car_specs.gd`: every third amethyst of the World Tour opens one. A locked
-car can be looked at but not driven. The bots drive every open car and the next locked one (`CarSpecs.bot_cars`); online
+car is never shown in a garage (owner's wish): it is a black shape, in the list and in the workshop, with the amethysts it still takes
+on it, and has no name, figures or colours (`Game.shown_name`, `GarageView._black`). The bots drive every open car and the next locked one (`CarSpecs.bot_cars`); online
 the room owner's amethysts count. Options > Developer > Cars opens them all or goes back to what was earned. Resetting
 the World Tour takes the amethysts, and so locks them again.
 
@@ -535,8 +536,8 @@ on the second visit (this happened to the track cards).
 - Car screen: comes **after** the track choice and is shared with the Garage. Left / right: car
   (carousel); up / down: the 5 or 6 cylinder row; L1 / R1 (Q / E): colour (split screen: the arrows
   player uses comma / full stop). The garage is a workshop with its own 3D world
-  (`ui/widgets/garage_view.gd`, built when a garage is first opened, not at the start): the car on a dynamometer with its driven wheels turning, four full
-  walls, and the **right stick moves the camera** round the shop. On a built-in graphics chip over 900
+  (`ui/widgets/garage_view.gd`, built when a garage is first opened, not at the start): the car on a dynamometer (with a ramp behind it) with its driven wheels turning, four full
+  walls, no writing on them. The camera starts at the car's front corner (`HOME`, owner's wish) and the **right stick moves it** round the shop. On a built-in graphics chip over 900
   lines (`Quality.big_for_chip`) it drops its lamps and anti-aliasing to hold 60. The room is one mesh
   (`shaders/workshop.gdshader`: a vertex colour's alpha says what a thing is made of). The mirror in the floor, the car's
   shadow, the light in the air and the ink lines are for Medium and High, not for small rooms or built-in chips. Two or more players choose side by side (`split_pick.gd`).
