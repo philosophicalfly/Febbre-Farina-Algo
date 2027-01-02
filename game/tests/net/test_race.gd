@@ -72,7 +72,8 @@ func test_rivals_know_the_faster_cars(t) -> void:
 	t.ok(P.CARS == Specs.CARS.size(), "P.CARS is the number of cars")
 	var data := TrackData.load_world("wt_it_1")
 	var starts: Array = []
-	for car: int in [0, Specs.V8_FROM, Specs.V12_FROM]:
+	var classes := [0, Specs.V8_FROM, Specs.V12_FROM]
+	for car: int in classes:
 		var humans := [{"id": 1, "name": "A", "car": 0, "colour": 0}, {"id": 2, "name": "B", "car": car, "colour": 0}]
 		var race := Race.new()
 		race.setup(data, humans, "normal", 2, 7, 0, 0)
@@ -85,5 +86,4 @@ func test_rivals_know_the_faster_cars(t) -> void:
 		t.ok(race.drivers.slice(14).all(func(d: Race.Driver) -> bool: return d.bot == Bots.NONE), "the players start last")
 		t.ok(range(1, 14).all(func(i: int) -> bool: return race.drivers[i].bot < race.drivers[i - 1].bot), "behind the bots, the slowest on pole")
 	for i: int in [1, 2]:
-		var car: int = [0, Specs.V8_FROM, Specs.V12_FROM][i]
-		t.ok(is_equal_approx(starts[i] / starts[0], Specs.rival_pace([car]) / Specs.rival_pace([0])), "one %s raises the rivals" % Specs.CARS[car][0])
+		t.ok(is_equal_approx(starts[i] / starts[0], Specs.rival_pace([classes[i]]) / Specs.rival_pace([0])), "one %s raises the rivals" % Specs.CARS[classes[i]][0])

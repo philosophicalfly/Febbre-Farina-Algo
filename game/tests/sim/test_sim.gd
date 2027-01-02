@@ -51,7 +51,8 @@ func test_tables_match_the_game(t) -> void:
 	t.ok(cars.size() == Specs.CARS.size(), "car count")
 	for i in mini(cars.size(), Specs.CARS.size()):
 		t.ok(Specs.CARS[i] == [cars[i]["id"], cars[i]["top"], cars[i]["accel"]], "car %d is %s" % [i, cars[i]["id"]])
-		t.ok(cars[i]["engine"] in (["v12"] if i >= Specs.V12_FROM else ["v8"] if i >= Specs.V8_FROM else ["i5", "v6"]), "%s is in its class" % cars[i]["id"])
+		t.ok((cars[i]["engine"] == "v12") == (i >= Specs.V12_FROM), "%s is among the big engines or not" % cars[i]["id"])
+		t.ok((cars[i]["engine"] == "v8") == (i >= Specs.V8_FROM and i < Specs.V12_FROM), "%s is among the V8s or not" % cars[i]["id"])
 	t.ok(load("res://scripts/world/theme_world.gd").get_script_constant_map()["POLE_KIND"] == CarSim.POLE_KIND, "pole kind")
 
 

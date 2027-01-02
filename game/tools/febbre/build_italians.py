@@ -246,8 +246,7 @@ class Shape:
             return limit + (out + math.sqrt(out * out + 0.0016)) / 2
 
         front = (y - face(z)) / math.hypot(1.0, (face(z + 0.005) - face(z - 0.005)) / 0.01, power * back / max(x, 0.1))
-        if "crest" in self.spec:
-            drop -= self.crest(y) * kit.smoothstep(0.35, 0.80, x / self.width)
+        drop -= self.crest(y) * kit.smoothstep(0.35, 0.80, x / self.width)
         top = (z + drop - self.bonnet(y)) / math.hypot(1.0, (self.bonnet(y + 0.005) - self.bonnet(y - 0.005)) / 0.01)
 
         def join(a, b, r):
