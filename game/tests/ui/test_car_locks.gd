@@ -35,6 +35,7 @@ func test_an_old_save_starts_over(t) -> void:
 func test_missing_amethysts(t) -> void:
 	var game := _with_gems(4)
 	t.ok(game.gems_missing(game.get_car("fido_cupola")) == 0 and game.gems_missing(game.get_car("mascherati_catorode")) == 0, "the older cars and the first two V8s are open")
+	t.ok(game.gems_missing(game.get_car("cavallari_256")) == 0 and game.gems_missing(game.get_car("lataura_devil")) == 14, "of the biggest engines only the first is open")
 	t.ok(game.gems_missing(game.get_car("mascherati_nordi")) == 0, "three amethysts open the first")
 	t.ok(game.gems_missing(game.get_car("tomatti_tiger")) == 2, "two more for the second")
 	game.set_setting("cars_open_all", true)
@@ -47,16 +48,17 @@ func test_a_chosen_car_that_locks_is_swapped(t) -> void:
 	game.set_setting("car_id", "cavallari_f04")
 	game.set_setting("car2_id", "elfa_zs")
 	game.set_setting("cars_open_all", false)
-	t.ok(game.get_setting("car_id") == "mascherati_nordi", "the fastest open car takes its place")
+	t.ok(game.get_setting("car_id") == "cavallari_256", "the fastest open car takes its place")
 	t.ok(game.get_setting("car2_id") == "elfa_zs", "an open one stays")
+	game.set_setting("car_id", "mascherati_nordi")
 	game.redo_world_tour(false)
-	t.ok(game.world_tour.gems.is_empty() and game.get_setting("car_id") == "mascherati_catorode", "a new tour locks the cars again")
+	t.ok(game.world_tour.gems.is_empty() and game.get_setting("car_id") == "cavallari_256", "a new tour locks the cars again")
 	game.set_setting("car_id", "fido_cupola")
 	game.set_setting("car2_id", "elfa_zs")
 
 
 func test_bots_are_one_car_ahead(t) -> void:
-	for gems: int in [0, 2, 3, 15]:
+	for gems: int in [0, 2, 3, 15, 30]:
 		var game := _with_gems(gems)
 		var allowed := Specs.bot_cars(gems).map(func(i: int) -> String: return Specs.CARS[i][0])
 		for race in 20:

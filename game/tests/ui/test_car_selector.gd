@@ -61,7 +61,7 @@ func test_rows_run_from_the_slowest_to_the_fastest(t: SceneTree) -> void:
 				var a: Dictionary = game.CARS[s._rows[r][k - 1]]
 				var b: Dictionary = game.CARS[s._rows[r][k]]
 				t.ok([a["top"], a["accel"]] <= [b["top"], b["accel"]], "%s stands before %s" % [a["id"], b["id"]])
-	t.ok(s._rows.size() == 3 and seen == game.CARS.size(), "every car stands in one of three rows")
+	t.ok(s._rows.size() == 4 and seen == game.CARS.size(), "every car stands in one of four rows")
 	s.free()
 
 

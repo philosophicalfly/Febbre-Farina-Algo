@@ -10,10 +10,13 @@ const CARS: Array = [
 	["lanza_256", 1.03, 1.02], ["mascherati_catorode", 1.04, 1.03], ["mascherati_nordi", 1.05, 1.05],
 	["tomatti_tiger", 1.06, 1.045], ["cavallari_f535", 1.075, 1.06], ["bizarro_2000", 1.085, 1.065],
 	["cavallari_f04", 1.095, 1.075],
+	["cavallari_256", 1.1, 1.078], ["lataura_devil", 1.108, 1.083], ["dermoro_16", 1.115, 1.087],
+	["zago_rexo", 1.122, 1.091], ["pago_vento", 1.13, 1.096], ["buggio_100", 1.138, 1.102],
 ]
 const V8_FROM := 11 ## the faster class: the cars from here on
+const V12_FROM := 18 ## the fastest: twelve and sixteen cylinders
 ## The cars that start locked, in the order they open: one for every GEMS_EACH amethysts of the World Tour.
-const LOCKED: Array[int] = [13, 14, 15, 16, 17]
+const LOCKED: Array[int] = [13, 14, 15, 16, 17, 19, 20, 21, 22, 23]
 const GEMS_EACH := 3
 const ALL_GEMS := 255 ## more than there are: everything open
 

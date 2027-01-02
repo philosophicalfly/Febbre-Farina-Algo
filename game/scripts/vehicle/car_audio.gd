@@ -21,6 +21,8 @@ const ENGINE_SETS := {
 	&"i6": {"dir": "res://assets/audio/engine/i6/", "idle_rpm": 800.0, "turbo": false, "whine_db": -30.0},
 	&"v8": {"dir": "res://assets/audio/engine/v8/", "idle_rpm": 750.0, "turbo": false, "whine_db": -32.0},
 	&"v10": {"dir": "res://assets/audio/engine/v10/", "idle_rpm": 950.0, "turbo": false, "whine_db": -30.0},
+	&"v12": {"dir": "res://assets/audio/engine/v12/", "idle_rpm": 900.0, "turbo": false, "whine_db": -31.0},
+	&"v16": {"dir": "res://assets/audio/engine/v16/", "idle_rpm": 850.0, "turbo": false, "whine_db": -32.0},
 }
 const DEFAULT_ENGINE := &"i5"
 ## Loop rpm points (must match RPM_POINTS in synth_engine.py). The off set uses the idle

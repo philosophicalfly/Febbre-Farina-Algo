@@ -73,7 +73,7 @@ const CARS: Array[Dictionary] = [
 		"tagline": "Slashed arches, twin round tail lamps. The flagship.",
 		"spec": "2.0 turbo five · 220 hp",
 		"scene": "res://scenes/car/car_fido_cupola.tscn",
-		"stats": {"speed": 0.67, "acceleration": 0.78, "grip": 0.86, "drift": 0.84},
+		"stats": {"speed": 0.61, "acceleration": 0.71, "grip": 0.86, "drift": 0.84},
 	},
 	{
 		"id": "elfa_gvt",
@@ -87,7 +87,7 @@ const CARS: Array[Dictionary] = [
 		"tagline": "Wedge nose, four round lamps, sharpest handling.",
 		"spec": "3.0 Busso V6 · 220 hp",
 		"scene": "res://scenes/car/car_elfa_gvt.tscn",
-		"stats": {"speed": 0.67, "acceleration": 0.74, "grip": 0.84, "drift": 0.86},
+		"stats": {"speed": 0.61, "acceleration": 0.68, "grip": 0.84, "drift": 0.86},
 	},
 	{
 		"id": "fido_bravata",
@@ -101,7 +101,7 @@ const CARS: Array[Dictionary] = [
 		"tagline": "Light three-door with a five-cylinder howl.",
 		"spec": "2.0 20V five · 154 hp",
 		"scene": "res://scenes/car/car_fido_bravata.tscn",
-		"stats": {"speed": 0.49, "acceleration": 0.56, "grip": 0.92, "drift": 0.78},
+		"stats": {"speed": 0.48, "acceleration": 0.53, "grip": 0.92, "drift": 0.78},
 	},
 	{
 		"id": "lanza_cappa",
@@ -115,7 +115,7 @@ const CARS: Array[Dictionary] = [
 		"tagline": "A quiet-looking GT with real punch.",
 		"spec": "2.0 turbo five · 220 hp",
 		"scene": "res://scenes/car/car_lanza_cappa.tscn",
-		"stats": {"speed": 0.67, "acceleration": 0.69, "grip": 0.8, "drift": 0.9},
+		"stats": {"speed": 0.61, "acceleration": 0.64, "grip": 0.8, "drift": 0.9},
 	},
 	{
 		"id": "fido_maretta",
@@ -129,7 +129,7 @@ const CARS: Array[Dictionary] = [
 		"tagline": "The sleeper wagon.",
 		"spec": "2.0 turbo five · 182 hp",
 		"scene": "res://scenes/car/car_fido_maretta.tscn",
-		"stats": {"speed": 0.57, "acceleration": 0.58, "grip": 0.84, "drift": 0.86},
+		"stats": {"speed": 0.54, "acceleration": 0.55, "grip": 0.84, "drift": 0.86},
 	},
 	{
 		"id": "elfa_561",
@@ -157,7 +157,7 @@ const CARS: Array[Dictionary] = [
 		"tagline": "A sixties show car, let out on the road.",
 		"spec": "2.0 V6 · 160 hp",
 		"scene": "res://scenes/car/car_rino_ginevra.tscn",
-		"stats": {"speed": 0.56, "acceleration": 0.59, "grip": 0.85, "drift": 0.85},
+		"stats": {"speed": 0.54, "acceleration": 0.56, "grip": 0.85, "drift": 0.85},
 	},
 	{
 		"id": "mascherati_merat",
@@ -171,7 +171,7 @@ const CARS: Array[Dictionary] = [
 		"tagline": "Low wedge with flying buttresses.",
 		"spec": "3.0 V6 mid-engine · 217 hp",
 		"scene": "res://scenes/car/car_mascherati_merat.tscn",
-		"stats": {"speed": 0.66, "acceleration": 0.72, "grip": 0.83, "drift": 0.87},
+		"stats": {"speed": 0.61, "acceleration": 0.67, "grip": 0.83, "drift": 0.87},
 	},
 	{
 		"id": "elfa_gvt6",
@@ -185,7 +185,7 @@ const CARS: Array[Dictionary] = [
 		"tagline": "The sound of the eighties.",
 		"spec": "2.5 Busso V6 · 158 hp",
 		"scene": "res://scenes/car/car_elfa_gvt6.tscn",
-		"stats": {"speed": 0.51, "acceleration": 0.57, "grip": 0.92, "drift": 0.78},
+		"stats": {"speed": 0.49, "acceleration": 0.54, "grip": 0.92, "drift": 0.78},
 	},
 	{
 		"id": "mascherati_racer",
@@ -199,7 +199,7 @@ const CARS: Array[Dictionary] = [
 		"tagline": "Boxy, boosted and quick.",
 		"spec": "2.0 twin-turbo V6 · 279 hp",
 		"scene": "res://scenes/car/car_mascherati_racer.tscn",
-		"stats": {"speed": 0.7, "acceleration": 0.82, "grip": 0.86, "drift": 0.84},
+		"stats": {"speed": 0.64, "acceleration": 0.75, "grip": 0.86, "drift": 0.84},
 	},
 	{
 		"id": "elfa_zs",
@@ -213,7 +213,7 @@ const CARS: Array[Dictionary] = [
 		"tagline": "Brutal, with six square eyes.",
 		"spec": "3.0 Busso V6 · 210 PS",
 		"scene": "res://scenes/car/car_elfa_zs.tscn",
-		"stats": {"speed": 0.63, "acceleration": 0.76, "grip": 0.89, "drift": 0.81},
+		"stats": {"speed": 0.59, "acceleration": 0.7, "grip": 0.89, "drift": 0.81},
 	},
 	{
 		"id": "lanza_256",
@@ -227,7 +227,7 @@ const CARS: Array[Dictionary] = [
 		"tagline": "A quiet saloon with a borrowed heart.",
 		"spec": "2.9 V8 · 215 hp",
 		"scene": "res://scenes/car/car_lanza_256.tscn",
-		"stats": {"speed": 0.74, "acceleration": 0.75, "grip": 0.84, "drift": 0.86},
+		"stats": {"speed": 0.67, "acceleration": 0.69, "grip": 0.84, "drift": 0.86},
 	},
 	{
 		"id": "mascherati_catorode",
@@ -241,7 +241,7 @@ const CARS: Array[Dictionary] = [
 		"tagline": "Four doors, four pipes, two turbos.",
 		"spec": "3.2 twin-turbo V8 · 336 hp",
 		"scene": "res://scenes/car/car_mascherati_catorode.tscn",
-		"stats": {"speed": 0.78, "acceleration": 0.8, "grip": 0.85, "drift": 0.85},
+		"stats": {"speed": 0.7, "acceleration": 0.73, "grip": 0.85, "drift": 0.85},
 	},
 	{
 		"id": "mascherati_nordi",
@@ -255,7 +255,7 @@ const CARS: Array[Dictionary] = [
 		"tagline": "Short, wide and always sideways.",
 		"spec": "3.2 twin-turbo V8 · 326 hp",
 		"scene": "res://scenes/car/car_mascherati_nordi.tscn",
-		"stats": {"speed": 0.82, "acceleration": 0.89, "grip": 0.8, "drift": 0.92},
+		"stats": {"speed": 0.73, "acceleration": 0.81, "grip": 0.8, "drift": 0.92},
 	},
 	{
 		"id": "tomatti_tiger",
@@ -269,7 +269,7 @@ const CARS: Array[Dictionary] = [
 		"tagline": "A big-hearted wedge with a hoop on its tail.",
 		"spec": "5.0 V8 mid-engine · 305 hp",
 		"scene": "res://scenes/car/car_tomatti_tiger.tscn",
-		"stats": {"speed": 0.86, "acceleration": 0.87, "grip": 0.84, "drift": 0.88},
+		"stats": {"speed": 0.76, "acceleration": 0.79, "grip": 0.84, "drift": 0.88},
 	},
 	{
 		"id": "cavallari_f535",
@@ -283,7 +283,7 @@ const CARS: Array[Dictionary] = [
 		"tagline": "Five valves a cylinder, and it sings.",
 		"spec": "3.5 40V V8 mid-engine · 380 hp",
 		"scene": "res://scenes/car/car_cavallari_f535.tscn",
-		"stats": {"speed": 0.92, "acceleration": 0.93, "grip": 0.94, "drift": 0.8},
+		"stats": {"speed": 0.81, "acceleration": 0.84, "grip": 0.94, "drift": 0.8},
 	},
 	{
 		"id": "bizarro_2000",
@@ -297,7 +297,7 @@ const CARS: Array[Dictionary] = [
 		"tagline": "The one-off roadster from another planet.",
 		"spec": "5.0 V8 mid-engine · 395 hp",
 		"scene": "res://scenes/car/car_bizarro_2000.tscn",
-		"stats": {"speed": 0.96, "acceleration": 0.96, "grip": 0.9, "drift": 0.86},
+		"stats": {"speed": 0.84, "acceleration": 0.86, "grip": 0.9, "drift": 0.86},
 	},
 	{
 		"id": "cavallari_f04",
@@ -311,7 +311,91 @@ const CARS: Array[Dictionary] = [
 		"tagline": "No carpets, no radio, no mercy.",
 		"spec": "2.9 twin-turbo V8 · 478 hp",
 		"scene": "res://scenes/car/car_cavallari_f04.tscn",
-		"stats": {"speed": 1.0, "acceleration": 1.0, "grip": 0.95, "drift": 0.78},
+		"stats": {"speed": 0.87, "acceleration": 0.9, "grip": 0.95, "drift": 0.78},
+	},
+	{
+		"id": "cavallari_256",
+		"drive": "RWD",
+		"exhaust": [Vector3(-0.487, 0.355, 2.07), Vector3(-0.413, 0.355, 2.07), Vector3(0.413, 0.355, 2.07), Vector3(0.487, 0.355, 2.07)], # tailpipe ends on the model
+		"name": "Cavallari 256",
+		"engine": "v12",
+		"paints": [Color("c8121a"), Color("f3c60b"), Color("16161a"), Color("e9e6dd"), Color("1d3f8a"), Color("8c949c")], # red, yellow, black, white, blue, silver
+		"top": 1.1,
+		"accel": 1.078,
+		"tagline": "Wide hips, combed flanks, twelve flat cylinders.",
+		"spec": "4.9 flat twelve mid-engine · 428 hp",
+		"scene": "res://scenes/car/car_cavallari_256.tscn",
+		"stats": {"speed": 0.88, "acceleration": 0.91, "grip": 0.9, "drift": 0.84},
+	},
+	{
+		"id": "lataura_devil",
+		"drive": "RWD",
+		"exhaust": [Vector3(-0.392, 0.315, 2.063), Vector3(-0.3, 0.315, 2.065), Vector3(0.3, 0.315, 2.065), Vector3(0.392, 0.315, 2.063)], # tailpipe ends on the model
+		"name": "Lataura Devil",
+		"engine": "v12",
+		"paints": [Color("4a1f86"), Color("f6c90c"), Color("c9141b"), Color("141417"), Color("1f7a45"), Color("dcdcd6")], # purple, yellow, red, black, green, white
+		"top": 1.108,
+		"accel": 1.083,
+		"tagline": "Doors to the sky, manners to hell.",
+		"spec": "5.7 V12 mid-engine · 492 hp",
+		"scene": "res://scenes/car/car_lataura_devil.tscn",
+		"stats": {"speed": 0.91, "acceleration": 0.93, "grip": 0.88, "drift": 0.88},
+	},
+	{
+		"id": "dermoro_16",
+		"drive": "RWD",
+		"exhaust": [Vector3(-0.487, 0.58, 2.08), Vector3(-0.395, 0.58, 2.085), Vector3(0.395, 0.58, 2.085), Vector3(0.487, 0.58, 2.08)], # tailpipe ends on the model
+		"name": "Dermoro 16",
+		"engine": "v12",
+		"paints": [Color("cf1319"), Color("f0eee6"), Color("1a1a1f"), Color("1c3c8e"), Color("f2c511"), Color("7d868f")], # red, pearl white, black, blue, yellow, grey
+		"top": 1.115,
+		"accel": 1.087,
+		"tagline": "Two V8s, one crankcase, four eyes a side... two asleep.",
+		"spec": "6.0 V16 mid-engine · 540 hp",
+		"scene": "res://scenes/car/car_dermoro_16.tscn",
+		"stats": {"speed": 0.93, "acceleration": 0.94, "grip": 0.86, "drift": 0.86},
+	},
+	{
+		"id": "zago_rexo",
+		"drive": "AWD",
+		"exhaust": [Vector3(-0.555, 0.41, 2.056), Vector3(-0.475, 0.41, 2.073), Vector3(0.475, 0.41, 2.073), Vector3(0.555, 0.41, 2.056)], # tailpipe ends on the model
+		"name": "Zago Rexo",
+		"engine": "v12",
+		"paints": [Color("3f8f9e"), Color("b5151c"), Color("1b2f63"), Color("a2aab1"), Color("e8b90f"), Color("17171b")], # teal, red, dark blue, silver, yellow, black
+		"top": 1.122,
+		"accel": 1.091,
+		"tagline": "A fighter canopy with a V12 behind it.",
+		"spec": "5.7 V12 mid-engine · 492 hp",
+		"scene": "res://scenes/car/car_zago_rexo.tscn",
+		"stats": {"speed": 0.95, "acceleration": 0.96, "grip": 0.93, "drift": 0.82},
+	},
+	{
+		"id": "pago_vento",
+		"drive": "RWD",
+		"exhaust": [Vector3(-0.042, 0.586, 2.18), Vector3(-0.042, 0.67, 2.165), Vector3(0.042, 0.586, 2.18), Vector3(0.042, 0.67, 2.165)], # tailpipe ends on the model
+		"name": "Pago Vento",
+		"engine": "v12",
+		"paints": [Color("a9b0b7"), Color("1b4fa3"), Color("c5141c"), Color("17171b"), Color("f1c410"), Color("2f6b55")], # silver, blue, red, black, yellow, green
+		"top": 1.13,
+		"accel": 1.096,
+		"tagline": "Four pipes in one ring: the wind has a voice.",
+		"spec": "7.3 V12 mid-engine · 555 hp",
+		"scene": "res://scenes/car/car_pago_vento.tscn",
+		"stats": {"speed": 0.98, "acceleration": 0.98, "grip": 0.96, "drift": 0.8},
+	},
+	{
+		"id": "buggio_100",
+		"drive": "AWD",
+		"exhaust": [Vector3(-0.185, 0.365, 2.084), Vector3(0.185, 0.365, 2.084)], # tailpipe ends on the model
+		"name": "Buggio 100",
+		"engine": "v12",
+		"paints": [Color("f2c80a"), Color("2a56b0"), Color("9aa2aa"), Color("18181c"), Color("c4161d"), Color("eceadf")], # yellow, blue, silver, black, red, white
+		"top": 1.138,
+		"accel": 1.102,
+		"tagline": "Four turbos, four driven wheels, no excuses.",
+		"spec": "3.5 quad-turbo V12 mid-engine · 611 hp",
+		"scene": "res://scenes/car/car_buggio_100.tscn",
+		"stats": {"speed": 1.0, "acceleration": 1.0, "grip": 1.0, "drift": 0.78},
 	},
 ]
 

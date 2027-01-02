@@ -26,7 +26,7 @@ enum Seat { CHOOSING, WAITING, READY } ## what a member is doing in the lobby
 const MIN_PLAYERS := 2
 const MAX_PLAYERS := 16
 const NAME_MAX := 16
-const CARS := 18
+const CARS := 24
 const CODE_LENGTH := 6 ## digits of a room code: the server process, then five drawn ones
 const CUP_RACES := 5
 const COLOURS := 6 ## the "paints" of each car (autoload/game.gd)

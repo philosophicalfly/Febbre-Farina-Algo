@@ -51,7 +51,7 @@ func test_tables_match_the_game(t) -> void:
 	t.ok(cars.size() == Specs.CARS.size(), "car count")
 	for i in mini(cars.size(), Specs.CARS.size()):
 		t.ok(Specs.CARS[i] == [cars[i]["id"], cars[i]["top"], cars[i]["accel"]], "car %d is %s" % [i, cars[i]["id"]])
-		t.ok((cars[i]["engine"] == "v8") == (i >= Specs.V8_FROM), "%s is in its class" % cars[i]["id"])
+		t.ok(cars[i]["engine"] in (["v12"] if i >= Specs.V12_FROM else ["v8"] if i >= Specs.V8_FROM else ["i5", "v6"]), "%s is in its class" % cars[i]["id"])
 	t.ok(load("res://scripts/world/theme_world.gd").get_script_constant_map()["POLE_KIND"] == CarSim.POLE_KIND, "pole kind")
 
 
@@ -66,6 +66,7 @@ func test_rivals_follow_the_players_car(t) -> void:
 	var tops := range(Specs.V8_FROM).map(func(i: int) -> float: return Specs.top(i))
 	tops.sort()
 	t.ok(tops[-1] / tops[-2] < 1.02, "no older car runs away from the others")
+	t.ok(range(Specs.V12_FROM).all(func(i: int) -> bool: return Specs.top(i) < Specs.top(Specs.V12_FROM)), "the big engines are the fastest class")
 
 
 func test_stronger_bots_have_faster_cars(t) -> void:
@@ -100,10 +101,11 @@ func test_rivals_sort_themselves_out(t) -> void:
 func test_amethysts_open_cars(t) -> void:
 	var open := func(gems: int) -> int: return range(Specs.CARS.size()).filter(func(i: int) -> bool: return Specs.gems_for(i) <= gems).size()
 	var free := Specs.CARS.size() - Specs.LOCKED.size()
-	for row: Array in [[0, 0], [2, 0], [3, 1], [14, 4], [15, 5], [63, 5], [Specs.ALL_GEMS, 5]]:
+	for row: Array in [[0, 0], [2, 0], [3, 1], [14, 4], [15, 5], [17, 5], [18, 6], [29, 9], [30, 10], [63, 10], [Specs.ALL_GEMS, 10]]:
 		t.ok(open.call(row[0]) == free + row[1], "%d amethysts open %d cars" % row)
 		t.ok(Specs.bot_cars(row[0]).size() == free + mini(row[1] + 1, Specs.LOCKED.size()), "the bots are one ahead of %d amethysts" % row[0])
-	t.ok(Specs.LOCKED.map(func(i: int) -> String: return Specs.CARS[i][0]) == ["mascherati_nordi", "tomatti_tiger", "cavallari_f535", "bizarro_2000", "cavallari_f04"], "in this order")
+	t.ok(Specs.LOCKED.map(func(i: int) -> String: return Specs.CARS[i][0]) == ["mascherati_nordi", "tomatti_tiger", "cavallari_f535", "bizarro_2000", "cavallari_f04",
+			"lataura_devil", "dermoro_16", "zago_rexo", "pago_vento", "buggio_100"], "in this order")
 
 
 ## Two bottles in the same places for all: what one player takes is still there for the next, also after
