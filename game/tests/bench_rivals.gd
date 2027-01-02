@@ -1,30 +1,68 @@
 extends SceneTree
 ## How hard are the rivals, and do they race each other? Races of sixteen on each difficulty, the slowest rival on pole
 ## and the player last, driven by a stand-in: "gas" leaves the line on the limiter and never boosts, "good" leaves it on
-## the right revs and boosts here and there, "pro" also drives the cleaner line and gets the bottle every lap.
-##   godot --headless --path game -s res://tests/bench_rivals.gd -- [--shard K/N] [--races N] [--cars ID,ID] [--levels easy,hard] [track ids ...]
-## One line a race: the player's place, then what the rivals did among themselves (_field).
+## the right revs and boosts here and there, "ace" is the best there is: every bottle, every boost where it is worth most, no
+## mistake; "gems" is the ace after the amethyst: once round, it saves its boosts for the sectors it does not hold; "crash" is
+## the ace who leaves the road once at the start.
+##   godot --headless --path game -s res://tests/bench_rivals.gd -- [--shard K/N] [--races N] [--cars ID,ID] [--levels easy,hard] [--drivers good,ace] [track ids ...]
+## One line a race: the player's place, whether it has the amethyst, the sectors it holds, how many are behind it after ten
+## seconds and after a lap, its share of the bottles, then what the rivals did among themselves (_field).
 const TestSim := preload("res://tests/sim/test_sim.gd")
 const Brain := preload("res://scripts/ai/rival_brain.gd")
 const Specs := preload("res://scripts/sim/car_specs.gd")
 const CarSim := preload("res://scripts/sim/car_sim.gd")
 const Bots := preload("res://scripts/sim/bots.gd")
-## [skill, revs at GO, bottles a lap]
-const PLAYERS := {"gas": [0.7, 9000.0, 0], "good": [0.85, 6500.0, 0], "pro": [0.92, 6500.0, 1]}
-const RUNS := {"easy": ["gas", "good"], "normal": ["gas", "good", "pro"], "hard": ["good", "pro"]}
+## [skill, revs at GO]
+const PLAYERS := {"gas": [0.7, 9000.0], "good": [0.85, 6500.0], "ace": [1.0, 6500.0], "gems": [1.0, 6500.0], "crash": [1.0, 6500.0]}
+const RUNS := {"easy": ["gas", "good"], "normal": ["gas", "good", "ace"], "hard": ["good", "ace", "gems", "crash"]}
 
 
 ## A driver that boosts when it is told.
 class Player extends Brain:
 	var go := false
+	var revs := 0.0 ## at GO
+
+	func think(dt: float, t: Road, cars: Array) -> void:
+		var at_go := _raced == 0.0
+		super(dt, t, cars)
+		if at_go and _raced > 0.0:
+			st.rev = revs
+		nitro = go and not st.held
+
+	## No hard corner for `far` m.
+	static func open_road(t: RefCounted, s: float, far := 360.0) -> bool:
+		return range(15).all(func(k: int) -> bool: return absf(CarSim.bend_at(t, s + k * far / 15.0)) < 1.0 / CarSim.HARD_FROM)
+
+
+## ... as well as a player can: it drifts by a player's rules, fetches the bottles and knows where a boost is worth most.
+class Ace extends Player:
+	var spots: Array = [] ## of the bottles
+	var hunted := func() -> bool: return true ## whether a boost is of use in this sector
 
 	func think(dt: float, t: Road, cars: Array) -> void:
 		super(dt, t, cars)
-		nitro = go and not st.held
+		if st.held:
+			return
+		var here := CarSim.bend_at(t, st.s)
+		for k in spots.size():
+			var ahead := t.delta_s(st.s, spots[k]["s"])
+			if ahead > 0.0 and ahead < 200.0 and st.bottles_away[k] <= ahead / 90.0 and not drift and not _in_the_way(t, cars, ahead):
+				_steer_to(spots[k]["lat"], t, here)
+		if drift: # the wheel only tightens or widens a player's drift
+			var side := st.drift_dir if st.drift_dir != 0.0 else signf(steer)
+			steer = side * clampf(inverse_lerp(CarSim.DRIFT_WIDEST, 1.0, steer * side) * 2.0 - 1.0, -1.0, 1.0)
+			if st.drift_dir == 0.0:
+				steer = side
+		nitro = st.v > 0.8 * top * CarSim.TOP and st.nitro > 0 and st.nitro_left <= 0.0 and brake == 0.0 and not drift and open_road(t, st.s, st.v * CarSim.PACE * (3.0 if st.nitro < 3 else 2.0)) and hunted.call()
+
+	func _in_the_way(t: Road, cars: Array, far: float) -> bool:
+		return cars.any(func(o: RefCounted) -> bool:
+			var ds := t.delta_s(st.s, o.s)
+			return o != st and ds > -5.0 and ds < minf(far, 12.0) and absf(o.lat - st.lat) < 3.0)
 
 
 func _initialize() -> void:
-	var asked := {"--shard": "0/1", "--races": "3", "--cars": "mascherati_racer", "--levels": "easy,normal,hard"}
+	var asked := {"--shard": "0/1", "--races": "3", "--cars": "mascherati_racer", "--levels": "easy,normal,hard", "--drivers": "gas,good,ace,gems,crash"}
 	var tracks: Array = []
 	var args := OS.get_cmdline_user_args()
 	var at := 0
@@ -42,7 +80,7 @@ func _initialize() -> void:
 	var todo: Array = []
 	for id: String in tracks:
 		for level: String in asked["--levels"].split(","):
-			for player: String in RUNS[level]:
+			for player: String in RUNS[level].filter(func(d: String) -> bool: return d in str(asked["--drivers"]).split(",")):
 				for car: String in asked["--cars"].split(","):
 					for k in int(asked["--races"]):
 						todo.append([id, level, player, car, k])
@@ -61,12 +99,15 @@ func _race(id: String, level: String, player: String, car_id: String, k: int) ->
 	var names := Bots.names(sim.brains[0].dice)
 	for i in 15:
 		_seat(sim, i, names[14 - i], level, 14 - i, car)
-	var me := Player.new()
+	var best := player in ["ace", "gems", "crash"]
+	var me: Player = Ace.new() if best else Player.new()
 	sim.brains[15] = me
 	var st: RefCounted = sim.cars[15]
+	var mine: RefCounted = sim.rules.entries[15]
 	me.top = Specs.top(car)
 	me.pull = Specs.accel(car)
 	me.skill = how[0]
+	me.revs = how[1]
 	me.lane = 0.0
 	me.laps = sim.rules.laps
 	me.style.late = 1.0
@@ -74,26 +115,40 @@ func _race(id: String, level: String, player: String, car_id: String, k: int) ->
 	me.style.slide = 0.33
 	me.setup(st)
 	me._wait = 0.0 if player != "gas" else 0.3
-	st.nitro = 0 if player == "gas" else 3
-	st.rev = how[1]
+	me._refills = 1000 # no boosts for nothing, as the rivals have them
+	if player == "gas":
+		st.nitro = 0
 	for i in 16:
-		sim.cars[i].can_skid = false
-		sim.humans[i] = false # the bottle is counted below
+		sim.cars[i].can_skid = best and i == 15
+		sim.humans[i] = best and i == 15
+	if best:
+		(me as Ace).spots = sim.bottles
+		if player == "gems":
+			(me as Ace).hunted = func() -> bool: return mine.laps_done < 1 or sim.rules.purples(15) & (1 << mine.next_cp) == 0
+		me.style.bold = 1.0
+		me.style.reaction = 0.0
 	var dice := RandomNumberGenerator.new()
 	dice.seed = hash([id, k])
-	var spots: Array = range(st.nitro + how[2] * sim.rules.laps).map(func(_i: int) -> float: return dice.randf() * sim.rules.laps * sim.rules.length)
+	var spots: Array = range(0 if best else st.nitro).map(func(_i: int) -> float: return dice.randf() * sim.rules.laps * sim.rules.length)
 	spots.sort() # metres into the race at which the player boosts
 	var none := PackedInt32Array()
-	var mine: RefCounted = sim.rules.entries[15]
 	var lap := 0
 	var seen: Array = [] # the rivals' distances, once a second
 	var boosts: Array = [] # [tick, metres past the line] of every boost of a rival
 	var crashes := 0
+	var at_ten := 0
+	var got := 0 # bottles
+	var at_lap := 0
 	for tick in 90 * 600:
-		me.go = not spots.is_empty() and mine.dist >= spots[0] and st.nitro_left <= 0.0 and _open_road(sim.data.track, st.s)
+		if player == "crash" and mine.dist > 300.0 and st.crashes + st.rolls == 0:
+			CarSim.crash(st, true, 1.0, sim.tick, [])
+		if sim.tick == sim.go_tick + 900:
+			at_ten = 15 - sim.rules.order().find(15)
+		me.go = not spots.is_empty() and mine.dist >= spots[0] and st.nitro_left <= 0.0 and me.open_road(sim.data.track, st.s)
 		var was: float = st.nitro_left
 		sim.step(none)
 		for e: Array in sim.events:
+			got += int(e[0] == "pickup")
 			crashes += int(e[0] == "crash" and e[1] < 15)
 			if e[0] == "nitro" and e[1] < 15 and not sim.rules.entries[e[1]].finished:
 				boosts.append([tick, sim.rules.entries[e[1]].dist])
@@ -101,12 +156,15 @@ func _race(id: String, level: String, player: String, car_id: String, k: int) ->
 			spots.pop_front()
 		if mine.laps_done > lap:
 			lap = mine.laps_done
-			st.nitro += how[2]
+			if lap == 1:
+				at_lap = 15 - sim.rules.order().find(15)
 		if tick % 90 == 0 and sim.rules.finishers == 0:
 			seen.append(range(15).map(func(i: int) -> float: return sim.rules.entries[i].dist))
 		if sim.rules.finishers == 16:
 			break
-	return "place %d %s" % [sim.rules.order().find(15) + 1, _field(sim, seen, boosts, crashes)]
+	sim.brains[15] = null # it holds the race
+	var sectors: int = sim.rules.purples(15)
+	return "place %d gem %d sectors %d ten %d lap1 %d bottles %.2f %s" % [sim.rules.order().find(15) + 1, int(sectors == 7), sectors % 2 + sectors / 2 % 2 + sectors / 4, at_ten, at_lap, got / (2.0 * sim.rules.laps), _field(sim, seen, boosts, crashes)]
 
 
 func _seat(sim: RefCounted, i: int, full_name: String, level: String, rank: int, players_car: int) -> void:
@@ -144,8 +202,3 @@ func _field(sim: RefCounted, seen: Array, boosts: Array, crashes: int) -> String
 	var lined := later.filter(func(b: Array) -> bool: return sim.rules.closed and fposmod(b[1], length) < 300.0).size()
 	return "order %.2f passes %.1f clump %.1f spread %.1f early %.1f boosts %.1f together %.2f line %.2f crashes %.2f" % [1.0 - 6.0 * off / (15 * (15 * 15 - 1)), passes / 15.0, clump / (seen.size() - from), times.max() - times.min(),
 			early / (from - start), boosts.size() / 15.0, together / maxf(later.size(), 1.0), lined / maxf(later.size(), 1.0), crashes / 15.0]
-
-
-## No hard corner for the length of a boost.
-func _open_road(t: RefCounted, s: float) -> bool:
-	return range(12).all(func(k: int) -> bool: return absf(CarSim.bend_at(t, s + k * 24.0)) < 1.0 / CarSim.HARD_FROM)

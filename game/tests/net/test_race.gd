@@ -86,4 +86,4 @@ func test_rivals_know_the_faster_cars(t) -> void:
 		t.ok(race.drivers.slice(14).all(func(d: Race.Driver) -> bool: return d.bot == Bots.NONE), "the players start last")
 		t.ok(range(1, 14).all(func(i: int) -> bool: return race.drivers[i].bot < race.drivers[i - 1].bot), "behind the bots, the slowest on pole")
 	for i: int in [1, 2]:
-		t.ok(is_equal_approx(starts[i] / starts[0], Specs.rival_pace([classes[i]]) / Specs.rival_pace([0])), "one %s raises the rivals" % Specs.CARS[classes[i]][0])
+		t.ok(is_equal_approx(starts[i] / starts[0], Specs.rival_pace([classes[i]])["top"] / Specs.rival_pace([0])["top"]), "one %s raises the rivals" % Specs.CARS[classes[i]][0])

@@ -56,14 +56,13 @@ func test_tables_match_the_game(t) -> void:
 	t.ok(load("res://scripts/world/theme_world.gd").get_script_constant_map()["POLE_KIND"] == CarSim.POLE_KIND, "pole kind")
 
 
-## Whatever car the players bring there is a race to be had, and a faster car is still worth something.
+## Whatever car the players bring there is the same race to be had.
 func test_rivals_follow_the_players_car(t) -> void:
-	var edge := func(i: int) -> float: return Specs.top(i) / Specs.rival_pace([i])
+	var edge := func(i: int) -> float: return Specs.top(i) / Specs.rival_pace([i])["top"]
 	for i in Specs.CARS.size():
-		t.ok(absf(edge.call(i) - 1.0) < 0.015, "%s is %.3f of its rivals" % [Specs.CARS[i][0], edge.call(i)])
+		t.ok(absf(edge.call(i) - 1.0) < 0.01, "%s is %.3f of its rivals" % [Specs.CARS[i][0], edge.call(i)])
 		for j in Specs.CARS.size():
-			t.ok(Specs.top(i) <= Specs.top(j) or edge.call(i) > edge.call(j), "%s beats %s" % [Specs.CARS[i][0], Specs.CARS[j][0]])
-			t.ok(Specs.rival_pace([i, j]) == maxf(Specs.rival_pace([i]), Specs.rival_pace([j])), "the fastest car counts")
+			t.ok(Specs.rival_pace([i, j])["top"] == maxf(Specs.rival_pace([i])["top"], Specs.rival_pace([j])["top"]), "the fastest car counts")
 	var tops := range(Specs.V8_FROM).map(func(i: int) -> float: return Specs.top(i))
 	tops.sort()
 	t.ok(tops[-1] / tops[-2] < 1.02, "no older car runs away from the others")
@@ -158,7 +157,7 @@ func test_same_race_twice(t) -> void:
 func test_restore_and_replay(t) -> void:
 	var sim := bot_race("wt_it_1", 8, 5)
 	var none := PackedInt32Array()
-	for i in 700:
+	for i in 450: # no rival has come to its first bottle yet: its driver gives it, not the controls
 		sim.step(none)
 	var saved := sim.save()
 	var frames: Array = []
@@ -255,7 +254,7 @@ func test_the_field_comes_apart(t) -> void:
 	for level: String in ["normal", "hard"]:
 		var race := watched("wt_us_2", level, 5, 3)
 		var third := crowd(race, 0.1, 0.33)
-		t.ok(third < 7.5, "%s: %.1f on 40 m in the first third" % [level, third])
+		t.ok(third < 9.0, "%s: %.1f on 40 m in the first third" % [level, third])
 		t.ok(crowd(race, 0.67, 1.0) < third - 0.5, "%s: and fewer at the end" % level)
 		var later: Array = race["boosts"].filter(func(b: Array) -> bool: return b[2] > 400.0)
 		var lined := later.filter(func(b: Array) -> bool: return fposmod(b[2], race["length"]) < 300.0).size()
@@ -264,20 +263,20 @@ func test_the_field_comes_apart(t) -> void:
 		t.ok(together <= 6, "%s: %d boosts within a second" % [level, together])
 
 
-## All start at one pace. The weakest fades first and the strongest rises early, each slowly; over the race it is their own.
+## All start at the pace of the strongest and drop off it slowly, the weakest first; over the race it is their own.
 func test_pace_of_a_race(t) -> void:
 	var paces: Array = []
 	for rank: int in Bots.COUNT:
-		var brain: Brain = Bots.driver(Brain, "Nobody", "hard", Bots.share("hard", rank), 0.0, 3, 1.0)
+		var brain: Brain = Bots.driver(Brain, "Nobody", "hard", Bots.share("hard", rank), 0.0, 3, Bots.ORDINARY)
 		brain.setup(CarState.new())
 		paces.append(range(101).map(func(k: int) -> float: return brain._pace(k / 100.0)))
 	for rank: int in Bots.COUNT:
-		t.ok(absf(paces[rank][0] - paces[7][0]) < 0.001, "%d starts with the others" % rank)
-		t.ok(range(100).all(func(k: int) -> bool: return absf(paces[rank][k + 1] - paces[rank][k]) < 0.006), "%d changes slowly" % rank)
+		t.ok(absf(paces[rank][0] - paces[0][0]) < 0.001, "%d starts with the others" % rank)
+		t.ok(range(100).all(func(k: int) -> bool: return absf(paces[rank][k + 1] - paces[rank][k]) < 0.012), "%d changes slowly" % rank)
 		var mean: float = paces[rank].reduce(func(a: float, b: float) -> float: return a + b) / 101.0
 		t.ok(absf(mean - Bots.share("hard", rank)) < 0.02, "%d: %.3f on average for %.3f" % [rank, mean, Bots.share("hard", rank)])
 	t.ok(paces[14][35] < paces[11][35] - 0.01 and paces[11][50] < paces[8][50] - 0.01, "the weakest fade first")
-	t.ok(paces[0][50] > paces[0][10] + 0.02 and paces[0][90] > paces[0][30] + 0.02, "the strongest get better")
+	t.ok(absf(paces[0][90] - paces[0][50]) < 0.02, "the strongest keep it up")
 
 
 ## A name is a way of driving: the same in every race, and not like the others'.
@@ -296,25 +295,67 @@ func test_everyone_has_a_style(t) -> void:
 		t.ok(seen.values().filter(func(all: Array) -> bool: return habit in all[-1]).size() > seen.size() / 5, "habit %d is about" % habit)
 
 
-## ... which is seen on the road: where two of them drive, and when they boost.
+## ... which is seen on the road: where two of them drive.
 func test_styles_show(t) -> void:
 	var at := {}
-	for full_name: String in ["Tony Zanella", "Judith Rosetta", "Valente Bardini"]:
+	for full_name: String in ["Tony Zanella", "Judith Rosetta"]:
 		var sim := bot_race("wt_us_2", 1, 1)
 		sim.brains[0] = Bots.brain(Brain, full_name, "hard", 0, sim.cars[0], 5, 0.0, 1)
 		var none := PackedInt32Array()
 		var brakes := 0
 		var wide := 0.0
-		var launched := false
 		for i in 90 * 40:
 			sim.step(none)
 			brakes += int(sim.brains[0].brake > 0.0)
 			wide += sim.cars[0].lat / (90.0 * 40.0)
-			launched = launched or i < 90 * 6 and sim.cars[0].nitro_left > 0.0
-		at[full_name] = [brakes, wide, launched]
+		at[full_name] = [brakes, wide]
 	t.ok(at["Judith Rosetta"][0] > at["Tony Zanella"][0], "one brakes more than the other: %s" % [at])
 	t.ok(at["Judith Rosetta"][1] < at["Tony Zanella"][1] - 1.0, "one keeps left: %s" % [at])
-	t.ok(at["Valente Bardini"][2] and not at["Judith Rosetta"][2], "one boosts off the line: %s" % [at])
+
+
+## A boost makes a fast car faster, but a slow one has little more than its engine.
+func test_a_boost_needs_speed(t) -> void:
+	var engine := CarSim.pull_at(0.0, CarSim.TOP)
+	t.ok(CarSim.boost_at(0.0, CarSim.TOP, engine) == engine, "nothing from a standstill")
+	t.ok(CarSim.boost_at(CarSim.TOP * 0.5, CarSim.TOP, 10.0) == 10.0, "nothing at half speed")
+	t.ok(CarSim.boost_at(CarSim.TOP, CarSim.TOP, 2.0) == CarSim.NITRO_PUSH, "all of it at full speed")
+
+
+## Everybody has the good start, rivals and player, and keeps their place. Who crashes at once is last.
+func test_everybody_boosts_at_the_start(t) -> void:
+	for crash: bool in [false, true]:
+		var sim := bot_race("wt_us_2", 16, 5, 3)
+		var names := Bots.names(sim.brains[0].dice)
+		for i in 15:
+			sim.brains[i] = Bots.brain(Brain, names[14 - i], "hard", 14 - i, sim.cars[i], i, Bots.lane(i), 3)
+		sim.brains[15] = null
+		sim.humans[15] = true
+		var gas := PackedInt32Array()
+		gas.resize(16)
+		gas.fill(Frame.pack(1.0, 0.0, 0.0, false, false))
+		while sim.tick < sim.go_tick + CarSim.RATE / 2:
+			if sim.tick == sim.go_tick:
+				sim.cars[15].rev = CarSim.GOOD_FROM
+			sim.step(gas)
+		t.ok(sim.cars.all(func(st: CarState) -> bool: return st.nitro_left > 0.0 and st.launch_left > 0), "all boost")
+		if crash:
+			CarSim.crash(sim.cars[15], true, 1.0, sim.tick, [])
+		while sim.tick < sim.go_tick + 8 * CarSim.RATE:
+			var st: CarState = sim.cars[15]
+			gas[15] = Frame.pack(1.0, 0.0, 0.0, false, st.v > 24.0 and st.nitro_left <= 0.0)
+			sim.step(gas)
+		var place := sim.rules.order().find(15) + 1
+		t.ok(place == 16 if crash else place >= 13, "%d. after 8 s" % place)
+
+
+## Who takes the wheel of a moving car is not at the start.
+func test_a_driver_under_way_does_not_start(t) -> void:
+	for v: float in [0.0, 60.0]:
+		var st := CarState.new()
+		st.v = v
+		var brain: Brain = Brain.new()
+		brain.setup(st)
+		t.ok(brain._starting == (v == 0.0), "at %.0f m/s" % v)
 
 
 ## Somebody who joins late works out how far everybody has come.
@@ -444,5 +485,5 @@ func test_start_revs(t) -> void:
 	var low := _start_from_revs(0.1)
 	var good := _start_from_revs(0.7)
 	var over := _start_from_revs(1.3)
-	t.ok(good > low + 8.0, "the good start gains: %.1f m against %.1f" % [good, low])
+	t.ok(good > low + 4.0, "the good start gains: %.1f m against %.1f" % [good, low])
 	t.ok(over < low - 3.0, "spinning tyres lose: %.1f m against %.1f" % [over, low])

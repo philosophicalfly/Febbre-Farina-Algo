@@ -50,11 +50,11 @@ static func bot_grid(gems: int, count: int, dice: RandomNumberGenerator) -> Arra
 	return range(count).map(func(rank: int) -> int: return cars[rank * cars.size() / count])
 
 
-## How much of a car's lead over another the rivals make up: whatever the players drive, they have a race, and a
-## better car is still a better car.
-const FOLLOW := 0.88
+## How much of a car's lead over another the rivals make up. Whatever the players drive, they have the same race: a little
+## over 1, because a fast car gains more from the same driving.
+const FOLLOW := 1.05
 
 
-## How fast the rivals run against the fastest of these cars of the players.
-static func rival_pace(players: Array) -> float:
-	return 1.0 + FOLLOW * (players.map(top).max() - 1.0)
+## How fast the rivals run against the best of these cars of the players: {"top", "pull"}, 1 for an ordinary car.
+static func rival_pace(players: Array) -> Dictionary:
+	return {"top": 1.0 + FOLLOW * (players.map(top).max() - 1.0), "pull": 1.0 + FOLLOW * (players.map(accel).max() - 1.0)}

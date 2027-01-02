@@ -27,6 +27,7 @@ const OFFROAD_TOP := 46.0
 const BRAKE := 34.0
 const START_NITRO := 3
 const NITRO_TIME := 3.0
+const NITRO_PUSH := 30.0 ## m/s^2 at full speed; a slow car gets less of it (boost_at)
 const BOTTLES_AT: Array[Vector2] = [Vector2(0.15, 0.4), Vector2(0.6, 0.85)] ## the part of the lap each bottle lies in
 const BOTTLE_AWAY := 6.0 ## s until a bottle is back for the driver who took it
 const CAR_LEN := 4.2       # m, centre to centre when nose touches tail
@@ -135,7 +136,7 @@ static func side_speed(drifting: bool, held: float) -> float:
 	return SIDE * lerpf(GRIP_STEER, DRIFT_BITE, drift_out(held) if drifting else 0.0)
 
 
-## One tick of a player's engine on the grid (rivals leave the line on their turbo instead).
+## One tick of a player's engine on the grid (rivals are always in the green).
 static func rev(st: CarState, thr: float, dt: float) -> void:
 	st.rev = maxf(st.rev, IDLE_RPM)
 	if thr > 0.1:
@@ -217,10 +218,11 @@ static func drive(st: CarState, thr: float, brk: float, turn: float, drift_butto
 	elif st.drift_from <= 0.0 or st.nitro_left > 0.0:
 		st.drift_from = st.v
 	var loss := CORNER_LOSS * cornering
+	var pull := pull_at(st.v, cruise) * st.accel_mult * (LAUNCH if st.launch_left > 0 else SPIN_PULL if spinning else 1.0)
 	if st.crash_t >= 0.0:
 		st.v = move_toward(st.v, 12.0, 14.0 * dt)
 	elif st.nitro_left > 0.0:
-		st.v = move_toward(st.v, top, 30.0 * dt)
+		st.v = move_toward(st.v, top, boost_at(st.v, cruise, pull) * dt)
 	elif not player:
 		st.v = move_toward(st.v, 0.0, 14.0 * dt)
 	elif brk > 0.05:
@@ -237,8 +239,7 @@ static func drive(st: CarState, thr: float, brk: float, turn: float, drift_butto
 			# a corner takes a little; coming down from nitro takes more
 			st.v = move_toward(st.v, goal, (CORNER_RATE if st.v < cruise * 1.01 else 12.0) * dt)
 		else:
-			var off_line := LAUNCH if st.launch_left > 0 else (SPIN_PULL if spinning else 1.0)
-			st.v = move_toward(st.v, goal, pull_at(st.v, cruise) * st.accel_mult * off_line * dt)
+			st.v = move_toward(st.v, goal, pull * dt)
 	else:
 		st.v = move_toward(st.v, 0.0, 6.0 * dt)
 	if offroad and st.v > OFFROAD_TOP and st.nitro_left <= 0.0:
@@ -288,6 +289,11 @@ static func drive(st: CarState, thr: float, brk: float, turn: float, drift_butto
 static func pull_at(v: float, top: float) -> float:
 	var p := RISE_FROM + (1.0 - RISE_FROM) * clampf(v / top, 0.0, 1.0)
 	return maxf(RISE * p * (1.0 - p) * top / (1.0 - RISE_FROM), 0.6)
+
+
+## Acceleration (m/s^2) on a boost: it makes a fast car faster, but a car that hardly moves has only its engine's `pull`.
+static func boost_at(v: float, top: float, pull: float) -> float:
+	return lerpf(pull, NITRO_PUSH, smoothstep(0.75, 1.0, v / top))
 
 
 ## How fast (m/s) a car running straight on goes wide in a bend of curvature `sharp`.

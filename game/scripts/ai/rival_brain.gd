@@ -18,26 +18,27 @@ const CarState := preload("res://scripts/sim/car_state.gd")
 const Road := preload("res://scripts/world/track.gd")
 
 const PULL := 1.04 ## everyone's
-const LAUNCH_TIME := 3.0 ## s of the extra pull off the line (CarSim.LAUNCH)
-const OFF_THE_LINE := 5.0 ## s in which a boost is one at the start
+const OFF_THE_LINE := 9.0 ## s of the start: everybody boosts; most keep one boost for later
 const DRIFTER := 0.6 ## the least skill to drift the hard corners instead of braking for them
+## A player finds two bottles on every lap, so the shorter the lap the faster the field: by LAP_WORTH for each time the lap
+## goes into a race of RACE metres, more or less than the usual three. Beyond FEW and MANY it makes no more difference.
+const LAP_WORTH := 0.04
+const RACE := 8100.0
+const FEW := 1.7
+const MANY := 3.7
 const USUAL := 76.0 ## m/s on average over a race, for a `top` of 1
-## Turbo charges at the start, and one more every so many metres.
-const CHARGES := 2
-const REFILL := 4200.0
 ## What the early brakers lose of their speed in a hard corner, and gain on the straights.
 const EARLY := 0.06
 const SLIM := 0.014
-## How long the strong and the weak take to come to their own pace, as shares of the race.
-const RISE := 0.5
-const FADE := 0.35
-const WARM := 0.025 ## how much faster or slower than the field a hot or a cold starter is at first
+## How long a driver takes to drop off the pace, as a share of the race.
+const FADE := 0.5
+const WARM := 0.035 ## how much faster or slower than the field a hot or a cold starter is at first
 const SPELL := 0.007 ## how much better or worse a good or a bad spell is
 
 ## How well it drives; it follows the pace of a rival that has an `even` one.
 var skill := 0.95
-## Its cap, as a share of a car's top speed (Game.rival_field), on average over the race. It starts on `even`, the same
-## for the whole field, and comes to its own from the share `turn` of the race on (Bots.driver); -1: always `top`.
+## Its cap, as a share of a car's top speed (Game.rival_field), on average over the race. It starts on `even`, the pace
+## of the strongest, and drops off it from the share `turn` of the race on (Bots.driver); -1: always `top`.
 var top := 1.0
 var even := -1.0
 var turn := 0.0
@@ -56,6 +57,7 @@ var st: CarState
 var dice := RandomNumberGenerator.new()
 var _salt := 0
 var _raced := 0.0 ## seconds since it left the line
+var _starting := true ## off the line with the others, not put at the wheel under way
 var _gone := 0.0 ## ... and metres
 var _last_s := 0.0
 var _wait := 0.0
@@ -80,12 +82,13 @@ static func skill_for(share: float) -> float:
 func setup(state: CarState) -> void:
 	st = state
 	_salt = dice.randi()
-	_wait = style.reaction + _luck(0) * 0.1
+	_wait = style.reaction * 0.5 + _luck(0) * 0.05
+	_starting = st.v < 1.0
 	_last_s = st.s
 	_prey = null
 	st.top_mult = _pace(0.0)
 	st.accel_mult = pull
-	st.nitro = CHARGES
+	st.nitro = CarSim.START_NITRO
 
 
 ## It takes over a car that left the line `seconds` ago. How many laps that is follows from its usual speed.
@@ -93,11 +96,12 @@ func under_way(seconds: float, t: Road) -> void:
 	if _raced > 0.0:
 		return
 	_wait = 0.0
-	_raced = maxf(seconds, LAUNCH_TIME)
+	_starting = false
+	_raced = seconds
 	_gone = t.delta_s(t.start_s, st.s)
 	if t.closed:
 		_gone += roundf((seconds * USUAL * top * field_pace - _gone) / t.length) * t.length
-	_refills = int(_gone / REFILL)
+	_refills = int(_gone / t.length)
 
 
 ## 0 to 1, for this driver in this race the same for the same `key`.
@@ -105,14 +109,13 @@ func _luck(key: int) -> float:
 	return (hash([_salt, key]) & 0xffff) / 65535.0
 
 
-## Its cap after this share of the race. The field leaves the line together; then the weak fall back one by one, the weakest
-## first, while the strong get slowly better. Sets `skill` too.
+## Its cap after this share of the race. The field leaves the line together at the pace of the strongest; then the others
+## drop off it one by one, the weakest first. Sets `skill` too.
 func _pace(share: float) -> float:
 	var now := top
 	if even >= 0.0:
-		var long := RISE if top > even else FADE
 		# who changes late has to change more for the same race
-		now = even + (top - even) * smoothstep(turn, turn + long, share) / (1.0 - turn - long * 0.5)
+		now = even + (top - even) * smoothstep(turn, turn + FADE, share) / (1.0 - turn - FADE * 0.5)
 		now += (style.hot - 0.5) * 2.0 * WARM * (1.0 - smoothstep(0.1, 0.5, share))
 		now *= 1.0 + SPELL * sin(TAU * (share * (1.5 + 2.5 * _luck(1)) + _luck(2))) * smoothstep(0.0, 0.1, share)
 		skill = skill_for(now)
@@ -135,15 +138,16 @@ func think(dt: float, t: Road, cars: Array) -> void:
 		_wait -= dt
 		throttle = 0.0
 		return
-	if _raced == 0.0:
-		st.launch_left = int(LAUNCH_TIME * CarSim.RATE)
+	if _raced == 0.0 and _starting:
+		st.rev = CarSim.GOOD_FROM # everyone has a good start
 	_raced += dt
+	_starting = _starting and _raced < OFF_THE_LINE
 	var s := st.s
 	_gone += t.delta_s(_last_s, s)
 	_last_s = s
 	var share := clampf(_gone / (t.length * (laps if t.closed else 1)), 0.0, 1.0)
-	st.top_mult = _pace(share)
-	if _gone > (_refills + 0.3 + _luck(3) * 0.7) * REFILL: # each at a place of its own, or all would boost there
+	st.top_mult = _pace(share) * (1.0 + LAP_WORTH * (clampf(RACE / t.length, FEW, MANY) - 3.0) if even >= 0.0 else 1.0)
+	if _gone / t.length > _refills + 0.1 + _luck(3) * 0.8: # each at a place of its own, or all would boost there
 		_refills += 1
 		st.nitro += 1
 	var v := st.v
@@ -213,12 +217,20 @@ func think(dt: float, t: Road, cars: Array) -> void:
 		brake = 1.0 if blocked > 6.0 else brake
 	if _slip > 0.0 and _lifts:
 		throttle = 0.0
+	drift = drifter and hard and road * road * absf(here) > CarSim.GRIP_LIMIT * CarSim.hold_at(t, s) * lerpf(1.0, 0.7, style.slide)
+	_steer_to(line, t, here)
+	_cornered = 0.0 if hard else _cornered + dt
+	_boost(dt, share, absf(here) < 0.003 and absf(coming) < 0.0045)
+
+
+## The wheel that takes the car to `line`, in the bend `here`.
+func _steer_to(line: float, t: Road, here: float) -> void:
 	# going wide is cancelled by holding into the bend, so solve for the wheel that gives `rate`
+	var road := st.v * CarSim.PACE
 	var bend_side := signf(here)
-	var hold := CarSim.hold_at(t, s)
+	var hold := CarSim.hold_at(t, st.s)
 	var wide := CarSim.go_wide(road, absf(here)) / hold
 	var rate := clampf((line - st.lat) * 0.9, -4.0, 4.0)
-	drift = drifter and hard and road * road * absf(here) > CarSim.GRIP_LIMIT * hold * lerpf(1.0, 0.7, style.slide)
 	var bite := CarSim.side_speed(drift, st.drift_t) * hold
 	var under := CarSim.understeer(road, absf(here), drift, hold)
 	var into := (wide + under - rate * bend_side) / (bite + wide)
@@ -231,8 +243,6 @@ func think(dt: float, t: Road, cars: Array) -> void:
 		drift = st.drift_dir == 0.0
 		if drift:
 			steer = -bend_side * maxf(absf(steer), 0.3)
-	_cornered = 0.0 if hard else _cornered + dt
-	_boost(dt, share, absf(here) < 0.003 and absf(coming) < 0.0045)
 
 
 ## Fires a boost on a `straight` once it has had a reason for as long as it takes to react.
@@ -240,16 +250,16 @@ func _boost(dt: float, share: float, straight: bool) -> void:
 	_cool -= dt
 	var can := straight and st.v > 24.0 and _cool <= 0.0 and st.nitro > 0 and st.nitro_left <= 0.0
 	_urge = _urge + dt if can and _wants_boost(share) else 0.0
-	if _urge > style.reaction and _urge > style.reaction + _luck(100 + st.nitro + _refills * 10) * 1.2:
+	if _urge > style.reaction and _urge > style.reaction + _luck(100 + st.nitro + _refills * 10) * (0.4 if _starting else 1.2):
 		nitro = true
 		_urge = 0.0
-		_cool = CarSim.NITRO_TIME + 3.0 + 9.0 * _luck(200 + _refills)
+		_cool = 0.0 if _starting else CarSim.NITRO_TIME + 8.0 + 9.0 * _luck(200 + _refills)
 
 
 ## Whether there is a reason to boost that this driver goes by.
 func _wants_boost(share: float) -> bool:
-	if _raced < OFF_THE_LINE:
-		return Style.Boost.LAUNCH in style.habits
+	if _starting:
+		return st.nitro > (0 if Style.Boost.LAUNCH in style.habits else 1)
 	if share > 0.72 + 0.2 * _luck(4):
 		return true # the flag is near: a boost left over is worth nothing (SAVE waits for this)
 	return Style.Boost.EXIT in style.habits and _cornered < 2.5 \

@@ -148,6 +148,8 @@ On the grid the throttle revs the engine up to the limiter (9200, cutting back t
 other three while it lasts (`ArcadeDriver.bottle_shown`); below is a plain start, above spins the tyres.
 
 ### Boost
+A boost makes a fast car faster (`CarSim.boost_at`): `NITRO_PUSH` 30 m/s² at full speed, but up to three quarters of it a car
+has only its engine's pull. So nobody passes the field from a standstill or after a crash.
 The player sees only the word **boost** and plain red bottles (never NOS, nitro or turbo); the code still
 says `nitro`. Players start with 3 charges, 3 s each. Two bottles lie on every road, in the
 same places for all players (`CarSim.bottle_spots`, drawn anew each race). **Each player can take both**: a
@@ -183,23 +185,25 @@ player's own behind a fade, any other just leaves the picture. It is then a ghos
 ## 4. Rivals (`rival_brain.gd`, `game.gd`: `RIVAL_TEAMS`, `rival_field()`)
 - **They start in the wrong order** (owner's wish): slowest on pole, fastest at the back, so they have to pass each other to
   finish in the order of their strength. No rubber band.
-- **The field comes apart bit by bit** (`RivalBrain._pace`, owner's wish): all leave at the same pace (`even`), a little more
-  or less for a quick or a slow starter (`WARM`). Then the weak fade one by one, the weakest first, over `FADE` of the race,
-  while the strong get better over `RISE` of it. Good and bad spells (`SPELL`) make neighbours change places. All of it
+- **The field comes apart bit by bit** (`RivalBrain._pace`, owner's wish): all leave at the pace of the strongest (`even`), a
+  little more or less for a quick or a slow starter (`WARM`). Then they drop off it one by one, the weakest first, over `FADE`
+  of the race: the player passes them one at a time. Good and bad spells (`SPELL`) make neighbours change places. All of it
   goes by the share of the race driven, so it is the same for every length, offline and online.
-- **They follow the player's car** (`CarSpecs.rival_pace`): `FOLLOW` 88 % of what it is faster or slower than the norm. So
-  every car has a race at every level, and a better car is still a little better.
+- **They follow the player's car** (`CarSpecs.rival_pace`), its top speed and its pull: no car wins by itself. `FOLLOW` is a
+  little over 1, because a fast car gains more from the same driving.
+- **They go a little faster the shorter the lap** (`RivalBrain.LAP_WORTH`): every race is about 8 km, but each lap has
+  two more bottles for the player. It goes by the length of the lap, so it also holds online, where the owner sets the laps.
 - **The strongest drive the fastest cars** that the amethysts allow (`CarSpecs.bot_grid`), give or take a few places.
-- **The start is winnable:** rivals launch a little harder than a player (`rival_brain.PULL` 1.04 for
-  `LAUNCH_TIME` 3 s), and some boost as they move off. A start in the green and the player's boosts keep up.
+- **Everybody has the good start** (owner's wish): each rival leaves the line in the green like a good player and boosts on for
+  `OFF_THE_LINE`; most keep one boost for later, so a good start keeps the player's place and a bad one loses some. The styles show after it.
 - **Everyone has a way of driving** (`driver_style.gd`), which comes from the name and is the same in every race; it is not
   how fast they are. It says how late they brake (who brakes early is faster on the straights), how far inside and how soon
   they turn in, where they drive on a straight, how boldly they pass and how closely they follow, whether they cover their
   side, how often they get a hard corner wrong (more so when followed), how readily they drift, and how fast they
   react. The six regulars are written by hand (`KNOWN`), the others are drawn from their name.
-- **A boost needs a reason:** each driver has two habits of `Boost` (off the line, out of a hard corner, to pass, in answer to
-  being passed, saved for the end). Two charges at the start and one every `REFILL` metres, at a place of each one's own:
-  never on the finish line, where they once all boosted together.
+- **A boost needs a reason:** each driver has two habits of `Boost` (all its boosts at the start, out of a hard corner, to pass, in answer to
+  being passed, saved for the end). Three at the start as the player has, and one a lap at a
+  place of each one's own: never on the finish line, where they once all boosted together.
 - What a brain decides by chance depends on its seed and the place on the road (`_luck`), not on dice thrown as it goes:
   so the server and every player's machine decide alike. One that takes over late works out the lap (`under_way`).
 - To pass, a rival picks the side with more room and stays there until it is by, never in a hard corner.
@@ -208,11 +212,12 @@ player's own behind a fade, any other just leaves the picture. It is then a ghos
   first with a little luck. After that, in a championship and in the World Tour, the last race's finish is turned
   round, the winner last. A quick race always has the first kind. A race that is left changes nothing.
 - **Caps fall with strength** (owner's wish); pull and launch are the same for all.
-  `Game.DIFFICULTY` gives each level its strongest and weakest cap; the cap falls in a straight line, rounded to
+  `Bots.DIFFICULTY` gives each level its strongest and weakest cap; the cap falls in a straight line, rounded to
   whole percents with a little luck each race, so neighbours sometimes tie and fight for the place.
-  Aims, measured with `tests/bench_rivals.gd` on all 63 World Tour roads: on Easy a casual driver without boosts wins most
-  races; on Normal a good driver is mostly on the podium and wins about half; on Hard a good driver does not win and an expert
-  wins about one in four, in the slowest car one in eight. Run it again after any change to cars, rivals or roads. It also
+  Aims, measured with `tests/bench_rivals.gd` on all 63 World Tour roads, whatever the car: on Easy a good driver wins three
+  in four; on Normal a good driver wins about one in four and is mostly on the podium; on Hard a good driver does not win, the
+  best stand-in ("ace", who won every race before) wins about one in five, and gets the amethyst about one time in ten when it
+  saves boosts for it ("gems"). No road may be one that the ace never wins. Run it again after any change to cars, rivals or roads. It also
   counts the most rivals on 40 m of road, and how many boosts fall together or right after the line.
 - Names are Italian, drawn from `assets/names_it.json` (200 men, 200 women, 198 surnames): fifteen per
   championship and fifteen for the whole World Tour (saved with each as `roster`; name, team, car and strength stay
@@ -300,7 +305,7 @@ because online messages name a car by its index).
 
 The **8 CYL row is a faster class** (`CarSpecs.V8_FROM` on) and the **12+ CYL row the fastest** (`V12_FROM` on; its `engine`
 is `v12` for all six, and the Dermoro's own V16 sound is named in its scene). Whatever the players drive, every rival's cap follows
-the fastest of their cars (`CarSpecs.rival_pace`), offline and online, and a better car keeps a small lead. The first two rows are
+the fastest of their cars (`CarSpecs.rival_pace`), offline and online (§4). The first two rows are
 close together: keep the best within 2 % of the next.
 After a change run `tests/bench_rivals.gd -- --car ID` for the row's slowest and fastest car.
 
