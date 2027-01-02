@@ -12,8 +12,10 @@ HI = 1
 # the plain-armed wheels: number of arms, and (radius, half width) along one
 ARMS = {
     "star": (5, ((0.040, 0.042), (0.110, 0.033), (0.192, 0.023))),                      # Lanza 256
+    "broad": (5, ((0.040, 0.056), (0.085, 0.047), (0.125, 0.036), (0.192, 0.032))),     # Cavallari 256: thick, rounded into the hub
     "bolted": (5, ((0.040, 0.042), (0.110, 0.033), (0.192, 0.023))),                    # Cavallari F04: in a riveted ring
     "fivearm": (5, ((0.040, 0.030), (0.085, 0.019), (0.140, 0.016), (0.192, 0.026))),   # Cavallari F535: waisted
+    "sevenarm": (7, ((0.040, 0.028), (0.080, 0.020), (0.150, 0.020), (0.192, 0.031))),  # Buggio 100: flaring into the rim
     "eight": (8, ((0.045, 0.011), (0.192, 0.021))),                                     # Mascherati Catorode
     "ten": (10, ((0.045, 0.010), (0.192, 0.013))),                                      # Tomatti Tiger
     "wires": (20, ((0.045, 0.0055), (0.192, 0.0085))),                                  # Bizarro 2000: in a bolted lip
@@ -91,6 +93,12 @@ def spokes(style):
                 a = five(i)
                 for side in (-1, 1):
                     blade(bm, [(0.048, a + side * 0.20, 0.010), (0.19, a + side * 0.085, 0.009)])
+        elif style == "pairs":  # Pago Vento: seven twin spokes in a deep bolted lip
+            for i in range(7):
+                a = five(i, 7)
+                for side in (-1, 1):
+                    blade(bm, [(0.048, a + side * 0.16, 0.0075), (0.168, a + side * 0.105, 0.0085)])
+            dots(bm, 28, 0.181, 0.0055, 0.101, "Trim", segs=8)
         elif style == "seven":
             for i in range(7):
                 spoke(bm, five(i, 7), 0.05, 0.19, 0.018, 0.028)
@@ -131,6 +139,6 @@ def spokes(style):
         # centre cap and wheel bolts, in front of the face
         disc(bm, 0.060, 0.092, "Rim", 0.016)
         dots(bm, lugs, 0.042, 0.009, 0.101, "Trim", math.pi / 4, 8)
-        disc(bm, 0.019, 0.102, "Accent" if style in ("twins", "star") else ("Chrome" if style != "swirl" else "Trim"), 0.008, segs=14)
+        disc(bm, 0.019, 0.102, "Accent" if style in ("twins", "star", "broad") else ("Chrome" if style != "swirl" else "Trim"), 0.008, segs=14)
 
     return make

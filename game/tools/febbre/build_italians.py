@@ -565,6 +565,9 @@ def build_cabin(sh, body):
             low = [min(z, max(sails(y), on_body(x, y) + 0.012)) for x, z in ((inner, zr - 0.012), *right[5:])]
             right[5:] = [(inner, low[0]), (ex * 0.5, low[1]), (0.0, low[2])]
         ring = [Vector((x, y + bow * (1 - (x / bw) ** 2), z)) for x, z in right]
+        if "bubbles" in spec:
+            dome = spec["bubbles"] * max(0.0, 1 - ((y - (rg + fg) / 2) / (fg - rg)) ** 2)
+            right[5], right[6] = (ex * 0.5, right[5][1] + dome), (0.0, right[6][1] - dome)
         # towards its ends the cabin takes the shape of the body under it, so no step is left there
         melt = max(0.0, 1 - h / MELT) ** 2
         for p in ring[1:]:
@@ -577,7 +580,7 @@ def build_cabin(sh, body):
         ym = (ys[a] + ys[a + 1]) / 2
         if pane <= j <= n - 2 - pane and (ym > fg or sill_y < ym < glass_top):  # front and rear glass, between the pillars
             return "Window"
-        return "Paint"
+        return "Trim" if spec.get("visor") and ym > fg and 1 <= j <= n - 3 else "Paint"
 
     bm = bmesh.new()
     loft(bm, rings, closed=False, mat_fn=mat_fn)
@@ -950,10 +953,13 @@ def humps(sections):
 
 
 def rear_wing(bm, up, path, chord, thick, mat, legs=(), lamp=0.0):
-    """A wing along `path`, its right half as (x, y, z) of the leading edge from the centre out."""
-    line = [Vector((-x, y, z)) for x, y, z in reversed(path) if x > 0] + [Vector(p) for p in path]
+    """A wing along `path`, its right half as (x, y, z) of the leading edge from the centre out. A path
+    that starts beside the centre line makes two wings."""
+    right = [Vector(p) for p in path]
+    left = [Vector((-x, y, z)) for x, y, z in reversed(path) if x > 0]
     foil = ((0.0, -0.3), (0.0, 0.3), (-0.35, 0.5), (-1.0, 0.25), (-1.0, -0.05), (-0.35, -0.5))
-    solid(bm, [[p + Vector((0.0, a * chord, b * thick)) for a, b in foil] for p in line], mat)
+    for line in (left, right) if path[0][0] > 0 else (left + right,):
+        solid(bm, [[p + Vector((0.0, a * chord, b * thick)) for a, b in foil] for p in line], mat)
     for x, y, z in legs:
         for s in (1, -1):
             foot = up.hit(s * x, y).z - 0.02
@@ -983,6 +989,11 @@ def popup(bm, up, s, x0, x1, hinge, front0, front1, top):
 def extras(sh, bm, tree, cowl):
     spec = sh.spec
     for s in (1, -1):
+        if "mirror_at" in spec:
+            foot, head = (Vector((s * x, y, z)) for x, y, z in spec["mirror_at"])
+            solid(bm, [[p + Vector((u, v, 0.0)) for u, v in kit.circle(0.014, 8)] for p in (foot, head)], "Trim")
+            pod(bm, *head, spec.get("mirror", "Paint"))
+            continue
         y = cowl[0] - 0.22
         z = sh.top(y) + 0.090
         x = min(spec["cabin"][0], sh.half(y) - 0.045) + 0.10
