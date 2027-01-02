@@ -14,7 +14,7 @@ export const metadata: Metadata = pageMeta({
 
 const SHOTS = [
   ["brazil", "Rio de Janeiro at sunset"], ["italy", "Matera at golden hour"], ["norway", "Reine under the northern lights"],
-  ["japan", "Mount Fuji in the morning"], ["redwoods", "A Quick Play track in the redwoods"], ["split", "Two players, one diagonal"],
+  ["japan", "Mount Fuji in the morning"], ["bamboo", "A Quick Play track with bamboo by the road"], ["split", "Two players, one diagonal"],
 ];
 
 export default function Press() {

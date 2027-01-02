@@ -10,7 +10,7 @@ export const metadata: Metadata = pageMeta({
   title: "How to play: controls, start and drift",
   description: "Controls for keyboard and gamepad, the perfect start, when to drift or brake, how boost works, and answers to common questions.",
   path: "/how-to-play/",
-  image: "/share/redwoods.jpg",
+  image: "/share/bamboo.jpg",
 });
 
 const PARTS = [
@@ -30,7 +30,7 @@ export default function HowToPlay() {
           mainEntity: FAQ.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
         }}
       />
-      <PageHead title="How to play" cover="redwoods">Ten seconds to learn the buttons. A month to stop blaming them.</PageHead>
+      <PageHead title="How to play" cover="bamboo">Ten seconds to learn the buttons. A month to stop blaming them.</PageHead>
       <JumpBar parts={PARTS} />
 
       <section className="band band-sign" id="start">

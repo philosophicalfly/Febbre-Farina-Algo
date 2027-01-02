@@ -19,44 +19,44 @@ const MOMENTS = {
   brazil: ["wt_br_1_race_tomatti_tiger_film", 4.4], "brazil-drift": ["wt_br_1_race_tomatti_tiger_film", 13.2],
   italy: ["wt_it_3_race_cavallari_f535_film", 17], "italy-drift": ["wt_it_3_race_cavallari_f535_film", 8],
   norway: ["wt_no_1_race_mascherati_racer_film", 14], "norway-drift": ["wt_no_1_race_mascherati_racer_film", 7.2],
-  japan: ["wt_jp_1_race_elfa_gvt_film", 21], "japan-town": ["wt_jp_1_race_elfa_gvt_film", 13],
-  redwoods: ["algo_9010_race_fido_bravata_film", 14], autumn: ["algo_9011_race_elfa_gvt_film", 13],
-  tropical: ["algo_9012_race_cavallari_f535_film", 9.4], "old-west": ["algo_9013_race_fido_cupola_film", 26],
-  "grand-prix": ["algo_9014_race_cavallari_f535_film", 21], pine: ["algo_9015_race_mascherati_racer_film", 17],
-  "neon-beach": ["algo_9016_race_tomatti_tiger_film", 20.4], riviera: ["algo_9017_race_fido_cupola_film", 17],
+  japan: ["wt_jp_1_race_elfa_gvt_film", 24.5], "japan-town": ["wt_jp_1_race_elfa_gvt_film", 13],
+  bamboo: ["algo_9064_race_fido_bravata_film", 9], autumn: ["algo_9035_race_elfa_gvt_film", 13],
+  tropical: ["algo_9024_race_lataura_devil_film", 19], "old-west": ["algo_9031_race_fido_cupola_film", 26],
+  "grand-prix": ["algo_9012_race_cavallari_f535_film", 21], pine: ["algo_9037_race_mascherati_racer_film", 17],
+  "neon-beach": ["algo_9046_race_tomatti_tiger_film", 20.4], riviera: ["algo_9039_race_fido_cupola_film", 17],
   split: ["wt_br_1_split2_fido_cupola_film", 11.5], four: ["wt_it_3_split4_elfa_gvt_film", 6.8],
 };
 /** Two of the driving tips on How to play: the car, cut out of a take. */
-const TIPS = { boost: ["algo_9014_race_cavallari_f535_film", 4], wheel: ["wt_it_3_race_cavallari_f535_film", 7.6] };
+const TIPS = { boost: ["algo_9024_race_lataura_devil_film", 8.9], wheel: ["wt_it_3_race_cavallari_f535_film", 8.1] };
 /** The film, cut on the bars of its song: [take, second it starts at, bars]. "cine" takes are the menu's film
  * cameras, "film" takes what the player sees. */
 const FILM = [
   // the intro
-  ["wt_br_1_race_cavallari_f535_cine", 3.1, 1], ["wt_no_1_race_tomatti_tiger_cine", 3.1, 1], ["wt_jp_1_race_mascherati_racer_cine", 3.1, 1],
+  ["wt_br_1_race_cavallari_f535_cine", 3.1, 1], ["wt_no_1_race_lataura_devil_cine", 3.1, 1], ["wt_jp_1_race_mascherati_racer_cine", 3.1, 1],
   ["wt_br_1_race_tomatti_tiger_film", 0.39, 2], // "GO!" falls on the bar where the tune comes in
   ["wt_jp_1_race_elfa_gvt_film", 6.7, 1], ["wt_jp_1_race_elfa_gvt_film", 24.5, 1], // a drift, and the grass
-  ["wt_it_3_race_cavallari_f535_film", 6.7, 1], ["algo_9014_race_cavallari_f535_film", 19.6, 1],
-  // two engines with five cylinders, one with six, one with eight
-  ["algo_9016_race_fido_bravata_cine", 3.4, 0.5], ["algo_9017_race_fido_cupola_cine", 4.1, 0.5], ["wt_it_3_race_elfa_gvt_cine", 10, 0.5], ["wt_br_1_race_cavallari_f535_cine", 13.2, 0.5],
+  ["wt_it_3_race_cavallari_f535_film", 6.7, 1], ["algo_9012_race_cavallari_f535_film", 19.6, 1],
+  // five cylinders, twelve, six and eight
+  ["algo_9046_race_fido_bravata_cine", 3.4, 0.5], ["algo_9039_race_cavallari_256_cine", 4.1, 0.5], ["wt_it_3_race_elfa_gvt_cine", 10, 0.5], ["wt_br_1_race_cavallari_f535_cine", 11.9, 0.5],
   ["wt_it_3_split4_elfa_gvt_film", 5.6, 2],
-  ["wt_br_1_race_tomatti_tiger_film", 19.3, 1], ["wt_no_1_race_tomatti_tiger_cine", 18.2, 1],
-  ["algo_9012_race_cavallari_f535_film", 8.8, 0.5], ["algo_9011_race_elfa_gvt_film", 12.6, 0.5], ["algo_9013_race_fido_cupola_film", 20.6, 0.5], ["algo_9015_race_mascherati_racer_film", 16, 0.5],
+  ["wt_br_1_race_tomatti_tiger_film", 19.3, 1], ["wt_no_1_race_lataura_devil_cine", 18.2, 1],
+  ["algo_9024_race_lataura_devil_film", 8.8, 0.5], ["algo_9035_race_elfa_gvt_film", 12.6, 0.5], ["algo_9031_race_fido_cupola_film", 20.6, 0.5], ["algo_9037_race_mascherati_racer_film", 16, 0.5],
   ["wt_no_1_race_mascherati_racer_film", 13, 1], ["wt_jp_1_race_elfa_gvt_film", 20.2, 1],
-  ["algo_9017_race_fido_cupola_film", 16, 1], ["algo_9016_race_tomatti_tiger_film", 20, 1],
+  ["algo_9039_race_fido_cupola_film", 16, 1], ["algo_9046_race_tomatti_tiger_film", 20, 1],
   // the last chord, under the logo
-  ["wt_no_1_race_tomatti_tiger_cine", 9.1, 1], ["algo_9016_race_fido_bravata_cine", 18.2, 1],
+  ["wt_no_1_race_lataura_devil_cine", 9.1, 1], ["algo_9046_race_fido_bravata_cine", 18.2, 1],
 ];
 /** What it says: [bar, bars, lines, how far down]: over the cars of the film cameras, under the top line of the HUD. */
 const OVER = -20, UNDER = 150;
 const WORDS = [
   [0, 2, ["90S SOUL", "MODERN DESIGN"], OVER], [2, 1.6, ["ARCADE RACING", "TURNED UP"], OVER], [5, 2, ["DRIFT OR", "MOW THE GRASS"], UNDER],
-  [7, 2, ["CHALLENGING", "CORNERS"], UNDER], [9, 2, ["FIVE CYLINDERS, SIX", "OR A V8"], OVER], [11, 2, ["UP TO 4 PLAYERS", "ONE SCREEN"], OVER],
+  [7, 2, ["CHALLENGING", "CORNERS"], UNDER], [9, 2, ["FIVE CYLINDERS", "UP TO TWELVE"], OVER], [11, 2, ["UP TO 4 PLAYERS", "ONE SCREEN"], OVER],
   [13, 2, ["ONLINE RACES", "FOR UP TO 16"], UNDER], [15, 2, ["ENDLESS TRACKS", "NO AI"], UNDER], [17, 2, ["21 COUNTRIES", "TO WIN"], UNDER],
   [19, 2, ["NO STEERING HELP", "GOOD LUCK"], UNDER],
 ];
 /** Rising Speed: its intro and first tune, then straight to its ending. */
 const SONG = { name: "rising_speed", parts: [[0, 14], [66, 9]], volume: -5 };
-const POSTER = ["wt_br_1_race_cavallari_f535_cine", 13.4];
+const POSTER = ["wt_br_1_race_cavallari_f535_cine", 12];
 const WIDE = [2560, 1440];
 
 /** One picture of a take, as sharp takes it. */

@@ -4,7 +4,7 @@ description: "What it took to hold 60 fps on the kind of graphics chip found in 
 date: 2026-12-25
 order: 10
 kind: Making of
-cover: redwoods
+cover: bamboo
 ---
 
 The target was never negotiable: 60 fps at native resolution on an Intel HD 620, in Low and Medium, split screen included. High is allowed to drop to 30.

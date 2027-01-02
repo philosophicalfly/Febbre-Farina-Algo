@@ -102,7 +102,7 @@ export default function Home() {
             <p>Open a room, send the code and race with up to sixteen cars, one race or a whole championship.</p>
           </div>
           <div>
-            <Shot id="redwoods" sizes="(max-width: 900px) 92vw, 400px" />
+            <Shot id="bamboo" sizes="(max-width: 900px) 92vw, 400px" />
             <h2>Tracks without end</h2>
             <p>The game keeps making new circuits, offline and without AI. <Link href="/download/#tracks">How it makes them</Link></p>
           </div>
