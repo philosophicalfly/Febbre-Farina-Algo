@@ -137,7 +137,8 @@ class Shape:
             slope = (lip_z - spec["top"][-1][1]) / (lip_y - spec["top"][-1][0])
             self.bonnet = Curve(spec["top"] + [(lip_y, lip_z), (lip_y + 0.6, lip_z + 0.6 * slope)])
             (z0, y0), (z1, y1) = self.nose_p[-2:]
-            self.snout = Curve(self.nose_p + [(z1 + 0.3, y1 + 0.3 * (y1 - y0) / (z1 - z0))])
+            lean = max((y1 - y0) / (z1 - z0), -1.0)  # steep enough to pass in front of the wings, which stand higher than the lip
+            self.snout = Curve(self.nose_p + [(z1 + 0.3, y1 + 0.3 * lean)])
             self.moulded = {}
             self.crest = Curve(self.spec.get("crest", [(0.0, 0.0), (3.0, 0.0)]))
         # the top edge of each end, centre to shoulder, and the height of its lip
@@ -237,6 +238,7 @@ class Shape:
         x, y, z = abs(p.x), p.y, p.z
         depth, power = self.spec["sweep_f"]
         drop = (0.022 + (dome - 0.022) * kit.smoothstep(0.8, 1.7, y)) * (x / self.width) ** 2
+        drop -= self.crest(y) * kit.smoothstep(*self.spec.get("crest_at", (0.35, 0.80)), x / self.width)
         back = depth * min(1.15, x / self.width) ** power
 
         def face(h):  # its corners stay clear of the wheel arch
@@ -246,7 +248,6 @@ class Shape:
             return limit + (out + math.sqrt(out * out + 0.0016)) / 2
 
         front = (y - face(z)) / math.hypot(1.0, (face(z + 0.005) - face(z - 0.005)) / 0.01, power * back / max(x, 0.1))
-        drop -= self.crest(y) * kit.smoothstep(0.35, 0.80, x / self.width)
         top = (z + drop - self.bonnet(y)) / math.hypot(1.0, (self.bonnet(y + 0.005) - self.bonnet(y - 0.005)) / 0.01)
 
         def join(a, b, r):
