@@ -583,7 +583,7 @@ the game and the opening load in threads and get ready; it stays 3 s or as long 
 once all is ready. The engine's boot picture is its first moment (`tools/build/daleo_boot.gd`, needs a window: run it again
 when the logo's pose or light changes). `--join` goes straight to the game.
 Then `scripts/ui/screens/splash.gd` (3 s, any button skips; tests go without) plays
-`splash_chase.gd`, a small 3D scene of its own with the game's cars on a sunset coast road: four shots, the last of which
+`splash_chase.gd`, a small 3D scene of its own with the game's cars, nobody in them (owner's wish), on a sunset coast road: four shots, the last of which
 comes to rest as the title picture, where the logo lands. `tools/build/splash_art.gd` (needs a window) builds the coast
 (`assets/ui/splash/coast.res`) and, from the last moment of the opening,
 the loading picture (`assets/ui/splash.png`). Run the tool again when one of its cars or the last shot changes.

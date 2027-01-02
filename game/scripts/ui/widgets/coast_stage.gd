@@ -45,7 +45,7 @@ func _ready() -> void:
 	var coast := MeshInstance3D.new()
 	coast.mesh = load(DIR + "coast.res")
 	add_child(coast)
-	seed(2) # the same seats and plates every time: the loading picture shows them too
+	seed(2) # the same plates every time: the loading picture shows them too
 	for entry: Array in _grid:
 		_cars.append(_car(entry[0], entry[1]))
 	randomize()

@@ -27,6 +27,13 @@ func _footprint(car: Car) -> PackedVector2Array:
 	return out
 
 
+func test_nobody_sits_in_the_cars(t) -> void:
+	var chase := Splash.Chase.new()
+	t.root.add_child(chase)
+	t.ok(chase.find_children("*", "Pilot", true, false).is_empty(), "the cars of the opening are empty")
+	chase.free()
+
+
 func test_it_ends_at_rest(t) -> void:
 	t.ok(Splash.LENGTH <= 3.0, "it is short")
 	t.ok(Splash.Chase.REST_AT <= Splash.LENGTH - Splash.FADE, "the cars stand before it fades")

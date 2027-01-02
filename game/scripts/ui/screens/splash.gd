@@ -58,7 +58,7 @@ func _ready() -> void:
 
 ## What takes long to load of it, for a thread.
 static func files() -> Array[String]:
-	var out: Array[String] = [Pilot.MODELS, Chase.DIR + "coast.res", Chase.DIR + "backdrop.png", "res://assets/ui/splash.png"]
+	var out: Array[String] = [Chase.DIR + "coast.res", Chase.DIR + "backdrop.png", "res://assets/ui/splash.png"]
 	for entry: Array in Chase.CARS:
 		out.append(str(Game.get_car(entry[0])["scene"]))
 	for sound: Array in SOUNDS:
